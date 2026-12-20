@@ -1,0 +1,25 @@
+[theme]
+base = "dark"
+primaryColor = "#6366F1"
+backgroundColor = "#070B14"
+secondaryBackgroundColor = "#0E1525"
+textColor = "#E2E8F0"
+borderColor = "#1E293B"
+codeBackgroundColor = "#0B1120"
+linkColor = "#818CF8"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+headingFont = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+baseRadius = "0.75rem"
+buttonRadius = "0.65rem"
+showWidgetBorder = true
+showSidebarBorder = true
+paddingTop = "1.5rem"
+paddingBottom = "2rem"
+
+[theme.sidebar]
+backgroundColor = "#050810"
+secondaryBackgroundColor = "#0C1220"
+borderColor = "#182235"
+primaryColor = "#6366F1"
+textColor = "#E2E8F0"

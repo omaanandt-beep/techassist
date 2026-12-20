@@ -1,0 +1,1753 @@
+[
+  {
+    "id": "hw-01",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why is my laptop running so slow and how can I speed it up?",
+    "alternatives": [
+      "My computer is lagging badly, what can I do?",
+      "How to fix a slow laptop?",
+      "PC running very slow and freezing",
+      "Why is my laptop taking forever to respond?"
+    ],
+    "answer": "A slow computer is usually caused by excessive startup applications, low storage space, overheating, or background resource hogs. To speed it up: 1) Open Task Manager (Ctrl + Shift + Esc) and check CPU/RAM usage; 2) Disable unneeded startup programs in the 'Startup' tab; 3) Free up disk space by removing temporary files or running Disk Cleanup; 4) Check for malware scans; and 5) Ensure cooling vents are dust-free to prevent thermal throttling."
+  },
+  {
+    "id": "hw-02",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "What should I do if my laptop won't turn on or charge?",
+    "alternatives": [
+      "Laptop won't power on at all",
+      "Computer not turning on and screen is black",
+      "Laptop battery not charging when plugged in",
+      "My laptop is completely dead"
+    ],
+    "answer": "If your laptop doesn't power on: 1) Check the power adapter connection and verify the charging indicator LED is lit; 2) Test with a different wall outlet; 3) Perform a hard power reset by disconnecting the charger, holding down the power button for 30 seconds, reconnecting the charger, and turning it back on; 4) Inspect the charging port and cable for physical damage. If the battery is swollen or failing, seek certified hardware repair."
+  },
+  {
+    "id": "hw-03",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why does my laptop fan make loud noises and get extremely hot?",
+    "alternatives": [
+      "Laptop overheating and fan running at full speed",
+      "Noisy fan on my computer",
+      "Computer feels very hot to the touch",
+      "Why is my PC fan loud and buzzing?",
+      "laptop bahut garam ho raha hai",
+      "laptop getting heated up very quickly"
+    ],
+    "answer": "Loud fan noise and overheating occur when dust obstructs airflow or demanding processes stress the CPU/GPU. Steps to fix: 1) Place the laptop on a hard, flat surface rather than beds or pillows; 2) Clean exhaust vents using compressed air (in short bursts while powered off); 3) Open Task Manager to terminate runaway background tasks; 4) Update BIOS and chipset drivers to ensure proper fan curve management."
+  },
+  {
+    "id": "hw-04",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "How do I fix a blue screen of death (BSOD) crash?",
+    "alternatives": [
+      "Computer keeps getting Blue Screen BSOD",
+      "Windows crashed with a blue screen error",
+      "PC reboots randomly with blue screen error code",
+      "How to troubleshoot BSOD on Windows?"
+    ],
+    "answer": "A Blue Screen of Death (BSOD) indicates a critical hardware or kernel driver failure. To resolve it: 1) Note the stop code (e.g., IRQL_NOT_LESS_OR_EQUAL, MEMORY_MANAGEMENT); 2) Restart into Safe Mode if Windows won't boot normally; 3) Run 'sfc /scannow' and 'DISM /Online /Cleanup-Image /RestoreHealth' in an Administrator Command Prompt; 4) Update graphics and motherboard drivers; 5) Test RAM integrity using Windows Memory Diagnostic (mdsched.exe)."
+  },
+  {
+    "id": "hw-05",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why is my laptop keyboard or touchpad not responding?",
+    "alternatives": [
+      "Trackpad stopped working on my laptop",
+      "Keys not typing on keyboard",
+      "Mouse cursor won't move using touchpad",
+      "Laptop keyboard frozen"
+    ],
+    "answer": "If the built-in keyboard or touchpad stops working: 1) Check if the touchpad was accidentally disabled via function keys (e.g., Fn + F7 or F9 depending on laptop brand); 2) Connect an external USB mouse or keyboard to verify OS responsiveness; 3) Open Device Manager (Win + X > Device Manager), expand 'Keyboards' and 'Mice', right-click the device, and select 'Update driver' or 'Uninstall device', then reboot; 4) Run the Windows Keyboard troubleshooter in Settings."
+  },
+  {
+    "id": "hw-06",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "How do I connect an external monitor or dual displays to my computer?",
+    "alternatives": [
+      "External display not detected on laptop",
+      "How to set up second monitor in Windows?",
+      "Dual screen setup not showing picture",
+      "Second monitor says no signal"
+    ],
+    "answer": "To set up an external monitor: 1) Connect the HDMI, DisplayPort, or USB-C cable securely between the computer and monitor; 2) Ensure the monitor is powered on and set to the correct input source; 3) Press Win + P on your keyboard to choose 'Duplicate' or 'Extend'; 4) If no signal is received, go to Settings > System > Display > Multiple displays and click 'Detect'; 5) Update your graphics card drivers."
+  },
+  {
+    "id": "hw-07",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why is my computer speaker producing no sound or crackling audio?",
+    "alternatives": [
+      "No sound on my computer",
+      "Audio not working on laptop speakers or headphones",
+      "Sound is crackling or distorted on PC",
+      "How to fix audio problems in Windows?"
+    ],
+    "answer": "To restore sound: 1) Check the taskbar speaker icon to ensure volume is not muted or set to zero; 2) Click the sound icon and verify the correct output device (e.g., Realtek Speakers vs HDMI/Headphones) is selected; 3) Run the Windows Audio Troubleshooter (Settings > System > Sound > Troubleshoot); 4) Reinstall or update the audio driver in Device Manager under 'Sound, video and game controllers'; 5) Disable audio enhancements in Sound Settings if experiencing crackling."
+  },
+  {
+    "id": "sw-01",
+    "category": "Software Installation and Updates",
+    "question": "How do I fix a software installation that keeps failing or freezing?",
+    "alternatives": [
+      "Program won't install on Windows",
+      "Installer freezes during installation",
+      "Software setup failed error",
+      "Why can't I install an application on my PC?"
+    ],
+    "answer": "If software installation fails: 1) Right-click the installer executable and choose 'Run as administrator'; 2) Verify sufficient free storage space exists on the installation drive; 3) Check that your OS meets the program's minimum system requirements (e.g., 64-bit architecture, specific runtime libraries like .NET or Visual C++ Redistributable); 4) Temporarily pause third-party antivirus that may falsely block setup files; 5) Re-download the setup installer in case of corruption."
+  },
+  {
+    "id": "sw-02",
+    "category": "Software Installation and Updates",
+    "question": "How do I completely uninstall an application and remove its leftover files?",
+    "alternatives": [
+      "How to cleanly remove software from PC?",
+      "Uninstall program that won't go away",
+      "How do I uninstall an app in Windows 11/10?",
+      "Delete software remnants and leftover registry files"
+    ],
+    "answer": "To uninstall an application: 1) Go to Settings > Apps > Installed apps (or Control Panel > Programs and Features); 2) Locate the software, click the three dots, and choose 'Uninstall'; 3) Follow the wizard; 4) To remove leftover cache and config folders, check '%AppData%' and '%LocalAppData%' via the Run dialog (Win + R) and delete the folder associated with the removed vendor; 5) Restart your computer."
+  },
+  {
+    "id": "sw-03",
+    "category": "Software Installation and Updates",
+    "question": "How do I fix Windows Update when it gets stuck downloading or installing?",
+    "alternatives": [
+      "Windows update stuck at 0% or failing with error code",
+      "Updates won't install on Windows",
+      "Windows update loop or frozen",
+      "How to reset Windows Update components?"
+    ],
+    "answer": "If Windows Update is stuck: 1) Run the built-in troubleshooter at Settings > System > Troubleshoot > Other troubleshooters > Windows Update; 2) Restart the Windows Update service: Open Command Prompt as Admin and run 'net stop wuauserv', 'net stop bits', then delete files in 'C:\\Windows\\SoftwareDistribution', and restart services with 'net start wuauserv' and 'net start bits'; 3) Ensure at least 15-20 GB of free disk space is available."
+  },
+  {
+    "id": "sw-04",
+    "category": "Software Installation and Updates",
+    "question": "Why won't an older software program run on modern Windows 10 or 11?",
+    "alternatives": [
+      "Old program not compatible with Windows 11",
+      "How to run legacy software on modern Windows?",
+      "Software compatibility issue with new OS",
+      "How to use Windows Compatibility Mode?"
+    ],
+    "answer": "To run older software on modern Windows: 1) Right-click the application's executable or shortcut and select 'Properties'; 2) Switch to the 'Compatibility' tab; 3) Check 'Run this program in compatibility mode for' and pick Windows 7 or Windows XP; 4) Check 'Run this program as an administrator'; 5) Click 'Change high DPI settings' if UI fonts appear blurry; 6) Click Apply and launch the application."
+  },
+  {
+    "id": "sw-05",
+    "category": "Software Installation and Updates",
+    "question": "What should I do if an application crashes immediately upon opening?",
+    "alternatives": [
+      "App closes immediately after launching",
+      "Program crashes on startup",
+      "Software opens and shuts down right away",
+      "Application stopped working as soon as opened"
+    ],
+    "answer": "When an app crashes on startup: 1) Check Windows Event Viewer (Event Viewer > Windows Logs > Application) to see the crash fault module or exception code; 2) Update your graphics card drivers and reinstall Microsoft Visual C++ Redistributable packages (both x86 and x64); 3) Try running the application as Administrator; 4) Delete the application's local user configuration cache in %AppData%; 5) Reinstall the application."
+  },
+  {
+    "id": "sw-06",
+    "category": "Software Installation and Updates",
+    "question": "How do I safely install Python and verify pip works on Windows?",
+    "alternatives": [
+      "How to set up Python on Windows?",
+      "pip is not recognized as an internal or external command",
+      "How to install Python and add to PATH?",
+      "Python environment setup troubleshooting"
+    ],
+    "answer": "To install Python properly on Windows: 1) Download the official installer from python.org; 2) Crucial step: on the initial install screen, check the box 'Add python.exe to PATH'; 3) Select Customize installation and ensure pip and IDLE are checked; 4) Complete the setup and click 'Disable path length limit'; 5) Open a new PowerShell terminal and verify by running 'python --version' and 'pip --version'."
+  },
+  {
+    "id": "sw-07",
+    "category": "Software Installation and Updates",
+    "question": "How do I stop apps from opening automatically when my computer boots?",
+    "alternatives": [
+      "Disable startup programs in Windows",
+      "Too many apps launching when PC starts",
+      "How to turn off startup apps?",
+      "Stop software from opening on startup"
+    ],
+    "answer": "To disable startup apps: 1) Press Ctrl + Shift + Esc to open Task Manager; 2) Click on the 'Startup apps' tab (speedometer or list icon); 3) Review the 'Startup impact' column; 4) Right-click any non-essential application (such as Spotify, Discord, or Steam) and select 'Disable'; 5) Alternatively, manage them in Windows Settings > Apps > Startup."
+  },
+  {
+    "id": "net-01",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "Why does my Wi-Fi say 'Connected, no internet access'?",
+    "alternatives": [
+      "Connected to Wi-Fi but websites won't load",
+      "No internet access on wireless network",
+      "Wi-Fi icon has an exclamation point or globe icon",
+      "How to fix Connected No Internet error?",
+      "wifi connect nahi ho raha",
+      "internet nahi chal raha"
+    ],
+    "answer": "The 'Connected, no internet' status means your device is linked to the router, but the router cannot communicate with your Internet Service Provider. To fix: 1) Restart both your modem and Wi-Fi router by unplugging them for 30 seconds; 2) Disconnect and reconnect to the Wi-Fi network; 3) Open Command Prompt as Administrator and flush DNS by typing 'ipconfig /flushdns', followed by 'netsh winsock reset'; 4) Restart your computer."
+  },
+  {
+    "id": "net-02",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I fix slow internet and high ping latency?",
+    "alternatives": [
+      "Internet speed is very slow",
+      "High ping and lag on my Wi-Fi",
+      "Why is my download speed so slow?",
+      "How to boost Wi-Fi speed at home?"
+    ],
+    "answer": "To address slow internet speeds: 1) Connect to the 5 GHz Wi-Fi band instead of 2.4 GHz for higher throughput; 2) Position your computer closer to the router or use an Ethernet cable for a direct connection; 3) Check for background cloud syncs or game updates consuming bandwidth; 4) Reboot the router; 5) Run a speed test at speedtest.net to verify whether speeds match your ISP subscription plan."
+  },
+  {
+    "id": "net-03",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "What should I do if my Wi-Fi keeps disconnecting and reconnecting?",
+    "alternatives": [
+      "Wireless network drops connection randomly",
+      "Wi-Fi keeps dropping every few minutes",
+      "Unstable Wi-Fi connection on laptop",
+      "Why does my computer keep disconnecting from Wi-Fi?"
+    ],
+    "answer": "If Wi-Fi repeatedly drops: 1) Go to Device Manager > Network adapters, right-click your Wi-Fi card > Properties > Power Management tab, and uncheck 'Allow the computer to turn off this device to save power'; 2) Update your Wi-Fi adapter drivers from the manufacturer's website (Intel, Realtek, or Qualcomm); 3) Forget the Wi-Fi network and reconnect with the password; 4) Change your router's wireless channel in router settings to reduce local radio interference."
+  },
+  {
+    "id": "net-04",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I change DNS servers to Google DNS or Cloudflare for faster browsing?",
+    "alternatives": [
+      "How to configure DNS in Windows?",
+      "Switch to Cloudflare DNS 1.1.1.1 or Google 8.8.8.8",
+      "Fix DNS probe finished nxdomain error",
+      "Change DNS settings on computer"
+    ],
+    "answer": "To change DNS servers in Windows: 1) Go to Settings > Network & internet > Wi-Fi (or Ethernet); 2) Click 'Hardware properties'; 3) Beside 'DNS server assignment', click 'Edit' and select 'Manual'; 4) Toggle on IPv4; 5) For Cloudflare, enter Preferred: 1.1.1.1, Alternate: 1.0.0.1; for Google DNS, enter Preferred: 8.8.8.8, Alternate: 8.8.4.4; 6) Save settings and flush DNS by running 'ipconfig /flushdns' in Command Prompt."
+  },
+  {
+    "id": "net-05",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "Why is my Wi-Fi adapter missing or not showing up in Windows?",
+    "alternatives": [
+      "Wi-Fi icon disappeared completely",
+      "No Wi-Fi option in settings or taskbar",
+      "Wireless adapter not found in Device Manager",
+      "Can't turn on Wi-Fi"
+    ],
+    "answer": "When the Wi-Fi adapter option disappears: 1) Perform a cold restart (shut down completely, unplug power for 60 seconds, turn back on); 2) Open Device Manager, click Action > 'Scan for hardware changes'; 3) Look under Network adapters for warning triangles; right-click and select 'Enable device'; 4) If listed as an unknown device, download the official Wi-Fi driver on a phone or other PC, transfer via USB, and install it; 5) Check physical wireless toggle switch on laptop if present."
+  },
+  {
+    "id": "net-06",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I find my computer's local IP address and default gateway?",
+    "alternatives": [
+      "How to check my IP address in Windows?",
+      "Find router default gateway IP",
+      "What is my local IP address?",
+      "Where to find IPv4 address in Command Prompt?"
+    ],
+    "answer": "To find your network IP details: 1) Press Win + R, type 'cmd', and press Enter; 2) Type 'ipconfig' and press Enter; 3) Look under your active network adapter (Wi-Fi or Ethernet) for: 'IPv4 Address' (your computer's local IP, typically 192.168.x.x or 10.x.x.x) and 'Default Gateway' (your router's administrative IP address)."
+  },
+  {
+    "id": "net-07",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I test network connectivity and packet loss using ping and traceroute?",
+    "alternatives": [
+      "How to run a ping test?",
+      "Diagnose packet loss in Windows cmd",
+      "How to use tracert to diagnose network issues?",
+      "Test internet connection stability"
+    ],
+    "answer": "To test connectivity: 1) Open Command Prompt; 2) Type 'ping 8.8.8.8 -n 10' to send 10 packets to Google DNS. Check the 'Lost' count (packet loss should be 0%) and latency average; 3) Type 'ping google.com' to test DNS resolution; 4) Type 'tracert google.com' to trace each network hop between your machine and the destination server, helping identify where latency or timeout drops happen."
+  },
+  {
+    "id": "acc-01",
+    "category": "Account Access and Password Issues",
+    "question": "What should I do if I forgot my Windows login password or PIN?",
+    "alternatives": [
+      "Locked out of Windows account",
+      "Forgot my computer password how to reset?",
+      "Can't sign in to Windows PIN not working",
+      "Reset Windows login credentials"
+    ],
+    "answer": "If locked out of Windows: 1) For Microsoft Accounts, click 'I forgot my PIN/password' on the login screen or reset it from another device at account.live.com/password/reset; 2) For local accounts with security questions set, enter an incorrect password, click 'Reset password', and answer your security prompts; 3) If you have a second Administrator account on the PC, sign into it to reset the password for the locked user account."
+  },
+  {
+    "id": "acc-02",
+    "category": "Account Access and Password Issues",
+    "question": "How do I set up two-factor authentication (2FA) to secure my accounts?",
+    "alternatives": [
+      "How to enable 2FA / MFA on my online accounts?",
+      "What is two-step verification and how to use it?",
+      "Best way to secure accounts with authenticator app",
+      "Enable multi factor authentication"
+    ],
+    "answer": "To set up Two-Factor Authentication (2FA): 1) Download an authenticator app (such as Google Authenticator, Microsoft Authenticator, or Aegis) on your smartphone; 2) In your online account (Google, GitHub, banking), go to Security Settings > 2-Step Verification; 3) Choose 'Authenticator App' and scan the QR code displayed on screen; 4) Enter the 6-digit confirmation code generated by the app; 5) Save your backup recovery codes securely in an offline location."
+  },
+  {
+    "id": "acc-03",
+    "category": "Account Access and Password Issues",
+    "question": "What is the best way to create and manage strong passwords safely?",
+    "alternatives": [
+      "How to create an unhackable strong password?",
+      "Should I use a password manager?",
+      "Best practices for password security",
+      "How to stop forgetting complicated passwords?"
+    ],
+    "answer": "Best practices for passwords: 1) Use a passphrase of 4-5 random words (e.g., 'cactus-ocean-battery-staple') or a 16+ character string with mixed case, numbers, and symbols; 2) Never reuse passwords across accounts; 3) Use a reputable password manager (such as Bitwarden, 1Password, or KeePass) to generate and store credentials encrypted; 4) Enable biometrics or a strong master password on your vault."
+  },
+  {
+    "id": "acc-04",
+    "category": "Account Access and Password Issues",
+    "question": "What steps should I take if I suspect my email or online account was hacked?",
+    "alternatives": [
+      "My email was compromised, what do I do?",
+      "Someone hacked my account",
+      "Suspicious activity on my Google account",
+      "How to recover a hacked account?"
+    ],
+    "answer": "If your account was compromised: 1) Immediately attempt to change the password from a secure device; 2) Go to account security settings and select 'Sign out of all sessions/devices'; 3) Review linked recovery email addresses and phone numbers to ensure attackers didn't alter them; 4) Enable 2FA immediately; 5) Check for unauthorized email forwarding rules or filters; 6) Notify affected contacts if spam was sent from your address."
+  },
+  {
+    "id": "acc-05",
+    "category": "Account Access and Password Issues",
+    "question": "How do I switch from a Microsoft Account to a Local Account in Windows?",
+    "alternatives": [
+      "Use local account instead of Microsoft account on Windows",
+      "How to unlink Microsoft account from PC?",
+      "Convert Windows user to local offline account",
+      "Sign in with local account Windows 11"
+    ],
+    "answer": "To switch to a local account: 1) Open Settings > Accounts > Your info; 2) Look for the link 'Sign in with a local account instead' (under Account settings); 3) Confirm your current Microsoft account password; 4) Choose your new local username, set a password and password hint; 5) Click 'Sign out and finish' to complete the transition."
+  },
+  {
+    "id": "acc-06",
+    "category": "Account Access and Password Issues",
+    "question": "How do I create a new user profile with Administrator rights in Windows?",
+    "alternatives": [
+      "Add new admin account on Windows PC",
+      "Create another user account Windows 10/11",
+      "How to grant administrator privileges to user?",
+      "Make user account an admin"
+    ],
+    "answer": "To create a new Admin account: 1) Go to Settings > Accounts > Other users; 2) Click 'Add account'; 3) Choose 'I don't have this person's sign-in information' > 'Add a user without a Microsoft account'; 4) Enter a username and password; 5) Once created, select the new account, click 'Change account type', and change it from 'Standard User' to 'Administrator'."
+  },
+  {
+    "id": "acc-07",
+    "category": "Account Access and Password Issues",
+    "question": "How do I clear saved passwords and autofill data from my web browser?",
+    "alternatives": [
+      "Remove saved passwords from Chrome or Edge",
+      "How to delete autofill login credentials in browser?",
+      "Clear stored website passwords",
+      "Delete password history in browser"
+    ],
+    "answer": "To remove saved passwords: 1) In Google Chrome or Microsoft Edge, press Ctrl + Shift + Delete; 2) Switch to the 'Advanced' tab; 3) Set time range to 'All time'; 4) Check 'Passwords and other sign-in data' and 'Autofill form data'; 5) Click 'Clear data'. You can also view and selectively delete individual saved entries in chrome://password-manager/passwords or edge://wallet/passwords."
+  },
+  {
+    "id": "file-01",
+    "category": "File Management and Backups",
+    "question": "What is the 3-2-1 backup strategy and how do I implement it?",
+    "alternatives": [
+      "Best way to back up my computer files",
+      "Explain the 3 2 1 backup rule",
+      "How should I protect my data from loss?",
+      "Safe backup strategy for personal files"
+    ],
+    "answer": "The 3-2-1 backup rule states: 1) Keep 3 copies of your data (1 primary copy and 2 backups); 2) Store them on 2 different types of storage media (e.g., your computer's internal SSD and an external USB hard drive); 3) Keep 1 copy off-site (such as a secure cloud backup service like OneDrive, Google Drive, or Backblaze) to protect against physical disaster, theft, or ransomware."
+  },
+  {
+    "id": "file-02",
+    "category": "File Management and Backups",
+    "question": "How do I recover an accidentally deleted file on Windows?",
+    "alternatives": [
+      "How to restore deleted files?",
+      "Accidentally emptied Recycle Bin how to recover?",
+      "Retrieve deleted document in Windows",
+      "Can I get back a permanently deleted file?"
+    ],
+    "answer": "To recover deleted files: 1) First check the Recycle Bin on your desktop, right-click the file and click 'Restore'; 2) If emptied, check OneDrive or cloud version history; 3) Right-click the folder where the file used to reside, choose Properties > 'Previous Versions' tab to restore a shadow copy; 4) Use Microsoft's official free tool 'Windows File Recovery' from the Microsoft Store, or reputable software like Recuva; 5) Stop writing new data to the drive immediately to prevent overwriting."
+  },
+  {
+    "id": "file-03",
+    "category": "File Management and Backups",
+    "question": "How do I safely free up disk space on my C drive when it is full?",
+    "alternatives": [
+      "C drive is red and out of space",
+      "How to clean up disk space on Windows?",
+      "Computer low on storage space",
+      "Free up space on hard drive"
+    ],
+    "answer": "To free up C drive space safely: 1) Open Settings > System > Storage and enable 'Storage Sense'; 2) Click 'Temporary files' and remove previous Windows installations, temporary setup files, and downloads; 3) Run 'cleanmgr' (Disk Cleanup) as Administrator and select system files; 4) Move large personal video, photo, or game libraries to a secondary drive; 5) Use free analysis tools like TreeSize Free or WizTree to identify hidden bulky folders."
+  },
+  {
+    "id": "file-04",
+    "category": "File Management and Backups",
+    "question": "How do I zip and unzip compressed folders on Windows without extra software?",
+    "alternatives": [
+      "How to extract a zip file on Windows?",
+      "Create a zip archive folder in Windows",
+      "Uncompress zip file without WinRAR",
+      "How to open .zip files?"
+    ],
+    "answer": "Windows natively supports ZIP files: 1) To compress: select the files or folders, right-click, and select 'Compress to ZIP file' (or Send to > Compressed (zipped) folder); 2) To extract: right-click the .zip archive, select 'Extract All...', choose the destination folder, and click 'Extract'. No third-party tools like WinRAR or 7-Zip are required for standard .zip files."
+  },
+  {
+    "id": "file-05",
+    "category": "File Management and Backups",
+    "question": "How do I fix the 'File is open in another program' error when deleting?",
+    "alternatives": [
+      "Can't delete file because it is in use",
+      "File in use error Windows cannot delete",
+      "Force delete locked file in Windows",
+      "The action can't be completed because the file is open"
+    ],
+    "answer": "To delete a locked file: 1) Ensure the application that opened it is closed; 2) Open Task Manager, locate any background process associated with the file (e.g., Word, Adobe Acrobat, Python), and end task; 3) If the locking process is unknown, use Microsoft PowerToys 'File Locksmith' utility or Sysinternals Process Explorer to identify the handle; 4) Alternatively, restart your PC in Safe Mode and delete the file."
+  },
+  {
+    "id": "file-06",
+    "category": "File Management and Backups",
+    "question": "How do I configure File History for automated local backups in Windows?",
+    "alternatives": [
+      "How to use Windows File History?",
+      "Set up automatic backup to external hard drive",
+      "Back up Documents and Pictures automatically in Windows",
+      "File History configuration guide"
+    ],
+    "answer": "To set up File History: 1) Connect an external hard drive; 2) Go to Control Panel > System and Security > File History; 3) Select your external drive as the backup target; 4) Click 'Turn on'; 5) Use 'Advanced settings' to choose backup frequency (e.g., hourly or daily) and version retention period. Windows will now automatically preserve versioned snapshots of your user libraries."
+  },
+  {
+    "id": "file-07",
+    "category": "File Management and Backups",
+    "question": "How do I safely format a USB flash drive or external drive?",
+    "alternatives": [
+      "Format USB drive in Windows",
+      "Which file system should I format USB: NTFS, FAT32, or exFAT?",
+      "Wipe flash drive and change format",
+      "How to format thumb drive?"
+    ],
+    "answer": "To format a USB drive: 1) Back up any valuable files, as formatting erases all data; 2) Open File Explorer > This PC, right-click the USB drive and select 'Format...'; 3) Choose the File System: 'exFAT' for universal compatibility between Windows and macOS with files >4GB, 'FAT32' for legacy compatibility (4GB file size limit), or 'NTFS' for Windows-only drives; 4) Check 'Quick Format' and click Start."
+  },
+  {
+    "id": "os-01",
+    "category": "Operating-System Issues",
+    "question": "How do I boot Windows into Safe Mode to troubleshoot problems?",
+    "alternatives": [
+      "How to enter Safe Mode in Windows 10/11?",
+      "Boot into safe mode when PC won't start normally",
+      "Access Windows Safe Mode troubleshooting",
+      "How to restart in safe mode?"
+    ],
+    "answer": "To enter Safe Mode: 1) Hold the Shift key while clicking Restart on the Start Menu or login screen; 2) Your PC will reboot to the 'Choose an option' screen; 3) Navigate to Troubleshoot > Advanced options > Startup Settings > click Restart; 4) When the numbered list appears, press '4' for Safe Mode or '5' for Safe Mode with Networking."
+  },
+  {
+    "id": "os-02",
+    "category": "Operating-System Issues",
+    "question": "How do I use System File Checker (SFC) and DISM to repair corrupt Windows files?",
+    "alternatives": [
+      "Run sfc scannow to fix corrupted Windows files",
+      "How to repair Windows image using DISM?",
+      "Fix corrupted system files in Windows cmd",
+      "How to use SFC and DISM commands?"
+    ],
+    "answer": "To repair system file corruption: 1) Press Win + X and select 'Terminal (Admin)' or 'Command Prompt (Admin)'; 2) First run the DISM repair command: 'DISM /Online /Cleanup-Image /RestoreHealth' and wait for it to complete; 3) Then run the System File Checker command: 'sfc /scannow'; 4) Wait until verification reaches 100%. If corrupted files were found and repaired, restart your computer."
+  },
+  {
+    "id": "os-03",
+    "category": "Operating-System Issues",
+    "question": "How do I use System Restore to roll back Windows to an earlier working state?",
+    "alternatives": [
+      "How to restore PC to earlier date with System Restore?",
+      "Roll back Windows update or bad driver",
+      "Use System Restore point in Windows",
+      "Undo recent system changes Windows"
+    ],
+    "answer": "To use System Restore: 1) Press Win + R, type 'rstrui.exe', and press Enter; 2) The System Restore wizard will open; click 'Next'; 3) Select a restore point created prior to when your issue started (check 'Show more restore points' if available); 4) Click 'Scan for affected programs' to see which updates or apps will be removed; 5) Click Finish. Note: personal files and documents will not be affected."
+  },
+  {
+    "id": "os-04",
+    "category": "Operating-System Issues",
+    "question": "Why is my Windows search bar or Start menu freezing or not working?",
+    "alternatives": [
+      "Start menu won't open in Windows 11/10",
+      "Search bar not typing or responding in taskbar",
+      "Windows search indexed stopped working",
+      "How to fix broken Start menu?"
+    ],
+    "answer": "If the Start Menu or Search bar freezes: 1) Press Ctrl + Shift + Esc to open Task Manager, locate 'Windows Explorer' under Processes, right-click and click 'Restart'; 2) Open Task Manager > Services tab, find 'WSearch', right-click and restart it; 3) Run the Search troubleshooter in Settings > System > Troubleshoot > Other troubleshooters > Search and Indexing; 4) As a last resort, re-register Start Menu components via PowerShell."
+  },
+  {
+    "id": "os-05",
+    "category": "Operating-System Issues",
+    "question": "How do I enable or disable dark mode in Windows 10 and 11?",
+    "alternatives": [
+      "Switch Windows to dark theme",
+      "Turn on dark mode in Windows settings",
+      "Change light mode to dark mode PC",
+      "How to enable dark theme?"
+    ],
+    "answer": "To enable Dark Mode: 1) Press Win + I to open Settings; 2) Navigate to 'Personalization' in the left menu; 3) Click on 'Colors'; 4) Under 'Choose your mode', click the dropdown and choose 'Dark' (or choose 'Custom' to set Windows UI to dark while keeping apps light); 5) Your taskbar, Start menu, File Explorer, and native apps will immediately apply dark theme."
+  },
+  {
+    "id": "os-06",
+    "category": "Operating-System Issues",
+    "question": "What should I do if Windows says 'Disk 100% usage' in Task Manager?",
+    "alternatives": [
+      "Task manager shows 100 percent disk usage",
+      "Hard drive pegged at 100% and lagging",
+      "Why is my disk usage always 100% in Windows?",
+      "Fix 100% disk usage bug"
+    ],
+    "answer": "To fix 100% disk usage: 1) Identify the consuming process in Task Manager sorted by the Disk column; 2) Temporarily disable Windows Search service to test if indexing is stuck (run 'net.exe stop \"Windows Search\"' in admin cmd); 3) Disable SysMain service ('net.exe stop sysmain') which frequently causes high disk I/O on mechanical HDDs; 4) Run 'chkdsk C: /f /r' to check for physical drive bad sectors; 5) Upgrade mechanical hard drives (HDD) to a modern SSD for permanent relief."
+  },
+  {
+    "id": "os-07",
+    "category": "Operating-System Issues",
+    "question": "How do I perform a clean 'Reset this PC' without losing personal files?",
+    "alternatives": [
+      "Reset Windows without losing files",
+      "How to factory reset Windows while keeping my files?",
+      "Reset this PC keep files option",
+      "Reinstall Windows without data loss",
+      "Factory reset Windows 10/11"
+    ],
+    "answer": "To reset Windows while keeping personal files: 1) Go to Settings > System > Recovery; 2) Beside 'Reset this PC', click 'Reset PC'; 3) Choose 'Keep my files' (this removes apps and settings, but preserves personal documents and media); 4) Choose 'Cloud download' for a fresh Windows image or 'Local reinstall'; 5) Follow the prompt and confirm. Note: always maintain an external backup as best practice before running any OS reset."
+  },
+  {
+    "id": "app-01",
+    "category": "Application Errors",
+    "question": "How do I fix 'MSVCP140.dll or VCRUNTIME140.dll is missing' error?",
+    "alternatives": [
+      "VCRUNTIME140.dll not found error",
+      "Missing DLL error when launching game or app",
+      "How to fix MSVCP140.dll was not found?",
+      "Program can't start because dll is missing"
+    ],
+    "answer": "This error occurs when the Microsoft Visual C++ Redistributable runtime required by the application is not installed. To fix: 1) Go to Microsoft's official website and download the 'Visual C++ Redistributable for Visual Studio 2015-2022'; 2) Important: Install BOTH the x86 (vc_redist.x86.exe) and x64 (vc_redist.x64.exe) packages on 64-bit Windows; 3) Restart your PC; 4) Avoid downloading standalone DLL files from unofficial third-party websites, as they often contain malware."
+  },
+  {
+    "id": "app-02",
+    "category": "Application Errors",
+    "question": "How do I force quit a frozen program that won't close?",
+    "alternatives": [
+      "App is not responding how to force close?",
+      "Program frozen can't close window",
+      "Kill stuck process in Windows",
+      "How to force close an app without restarting?"
+    ],
+    "answer": "To force close a frozen program: 1) Press Ctrl + Shift + Esc to open Task Manager; 2) Locate the unresponsive app under the 'Processes' tab; 3) Click the app and click the 'End task' button in the upper right; 4) Alternatively, press Alt + F4 while the frozen window is focused; 5) For persistent stubborn tasks, open Command Prompt and run 'taskkill /f /im <app_name>.exe' (e.g. taskkill /f /im chrome.exe)."
+  },
+  {
+    "id": "app-03",
+    "category": "Application Errors",
+    "question": "Why does Google Chrome or Edge keep showing 'Aw, Snap!' or 'STATUS_ACCESS_VIOLATION'?",
+    "alternatives": [
+      "Web browser tabs crashing constantly",
+      "Chrome Aw Snap error code",
+      "STATUS ACCESS VIOLATION in Edge or Chrome",
+      "Browser page crashes every time I load website"
+    ],
+    "answer": "To fix browser tab crashes: 1) Disable browser extensions one by one (chrome://extensions or edge://extensions), especially ad-blockers or script injectors, to identify the culprit; 2) Clear cache and cookies via Ctrl + Shift + Delete; 3) Turn off hardware acceleration in Settings > System > 'Use graphics acceleration when available'; 4) Update your browser to the latest version; 5) Check for faulty RAM with Windows Memory Diagnostic."
+  },
+  {
+    "id": "app-04",
+    "category": "Application Errors",
+    "question": "How do I fix Microsoft Office or Word 'Unlicensed Product' or activation errors?",
+    "alternatives": [
+      "Word says Unlicensed Product",
+      "Microsoft 365 activation error",
+      "Excel unlicensed product warning banner",
+      "How to fix Office activation problems?"
+    ],
+    "answer": "To resolve Office activation errors: 1) Verify you are signed into Office with the exact email address associated with your subscription (File > Account); 2) Check your computer's date, time, and time zone in Windows Settings (inaccurate clocks prevent SSL license verification); 3) Run Office as Administrator and click 'Update Options > Update Now'; 4) Run the Microsoft Support and Recovery Assistant (SaRA) tool from Microsoft."
+  },
+  {
+    "id": "app-05",
+    "category": "Application Errors",
+    "question": "Why is my Zoom or Teams webcam not working or showing a black screen?",
+    "alternatives": [
+      "Webcam black screen in Teams or Zoom",
+      "Camera not detected on video call",
+      "Zoom camera not working on laptop",
+      "Fix webcam permissions in Windows"
+    ],
+    "answer": "To fix webcam issues: 1) Check if your laptop has a physical privacy slider over the camera lens or a dedicated camera toggle key (e.g., F10 or Fn + key); 2) Check Windows privacy permissions: Settings > Privacy & security > Camera, and ensure 'Camera access' and 'Let apps access your camera' are turned ON; 3) In Zoom/Teams settings, confirm the correct camera device is chosen; 4) Close other apps that might be using the camera."
+  },
+  {
+    "id": "app-06",
+    "category": "Application Errors",
+    "question": "How do I resolve the 0xc000007b application error when starting a game or software?",
+    "alternatives": [
+      "The application was unable to start correctly 0xc000007b",
+      "Fix error 0xc000007b in Windows",
+      "Game won't launch 0xc000007b",
+      "Application startup error 0xc000007b"
+    ],
+    "answer": "Error 0xc000007b indicates a 32-bit and 64-bit architecture conflict, typically between the application and DirectX or Visual C++ runtime modules. To fix: 1) Reinstall Microsoft DirectX End-User Runtimes; 2) Reinstall both 32-bit (x86) and 64-bit (x64) Visual C++ Redistributable packages; 3) Run the application as Administrator; 4) Run 'sfc /scannow' in admin command prompt to replace damaged system DLLs; 5) Reinstall the affected program cleanly."
+  },
+  {
+    "id": "app-07",
+    "category": "Application Errors",
+    "question": "How do I clear application cache to resolve glitches and corrupted app states?",
+    "alternatives": [
+      "How to clear app cache in Windows?",
+      "Clear temporary files for a specific program",
+      "Reset an application without reinstalling",
+      "Clear Windows Store app cache wsreset"
+    ],
+    "answer": "To clear app cache: 1) For Microsoft Store apps: go to Settings > Apps > Installed apps, click the three dots on the app > Advanced options > click 'Reset' or 'Repair'; 2) To reset the Microsoft Store itself, run 'wsreset.exe' in the Run dialog (Win + R); 3) For desktop programs (like Spotify, Discord, Slack): close the app, open Run (Win + R), type '%AppData%', locate the app folder, and delete the 'Cache' subfolder inside."
+  },
+  {
+    "id": "sec-01",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "How do I know if an email is a phishing scam?",
+    "alternatives": [
+      "How to spot a phishing email?",
+      "Signs of email scam or spoofing",
+      "Is this suspicious email real or fake?",
+      "How to recognize phishing attacks?"
+    ],
+    "answer": "Key indicators of a phishing email: 1) Inconsistent sender address: the display name says 'PayPal' or 'Bank', but the actual address domain is random (e.g. support@payp-security-alert.xyz); 2) Artificial urgency, threatening account suspension or legal action if you don't act immediately; 3) Generic greetings like 'Dear Customer'; 4) Suspicious links: hover over links without clicking to preview the destination URL; 5) Unsolicited attachments (.zip, .html, .exe, or password-protected files)."
+  },
+  {
+    "id": "sec-02",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "Is Windows Defender / Windows Security enough protection against malware?",
+    "alternatives": [
+      "Do I need third-party antivirus with Windows Defender?",
+      "Is built-in Windows antivirus good enough?",
+      "Should I buy Norton, McAfee, or keep Windows Defender?",
+      "How secure is Windows Security in Windows 11?"
+    ],
+    "answer": "For most everyday users, built-in Windows Security (Windows Defender) provides excellent, lightweight protection. It offers real-time antivirus scanning, cloud-delivered malware definitions, ransomware file protection, and a firewall without the performance bloat or aggressive upselling of legacy third-party antivirus suites. Combined with basic safe computing habits (ad-blocker like uBlock Origin, updated browser, not opening sketchy downloads), it is thoroughly sufficient."
+  },
+  {
+    "id": "sec-03",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "How do I run a full offline malware scan using Microsoft Defender?",
+    "alternatives": [
+      "How to scan PC for viruses using Windows Defender?",
+      "Run Microsoft Defender Offline scan",
+      "Deep virus scan on Windows 10/11",
+      "How to remove malware with built in tools?"
+    ],
+    "answer": "To run an offline virus scan: 1) Open Windows Security from the taskbar shield icon or Start menu; 2) Click 'Virus & threat protection'; 3) Click 'Scan options'; 4) Choose 'Microsoft Defender Antivirus (offline scan)'; 5) Click 'Scan now' and confirm the reboot prompt. Your PC will restart into a secure pre-boot environment where stubborn rootkits and malware cannot evade detection."
+  },
+  {
+    "id": "sec-04",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "What is ransomware and how can I protect my personal files against it?",
+    "alternatives": [
+      "How does ransomware work and how to prevent it?",
+      "Protect computer from file encryption virus",
+      "Enable ransomware protection in Windows",
+      "How to prevent ransomware attacks?"
+    ],
+    "answer": "Ransomware is malicious software that encrypts your personal files and demands ransom payment for the decryption key. Protection steps: 1) Enable 'Controlled folder access' in Windows Security > Virus & threat protection > Ransomware protection; 2) Maintain an isolated offline backup (external hard drive unplugged when not backing up); 3) Keep your OS and browsers updated to patch known vulnerabilities; 4) Never enable macros in unsolicited Word/Excel attachments."
+  },
+  {
+    "id": "sec-05",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "Is public Wi-Fi safe to use and should I use a VPN?",
+    "alternatives": [
+      "Is coffee shop Wi-Fi safe?",
+      "Risks of using public wireless networks",
+      "Do I need a VPN on public Wi-Fi?",
+      "How to stay safe on free public Wi-Fi?"
+    ],
+    "answer": "Public Wi-Fi networks in airports or cafes carry risks including eavesdropping and fake hotspot spoofing. To stay safe: 1) Never perform sensitive financial transactions on public Wi-Fi without a trusted VPN; 2) Ensure websites show 'https://' in the browser address bar with a lock icon; 3) In Windows network settings, set your network profile to 'Public' to disable local file sharing and device discovery; 4) Turn off Wi-Fi auto-connect when traveling."
+  },
+  {
+    "id": "sec-06",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "How do I check if my email or credentials were leaked in a data breach?",
+    "alternatives": [
+      "Was my email leaked online?",
+      "How to check if my password was compromised in a breach?",
+      "Have I Been Pwned safe to use?",
+      "Check data breach history for my accounts"
+    ],
+    "answer": "To check breach status: 1) Visit the widely trusted security resource 'Have I Been Pwned' (haveibeenpwned.com) created by security analyst Troy Hunt; 2) Enter your email address to see which public database breaches include your details; 3) If breached, immediately change your password on that service and any other website where you used the same credentials; 4) Activate 2FA on the affected accounts."
+  },
+  {
+    "id": "sec-07",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "How do I remove browser hijackers and fake pop-up notifications?",
+    "alternatives": [
+      "Stop virus pop ups from bottom right corner of screen",
+      "Chrome browser infected with spam notifications",
+      "Remove fake McAfee or virus found popups",
+      "How to disable scam notifications in Chrome or Edge?"
+    ],
+    "answer": "Most 'virus found' popups in the lower-right corner are spam website notifications rather than actual viruses. To stop them: 1) In Chrome, go to chrome://settings/content/notifications (or edge://settings/content/notifications in Edge); 2) Look under 'Allowed to send notifications'; 3) Find any unfamiliar domains and click the three dots > 'Remove' or 'Block'; 4) Reset search engine defaults to Google/Bing if your homepage was hijacked."
+  },
+  {
+    "id": "gen-01",
+    "category": "General Technical Support",
+    "question": "How do I take a screenshot or screen recording on Windows?",
+    "alternatives": [
+      "How to screenshot on PC?",
+      "Shortcut to capture screen in Windows",
+      "How to use Snipping Tool?",
+      "Screen record on Windows 11 without third party software"
+    ],
+    "answer": "To capture your screen on Windows: 1) Press Win + Shift + S to open the Snipping Tool overlay, then drag to select a rectangular area, window, or full screen; 2) The capture is saved to your clipboard (paste with Ctrl + V) and stored in Pictures > Screenshots; 3) To record screen video: open Snipping Tool, switch to the video camera icon, click 'New', drag the recording region, and click Start."
+  },
+  {
+    "id": "gen-02",
+    "category": "General Technical Support",
+    "question": "What is the difference between Sleep, Hibernate, and Shut Down?",
+    "alternatives": [
+      "Sleep vs Hibernate vs Shut Down explained",
+      "Should I shut down or sleep my laptop?",
+      "Difference between hibernate and sleep in Windows",
+      "Is it bad to leave PC in sleep mode?"
+    ],
+    "answer": "Here is the distinction: 1) Sleep: puts your PC into a low-power state and keeps open documents and apps in RAM for instant wake-up in seconds (uses a small trickle of battery); 2) Hibernate: saves your open session to the SSD/hard drive (hiberfil.sys) and powers down completely (zero battery usage, resumes session on boot); 3) Shut Down: closes all programs, kernel sessions, and powers off completely, ensuring fresh system startup."
+  },
+  {
+    "id": "gen-03",
+    "category": "General Technical Support",
+    "question": "How do I check my computer's hardware specifications (CPU, RAM, GPU, SSD)?",
+    "alternatives": [
+      "How to find my PC specs?",
+      "Check how much RAM and processor my computer has",
+      "Where to find graphics card specs in Windows?",
+      "Check hardware info Windows 11"
+    ],
+    "answer": "To check hardware specifications: 1) Quick overview: Open Settings > System > About to see your Processor (CPU), installed RAM, and Windows version; 2) Detailed view: Press Win + R, type 'msinfo32', and press Enter for the System Information utility; 3) Real-time hardware view: Press Ctrl + Shift + Esc for Task Manager, and click the 'Performance' tab to view live CPU, Memory, Disk, and GPU details."
+  },
+  {
+    "id": "gen-04",
+    "category": "General Technical Support",
+    "question": "How do I customize and manage notifications in Windows to avoid distractions?",
+    "alternatives": [
+      "Turn off annoying notifications in Windows",
+      "How to enable Focus assist / Do Not Disturb in Windows 11?",
+      "Stop pop up notifications on PC",
+      "Silence notifications on computer"
+    ],
+    "answer": "To manage notifications: 1) Go to Settings > System > Notifications; 2) Toggle notifications completely OFF, or scroll down to disable specific apps (like games or chat clients); 3) In Windows 11, enable 'Do Not Disturb' to route notifications directly to the notification center silently; 4) Set up 'Focus sessions' to suppress alerts during study or work periods."
+  },
+  {
+    "id": "gen-05",
+    "category": "General Technical Support",
+    "question": "How do I fix a USB flash drive or external hard drive not showing up in File Explorer?",
+    "alternatives": [
+      "USB drive not detected by computer",
+      "Flash drive plugged in but not visible in This PC",
+      "External hard drive missing in Windows",
+      "USB thumb drive not showing up"
+    ],
+    "answer": "To troubleshoot an undetected USB drive: 1) Try plugging into a different USB port directly on the motherboard/laptop, avoiding unpowered hubs; 2) Press Win + X and select 'Disk Management'; 3) Look for your drive in the bottom list; if it has no drive letter, right-click its volume, choose 'Change Drive Letter and Paths...', and assign a letter (e.g. E:); 4) If listed as 'Unallocated', initialize or format it; 5) Check Device Manager under Universal Serial Bus controllers for driver issues."
+  },
+  {
+    "id": "gen-06",
+    "category": "General Technical Support",
+    "question": "How do I clear printer queue when a document is stuck printing?",
+    "alternatives": [
+      "Printer stuck on printing document",
+      "How to cancel stuck print job in Windows?",
+      "Clear printer spooler queue",
+      "Printer won't print and queue is frozen"
+    ],
+    "answer": "To clear a stuck print queue: 1) Open Command Prompt as Administrator; 2) Stop the Print Spooler service by running: 'net stop spooler'; 3) Open File Explorer, navigate to 'C:\\Windows\\System32\\spool\\PRINTERS', and delete all temporary files in that folder; 4) Restart the Print Spooler service by running: 'net start spooler'; 5) Your print queue will now be clean and ready for new jobs."
+  },
+  {
+    "id": "gen-07",
+    "category": "General Technical Support",
+    "question": "What are the most useful Windows keyboard shortcuts every user should know?",
+    "alternatives": [
+      "Essential Windows keyboard shortcuts list",
+      "Best hotkeys for Windows productivity",
+      "Useful computer shortcut keys",
+      "Windows 11 shortcuts guide"
+    ],
+    "answer": "Essential Windows productivity shortcuts: 1) Win + V: Clipboard history (paste earlier copies and pinned snippets); 2) Win + Shift + S: Snipping tool area screenshot; 3) Win + D: Show/hide desktop; 4) Ctrl + Shift + Esc: Direct Task Manager; 5) Win + L: Instantly lock computer; 6) Win + . (period): Emoji and symbol picker; 7) Win + Arrow keys: Snap and arrange active windows."
+  },
+  {
+    "id": "hw-08",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why is my Bluetooth device not pairing or connecting to Windows?",
+    "alternatives": [
+      "Bluetooth headphones won't connect to PC",
+      "Bluetooth not working in Windows 11",
+      "Bluetooth device paired but not connected",
+      "Can't find Bluetooth toggle in settings",
+      "bluetooth connect nahi ho raha"
+    ],
+    "answer": "To resolve Bluetooth pairing issues: 1) Toggle Bluetooth off and on in Windows Settings > Bluetooth & devices; 2) Remove the device and re-pair: click the three dots beside your device, click 'Remove device', put your headphones/mouse into pairing mode, and click 'Add device'; 3) Restart the Bluetooth Support Service: press Win + R, type 'services.msc', find 'Bluetooth Support Service', right-click and select 'Restart'; 4) Update your Bluetooth adapter driver via Device Manager."
+  },
+  {
+    "id": "hw-09",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why is my laptop battery draining so fast and how can I generate a battery health report?",
+    "alternatives": [
+      "Laptop battery dying very fast",
+      "How to check battery health in Windows?",
+      "Battery backup is too low on laptop",
+      "Generate Windows battery report cmd",
+      "battery jaldi khatam ho rahi hai"
+    ],
+    "answer": "To diagnose and fix rapid battery drain: 1) Generate an official battery diagnostic: open Command Prompt as Administrator, type 'powercfg /batteryreport', and press Enter. Open the generated HTML file in C:\\Windows\\System32 to inspect your battery's 'Design Capacity' vs 'Full Charge Capacity'; 2) Switch Windows Power Mode to 'Best power efficiency' (Settings > System > Power & battery); 3) Reduce display brightness and set refresh rate to 60 Hz; 4) Check Task Manager for background battery hogs."
+  },
+  {
+    "id": "hw-10",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "How do I fix screen flickering, flashing, or horizontal lines on my computer monitor?",
+    "alternatives": [
+      "Computer screen is flickering",
+      "Display flashing black lines on laptop",
+      "Monitor screen flickering in Windows 11",
+      "Fix display flickering graphics driver",
+      "screen flicker kar rahi hai"
+    ],
+    "answer": "To fix screen flickering: 1) Test if it is an app or driver issue: press Ctrl + Shift + Esc to open Task Manager. If Task Manager flickers along with the screen, the issue is your graphics driver; if Task Manager does NOT flicker, an installed app (like Norton, iCloud, or video codecs) is the culprit; 2) For driver flickering, press Win + Ctrl + Shift + B to restart your graphics driver subsystem; 3) Reinstall your display drivers cleanly using clean install mode; 4) Check cable connections for external monitors."
+  },
+  {
+    "id": "hw-11",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why does my computer turn on and then turn off immediately after a few seconds?",
+    "alternatives": [
+      "PC turns on then immediately shuts down",
+      "Computer powers off right after pressing power button",
+      "PC boot loop shuts down in 5 seconds",
+      "Computer shuts off suddenly after turning on",
+      "computer chalu hoke turant band ho raha hai"
+    ],
+    "answer": "If a computer powers off immediately after starting: 1) Thermal protection cutoff: the CPU heatsink or thermal paste may have detached, causing thermal shutdown within seconds to prevent CPU destruction; 2) Faulty Power Supply Unit (PSU): an aging power supply may trip when power rails spike on boot; 3) RAM short: reseat memory sticks one by one; 4) Disconnect all external USB peripherals to eliminate short circuits on USB headers; 5) Clear CMOS by removing the motherboard coin-cell battery for 5 minutes."
+  },
+  {
+    "id": "hw-12",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why does my laptop charger or power adapter get extremely hot when charging?",
+    "alternatives": [
+      "Laptop power brick burning hot",
+      "Is it normal for laptop charger to get very hot?",
+      "Charger overheating when plugged in",
+      "Laptop charger feels too hot to touch"
+    ],
+    "answer": "It is normal for power adapters to get warm (up to 45-50°C) during fast-charging, but extreme burning heat indicates poor heat dissipation or electrical resistance: 1) Keep the charger in a well-ventilated space on a hard floor or desk—never under blankets, pillows, or inside bags; 2) Inspect the cable and barrel/USB-C connector for fraying, bends, or loose contacts; 3) Ensure the adapter wattage matches your laptop manufacturer's exact specifications; 4) If the plastic casing smells burnt or is warping, disconnect immediately and replace it."
+  },
+  {
+    "id": "hw-13",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "How do I fix my laptop microphone not working or not picking up my voice?",
+    "alternatives": [
+      "Microphone not picking up sound in Windows",
+      "Mic not working in Zoom, Meet, or Discord",
+      "Laptop built-in microphone silent",
+      "Microphone access permissions Windows",
+      "mic me aawaz nahi aa rahi"
+    ],
+    "answer": "To fix microphone issues: 1) Check Windows Privacy: go to Settings > Privacy & security > Microphone, and toggle ON 'Microphone access' and 'Let apps access your microphone'; 2) Verify default input device: go to Settings > System > Sound, and under 'Input', select your active microphone and test input volume; 3) Check physical mute keys on your keyboard (often F4 or Fn + F4 with a mic slash icon); 4) Reinstall audio drivers in Device Manager under 'Audio inputs and outputs'."
+  },
+  {
+    "id": "hw-14",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why is there no sound through HDMI on my TV or external monitor?",
+    "alternatives": [
+      "HDMI has picture but no sound",
+      "No audio through HDMI cable to TV",
+      "How to enable HDMI sound in Windows?",
+      "Monitor speakers not playing audio through HDMI"
+    ],
+    "answer": "To route audio through HDMI: 1) Click the Sound icon on your Windows taskbar; 2) Click the output device selector (arrow beside the volume slider) and choose your TV or monitor name rather than 'Realtek Speakers'; 3) If the HDMI audio device does not appear, open Device Manager, expand 'Sound, video and game controllers', right-click 'High Definition Audio Device' or your GPU audio (NVIDIA/Intel High Definition Audio), and click 'Enable device' or 'Update driver'; 4) Re-seat both ends of the HDMI cable."
+  },
+  {
+    "id": "net-08",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I fix a Wi-Fi connection that says 'Action needed' and open captive portal login?",
+    "alternatives": [
+      "Wi-Fi says action needed",
+      "Hotel or airport Wi-Fi login page won't open",
+      "Captive portal splash screen not loading",
+      "How to force Wi-Fi login page to appear?"
+    ],
+    "answer": "If a public Wi-Fi network says 'Action needed' and the login page doesn't appear: 1) Open your web browser and navigate to 'http://neverssl.com' or 'http://1.1.1.1' (HTTP unencrypted traffic forces the captive portal redirect); 2) In router gateway IP: type your default gateway (e.g. 192.168.1.1 or 10.0.0.1) into the URL bar; 3) Temporarily turn off third-party VPNs or custom DNS (like 1.1.1.1), as custom secure DNS prevents captive portal redirection; 4) Disconnect and reconnect to the network."
+  },
+  {
+    "id": "net-09",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I view saved Wi-Fi passwords for connected networks on Windows?",
+    "alternatives": [
+      "How to see my Wi-Fi password in Windows 11?",
+      "Find password of connected Wi-Fi",
+      "Show Wi-Fi password in command prompt netsh",
+      "Recover saved wireless network password",
+      "wifi ka password kaise dekhe"
+    ],
+    "answer": "To view your Wi-Fi password: 1) Settings method: Go to Settings > Network & internet > Wi-Fi > click on your connected Wi-Fi network properties, scroll down and click 'View Wi-Fi security key'; 2) Command Prompt method (works for any previously saved network): Open Command Prompt, run 'netsh wlan show profile name=\"YourNetworkName\" key=clear', and locate the 'Key Content' field under Security Settings to view the plain-text password."
+  },
+  {
+    "id": "net-10",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I fix 'Unidentified Network - No Internet' on Ethernet or LAN cable?",
+    "alternatives": [
+      "Ethernet says unidentified network",
+      "LAN cable plugged in but no internet connection",
+      "Fix unidentified network error on Windows",
+      "Ethernet adapter IP configuration failure"
+    ],
+    "answer": "To resolve Unidentified Network on Ethernet: 1) Unplug the Ethernet cable, wait 10 seconds, and plug back into both router and PC until the link LED blinks; 2) Open Command Prompt as Administrator and execute: 'ipconfig /release', then 'ipconfig /renew'; 3) In Settings > Network & internet > Advanced network settings, click 'Network reset' and restart; 4) In Device Manager, right-click your Ethernet adapter, select 'Uninstall device', and restart your PC to allow Windows to cleanly reinstall the driver."
+  },
+  {
+    "id": "net-11",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I resolve the 'DNS Server Not Responding' error in Windows?",
+    "alternatives": [
+      "DNS server is not responding error",
+      "How to fix DNS server errors?",
+      "Websites won't open DNS server not responding",
+      "Troubleshoot DNS failure Windows"
+    ],
+    "answer": "To fix 'DNS Server Not Responding': 1) Flush DNS cache: open Command Prompt as Administrator and run 'ipconfig /flushdns', 'ipconfig /registerdns', and 'netsh winsock reset'; 2) Switch to public reliable DNS: go to Network Settings > Wi-Fi/Ethernet > Hardware Properties > DNS > Edit, and enter Google DNS (8.8.8.8 and 8.8.4.4) or Cloudflare (1.1.1.1 and 1.0.0.1); 3) Restart your router; 4) Temporarily disable third-party antivirus firewall which might be blocking port 53 DNS queries."
+  },
+  {
+    "id": "acc-08",
+    "category": "Account Access and Password Issues",
+    "question": "How do I remove a PIN and sign in with a traditional password in Windows?",
+    "alternatives": [
+      "How to delete Windows PIN and use password?",
+      "Remove Windows Hello PIN",
+      "Turn off PIN login in Windows 11",
+      "Switch from PIN to password sign in"
+    ],
+    "answer": "To remove a Windows PIN: 1) Go to Settings > Accounts > Sign-in options; 2) Under 'Ways to sign in', click on 'PIN (Windows Hello)'; 3) Click 'Remove'; 4) If the Remove button is grayed out, scroll down to 'Additional settings' and turn OFF 'For improved security, only allow Windows Hello sign-in for Microsoft accounts on this device'; 5) Close and re-open Settings; the Remove button will now be active."
+  },
+  {
+    "id": "acc-09",
+    "category": "Account Access and Password Issues",
+    "question": "What should I do if Windows shows 'We can't sign in to your account' temporary profile error?",
+    "alternatives": [
+      "Logged into a temporary profile Windows 10/11",
+      "We can't sign in to your account error",
+      "Corrupted user profile in Windows",
+      "Files missing after logging into Windows temporary account"
+    ],
+    "answer": "This happens when Windows fails to read your user registry hive and loads a temporary profile: 1) DO NOT save new files on the desktop, as temporary profiles are deleted upon logout; 2) Restart your PC 2-3 times (often resolves temporary file locks); 3) In Registry Editor (regedit.exe as Admin), navigate to: HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList; 4) Check for a profile folder ending in '.bak'. Delete the duplicate non-bak entry, and rename the '.bak' folder by removing the '.bak' extension; 5) Reboot."
+  },
+  {
+    "id": "acc-10",
+    "category": "Account Access and Password Issues",
+    "question": "How do I find my BitLocker recovery key and manage drive encryption?",
+    "alternatives": [
+      "How to find BitLocker recovery key?",
+      "BitLocker prompt asking for recovery key on startup",
+      "Where is my BitLocker key saved?",
+      "Unlock encrypted drive BitLocker"
+    ],
+    "answer": "To locate your 48-digit BitLocker recovery key: 1) Visit Microsoft's recovery key portal at 'account.microsoft.com/devices/recoverykey' from a phone or second computer and sign in with the Microsoft account linked to your PC; 2) Check Azure Active Directory or your school/work portal if on a managed corporate PC; 3) Check any printed paper copies or USB drives you saved when BitLocker was initially configured; 4) Enter the 48 digits at the blue recovery prompt to unlock your drive."
+  },
+  {
+    "id": "file-08",
+    "category": "File Management and Backups",
+    "question": "How do I remove 'The disk is write-protected' error on a USB flash drive or SD card?",
+    "alternatives": [
+      "USB drive is write protected how to fix?",
+      "Can't copy files to flash drive write protected",
+      "Remove write protection using diskpart",
+      "Flash drive won't allow deleting or adding files",
+      "pen drive write protected ho gaya"
+    ],
+    "answer": "To clear write protection on a USB drive: 1) Check physical lock switch: inspect the side of SD cards or USB sticks for a physical sliding 'Lock' switch and slide it forward; 2) Clear read-only attributes via Diskpart: open Command Prompt as Admin, type 'diskpart' > 'list disk' > 'select disk X' (where X is your USB number) > 'attributes disk clear readonly' > 'exit'; 3) Check Registry: in regedit, navigate to HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\StorageDevicePolicies, and change 'WriteProtect' to 0."
+  },
+  {
+    "id": "file-09",
+    "category": "File Management and Backups",
+    "question": "How do I identify and delete duplicate files safely to free up disk space?",
+    "alternatives": [
+      "Find duplicate files in Windows",
+      "How to clean up duplicate photos and downloads?",
+      "Best free duplicate file finder tool",
+      "Remove identical duplicate files"
+    ],
+    "answer": "To remove duplicate files safely: 1) Use reputable open-source or free dedicated tools such as 'Czkawka' or 'Duplicate Cleaner Free'; 2) Never blindly scan the 'C:\\Windows' or 'C:\\Program Files' directories—only scan your personal folders (Downloads, Documents, Pictures); 3) Compare by SHA-256 or MD5 hash rather than file name alone to ensure files are truly identical; 4) Review files before confirming deletion."
+  },
+  {
+    "id": "file-10",
+    "category": "File Management and Backups",
+    "question": "How do I permanently delete sensitive files so they cannot be recovered by forensic software?",
+    "alternatives": [
+      "How to permanently shred files in Windows?",
+      "Secure file deletion so recuva can't restore",
+      "Wipe sensitive documents permanently",
+      "Use cipher command to wipe free space"
+    ],
+    "answer": "Standard Recycle Bin deletion only unlinks file references; the raw bytes remain until overwritten. To shred data permanently: 1) Shift + Delete bypasses the Recycle Bin; 2) Wipe residual free space using the built-in Windows cipher command: open Command Prompt as Admin and type 'cipher /w:C:' to write 0s, 1s, and random bytes over deleted sectors; 3) For individual file shredding, use trusted utilities like Eraser (eraser.heidi.ie) using DoD 5220.22-M sanitization standards."
+  },
+  {
+    "id": "os-08",
+    "category": "Operating-System Issues",
+    "question": "Why does my screen say 'Activate Windows - Go to Settings to activate Windows' and how do I fix it?",
+    "alternatives": [
+      "Remove Activate Windows watermark",
+      "How to activate Windows with genuine product key?",
+      "Windows says license expired",
+      "Activate Windows watermark on desktop"
+    ],
+    "answer": "The watermark appears when your Windows installation has not been authenticated with Microsoft's licensing servers: 1) Check activation state in Settings > System > Activation; 2) If your PC previously had a genuine digital license linked to your hardware, click 'Troubleshoot' to allow Windows to query Microsoft servers; 3) If you upgraded your motherboard, click 'I changed hardware on this device recently' and sign into your Microsoft account; 4) Enter a valid 25-character product key under 'Change product key'."
+  },
+  {
+    "id": "os-09",
+    "category": "Operating-System Issues",
+    "question": "How do I enable Hardware Virtualization (VT-x / AMD-V) in BIOS for WSL, Hyper-V, and emulators?",
+    "alternatives": [
+      "Enable virtualization in BIOS Windows",
+      "Virtualization disabled in firmware error",
+      "How to turn on VT-x or AMD-V?",
+      "Virtualization not supported or enabled in Task Manager"
+    ],
+    "answer": "To enable CPU virtualization: 1) Check status: open Task Manager (Ctrl + Shift + Esc), click Performance > CPU, and check 'Virtualization: Enabled/Disabled'; 2) If disabled, reboot your PC and press the BIOS key repeatedly on startup (F2, F12, Del, or Esc depending on manufacturer); 3) In BIOS, navigate to Advanced > CPU Configuration; 4) For Intel, enable 'Intel Virtualization Technology' (VT-x); for AMD, enable 'SVM Mode' (Secure Virtual Machine); 5) Save settings (F10) and reboot."
+  },
+  {
+    "id": "os-10",
+    "category": "Operating-System Issues",
+    "question": "How do I fix Windows time and date not synchronizing or constantly showing the wrong time?",
+    "alternatives": [
+      "Windows clock showing wrong time",
+      "Time not syncing in Windows 11/10",
+      "Clock resets every time PC turns on CMOS battery",
+      "Fix Windows time sync failed error"
+    ],
+    "answer": "If your clock shows the wrong time: 1) Force time sync: go to Settings > Time & language > Date & time, and click 'Sync now' under Additional settings; 2) Restart Windows Time Service: press Win + R, type 'services.msc', find 'Windows Time', right-click and set Startup type to 'Automatic', then click 'Start'; 3) Change time server: go to Control Panel > Clock and Region > Date and Time > Internet Time > Change settings, and switch server to 'time.google.com' or 'pool.ntp.org'; 4) If the time resets every time you unplug your PC, replace the CR2032 CMOS battery on your motherboard."
+  },
+  {
+    "id": "app-08",
+    "category": "Application Errors",
+    "question": "How do I fix Google Chrome or Edge consuming 100% high memory and RAM?",
+    "alternatives": [
+      "Chrome using all my RAM memory",
+      "Why is browser taking so much memory?",
+      "High RAM usage by Edge or Chrome",
+      "Fix Chrome memory leak",
+      "chrome bahut ram use kar raha hai"
+    ],
+    "answer": "To reduce browser RAM consumption: 1) Enable Memory Saver: in Chrome or Edge, go to Settings > Performance, and turn ON 'Memory Saver' to automatically free memory from inactive background tabs; 2) Inspect browser internal task manager: press Shift + Esc inside Chrome to identify which specific tab or extension is leaking memory and terminate it; 3) Remove heavy or redundant extensions; 4) Turn off 'Continue running background apps when browser is closed' in Settings > System."
+  },
+  {
+    "id": "app-09",
+    "category": "Application Errors",
+    "question": "How do I fix 'Display driver stopped responding and has recovered' graphics crash?",
+    "alternatives": [
+      "Graphics driver crashed and recovered error",
+      "Display driver nvlddmkm stopped responding",
+      "GPU driver crash while gaming Windows",
+      "Fix TDR timeout detection recovery error"
+    ],
+    "answer": "This Timeout Detection and Recovery (TDR) error happens when the GPU takes too long to respond to the Windows kernel: 1) Reinstall graphics drivers cleanly using Display Driver Uninstaller (DDU) in Safe Mode, followed by a fresh installation from NVIDIA, AMD, or Intel; 2) Roll back recent GPU overclocks to factory clocks in MSI Afterburner; 3) Monitor GPU temperatures with HWMonitor—thermal throttling can cause driver crashes; 4) Check power supply cables to your graphics card."
+  },
+  {
+    "id": "app-10",
+    "category": "Application Errors",
+    "question": "How do I fix Discord, Slack, or game audio sounding robotic, distorted, or cutting out?",
+    "alternatives": [
+      "Discord voice sounds robotic and lagging",
+      "Mic cutting out in Discord voice channel",
+      "Robotic audio glitch in video calls",
+      "Fix Discord voice lag and packet loss"
+    ],
+    "answer": "To fix robotic or lagging audio in voice chat: 1) Check connection ping: click the connection info badge in Discord; if ping is red/yellow with packet loss, switch your voice channel server region; 2) Turn off 'Advanced Voice Activity' and 'Krisp Noise Suppression' in Discord Settings > Voice & Video to reduce CPU processing overhead; 3) Disable 'Exclusive Mode': go to Windows Sound settings > Microphone properties > Advanced, and uncheck 'Allow applications to take exclusive control of this device'; 4) Update your audio drivers."
+  },
+  {
+    "id": "sec-08",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "How do I check if my computer is being remotely controlled or monitored by unauthorized users?",
+    "alternatives": [
+      "Is someone spying on my computer?",
+      "How to check if PC is hacked or monitored remotely?",
+      "Detect remote access trojan RAT on Windows",
+      "Check active remote connections Windows"
+    ],
+    "answer": "To verify whether your PC is being monitored: 1) Inspect active established network connections: open Command Prompt as Admin and run 'netstat -ano -p tcp | findstr ESTABLISHED' to inspect foreign IP addresses and associated process PIDs; 2) Check for remote desktop software: review Task Manager and Installed Apps for remote desktop tools like AnyDesk, TeamViewer, RustDesk, or VNC; 3) Check Startup and scheduled tasks via Task Manager > Startup; 4) Run Microsoft Defender Offline Scan to remove hidden remote access trojans (RATs)."
+  },
+  {
+    "id": "sec-09",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "What immediate steps should I take if I accidentally downloaded or opened a suspicious file?",
+    "alternatives": [
+      "Downloaded a virus file what should I do?",
+      "Accidentally opened a suspicious attachment",
+      "How to contain malware after downloading malicious file?",
+      "Emergency steps for infected computer"
+    ],
+    "answer": "If you opened a suspicious file: 1) Immediately disconnect from the internet: turn off Wi-Fi or pull your Ethernet cable out to stop malware from communicating with command-and-control servers or exfiltrating data; 2) Do not enter any passwords or credit card numbers; 3) Open Windows Security and run a 'Microsoft Defender Offline Scan'; 4) Check Task Manager for unfamiliar processes with high CPU usage; 5) From a different, clean device (like your phone), change passwords for your primary email, banking, and sensitive accounts."
+  },
+  {
+    "id": "gen-08",
+    "category": "General Technical Support",
+    "question": "Why is my keyboard typing the wrong letters or typing numbers instead of letters?",
+    "alternatives": [
+      "Keyboard typing wrong symbols like @ and \" swapped",
+      "Laptop typing numbers instead of letters NumLock",
+      "Keyboard keys repeating automatically",
+      "Keyboard language layout changed Windows",
+      "keyboard me galat type ho raha hai"
+    ],
+    "answer": "To fix keyboard typing issues: 1) Swapped symbols (e.g. '@' and '\"' inverted): this happens when your keyboard layout switched from US to UK. Press 'Win + Spacebar' to toggle back to 'English (United States)'; 2) Letters typing numbers (e.g. 'u', 'i', 'o' typing '4', '5', '6'): NumLock is enabled on compact laptops. Press 'Fn + NumLk' (or 'Fn + F11/F12') to disable NumLock; 3) Keys repeating: go to Settings > Accessibility > Keyboard, and toggle OFF 'Filter Keys'."
+  },
+  {
+    "id": "gen-09",
+    "category": "General Technical Support",
+    "question": "How do I fix a printer that shows 'Printer status is Offline' in Windows?",
+    "alternatives": [
+      "Printer says offline how to make it online?",
+      "Printer connected but offline in Windows 11",
+      "Can't print printer status offline",
+      "Fix offline printer HP, Canon, or Epson",
+      "printer offline dikha raha hai"
+    ],
+    "answer": "To bring an offline printer back online: 1) Power cycle: turn the printer off, unplug power for 30 seconds, plug back in and turn on; 2) Uncheck 'Use Printer Offline': go to Settings > Bluetooth & devices > Printers & scanners > click your printer > 'Open print queue' > click 'Printer' in menu bar and ensure 'Use Printer Offline' is UNCHECKED; 3) Set as Default: click 'Set as default printer'; 4) Restart Print Spooler: run 'net stop spooler' followed by 'net start spooler' in Admin Command Prompt."
+  },
+  {
+    "id": "dev-01",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix 'ModuleNotFoundError: No module named ...' in Python?",
+    "alternatives": [
+      "Python cannot find installed package",
+      "pip installed package but still ModuleNotFoundError",
+      "ImportError no module named in VS Code",
+      "python module missing venv"
+    ],
+    "answer": "1) Check which Python interpreter is running with: python -c \"import sys; print(sys.executable)\". 2) Activate your project's virtual environment (.venv). 3) Always install packages using python -m pip install <package> so pip installs into the exact active interpreter. 4) In VS Code, press Ctrl+Shift+P, select 'Python: Select Interpreter', and choose your .venv executable."
+  },
+  {
+    "id": "dev-02",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix PowerShell 'running scripts is disabled on this system' when activating venv?",
+    "alternatives": [
+      "PSSecurityException Activate.ps1 cannot be loaded",
+      "PowerShell ExecutionPolicy blocks venv",
+      "cannot activate virtual environment windows powershell",
+      "UnauthorizedAccess scripts disabled"
+    ],
+    "answer": "1) Open PowerShell as your normal user and run: Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser. 2) This safely allows locally created scripts like Activate.ps1 while keeping downloaded scripts checked. 3) Alternatively, run .venv\\Scripts\\activate.bat inside Command Prompt instead of PowerShell."
+  },
+  {
+    "id": "dev-03",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I resolve a Git merge conflict safely?",
+    "alternatives": [
+      "CONFLICT content merge conflict in git",
+      "Automatic merge failed fix conflicts",
+      "how to fix git merge conflict markers",
+      "undo aborted git merge"
+    ],
+    "answer": "1) Run git status to see every conflicted file. 2) Open each file and resolve the sections between <<<<<<<, =======, and >>>>>>> markers. 3) Stage the cleaned files with git add <filename>. 4) Finish the merge using git commit. To cancel safely and go back, run git merge --abort."
+  },
+  {
+    "id": "dev-04",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I undo my last Git commit without losing my code?",
+    "alternatives": [
+      "git undo last commit keep changes",
+      "committed to wrong branch how to revert",
+      "git reset soft HEAD 1",
+      "uncommit last commit safely"
+    ],
+    "answer": "1) To undo the last commit and keep changes staged, run: git reset --soft HEAD~1. 2) To undo and keep changes unstaged in your working folder, run: git reset HEAD~1. 3) Avoid git reset --hard unless you truly want to discard all local changes permanently. 4) If already pushed to a shared branch, use git revert <commit-hash> instead."
+  },
+  {
+    "id": "dev-05",
+    "category": "Developer & DevOps Tools",
+    "question": "Why is Git push rejected with 'non-fast-forward' or 'fetch first'?",
+    "alternatives": [
+      "failed to push some refs to github",
+      "updates were rejected because the remote contains work",
+      "git push error fetch first",
+      "non fast forward git error"
+    ],
+    "answer": "1) This means GitHub has newer commits that your local branch doesn't have yet. 2) Run: git pull --rebase origin main to safely place your commits on top of the latest remote history. 3) Resolve any conflict if prompted, then run git push origin main. Never force-push on shared branches."
+  },
+  {
+    "id": "dev-06",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix Git 'detached HEAD' state?",
+    "alternatives": [
+      "you are in detached head state git",
+      "committed in detached head how to save",
+      "exit detached head return to main"
+    ],
+    "answer": "1) If you made commits you want to save while in detached HEAD, create a new branch right away with: git switch -c recovery-branch. 2) If you only inspected an old commit and made no changes, return to your main branch with: git switch main."
+  },
+  {
+    "id": "dev-07",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix 'port is already in use' (EADDRINUSE / WinError 10048)?",
+    "alternatives": [
+      "address already in use localhost 8501",
+      "kill process using port windows",
+      "docker port already allocated",
+      "EADDRINUSE server won't start"
+    ],
+    "answer": "1) On Windows PowerShell, find the process using the port: Get-NetTCPConnection -LocalPort 8501 | Select-Object LocalPort, State, OwningProcess. 2) Alternatively run: netstat -ano | findstr :8501. 3) Stop the orphaned PID via Task Manager or Stop-Process -Id <PID>, or launch your server on a different port."
+  },
+  {
+    "id": "dev-08",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix 'Cannot connect to the Docker daemon'?",
+    "alternatives": [
+      "docker daemon is not running",
+      "docker ps connection error windows",
+      "error during connect docker_engine pipe"
+    ],
+    "answer": "1) Launch Docker Desktop and wait until the status indicator turns green. 2) On Windows, ensure WSL 2 backend is enabled in Docker settings. 3) On Linux, run sudo systemctl start docker. 4) Verify with docker info and docker ps."
+  },
+  {
+    "id": "dev-09",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix 'connection refused' between two Docker containers?",
+    "alternatives": [
+      "docker compose containers cannot talk to each other",
+      "localhost not working inside docker container",
+      "container network connection refused"
+    ],
+    "answer": "1) Inside a container, localhost refers to the container itself—not your host PC or another container. 2) Put both services on the same user-defined Docker Compose network. 3) Connect using the Compose service name (e.g., http://db:5432 or http://redis:6379) instead of 127.0.0.1."
+  },
+  {
+    "id": "dev-10",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix pip SSL 'CERTIFICATE_VERIFY_FAILED' errors?",
+    "alternatives": [
+      "pip install ssl error certificate verify failed",
+      "python requests SSLError local issuer certificate",
+      "proxy blocks pip install"
+    ],
+    "answer": "1) Check that your PC's system date, time, and timezone are accurate. 2) Upgrade certificates inside your active environment: python -m pip install --upgrade certifi pip. 3) On corporate/college networks with SSL inspection, obtain your organization's root CA certificate and point PIP_CERT or REQUESTS_CA_BUNDLE to it."
+  },
+  {
+    "id": "dev-11",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix PyTorch 'CUDA out of memory' (OOM) errors?",
+    "alternatives": [
+      "torch cuda out of memory gpu vram full",
+      "OutOfMemoryError training model",
+      "free GPU memory pytorch"
+    ],
+    "answer": "1) Halve your batch_size or use gradient accumulation to simulate a larger batch. 2) Enable mixed precision (torch.amp.autocast) or 4-bit/8-bit quantization. 3) Wrap inference with torch.no_grad(). 4) Check leftover zombie GPU processes with nvidia-smi and call torch.cuda.empty_cache() between runs."
+  },
+  {
+    "id": "dev-12",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix SSH 'Permission denied (publickey)' when connecting to GitHub or a server?",
+    "alternatives": [
+      "github ssh permission denied publickey",
+      "ssh key not working server",
+      "ssh-add key not loaded"
+    ],
+    "answer": "1) Check if your SSH agent has the key loaded via ssh-add -l. 2) Add it with ssh-add ~/.ssh/id_ed25519. 3) Verify the matching public key (.pub) is uploaded to GitHub Settings → SSH and GPG keys. 4) Test your connection using ssh -T git@github.com."
+  },
+  {
+    "id": "dev-13",
+    "category": "Developer & DevOps Tools",
+    "question": "Why is VS Code Pylance or IntelliSense not recognizing my installed Python libraries?",
+    "alternatives": [
+      "vscode import could not be resolved yellow squiggle",
+      "pylance not detecting venv packages",
+      "vscode wrong python interpreter"
+    ],
+    "answer": "1) Press Ctrl+Shift+P in VS Code. 2) Search and select 'Python: Select Interpreter'. 3) Pick the interpreter inside your project's .venv folder instead of global Python. 4) Run 'Developer: Reload Window' from the Command Palette so Pylance refreshes its index."
+  },
+  {
+    "id": "dev-14",
+    "category": "Developer & DevOps Tools",
+    "question": "What is the difference between git fetch and git pull?",
+    "alternatives": [
+      "git pull vs git fetch explained",
+      "when to use git fetch instead of pull"
+    ],
+    "answer": "1) git fetch downloads new commits and branches from the remote repository without modifying your local working files. 2) git pull performs a git fetch and immediately merges (or rebases) those remote changes into your current local branch. Use git fetch when you want to inspect changes safely before integrating them."
+  },
+  {
+    "id": "dev-15",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix 'IndentationError' or 'TabError' in Python?",
+    "alternatives": [
+      "unexpected indent python error",
+      "inconsistent use of tabs and spaces",
+      "python indentation fix vscode"
+    ],
+    "answer": "1) Python requires consistent indentation (PEP 8 standard is 4 spaces per level). 2) Never mix tabs and spaces in the same file. 3) In VS Code, click 'Spaces: 4' or 'Tab Size' in the bottom status bar → 'Convert Indentation to Spaces' to fix the entire file instantly."
+  },
+  {
+    "id": "dev-16",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix 'npm ERR! EACCES: permission denied' on macOS or Linux?",
+    "alternatives": [
+      "npm global install permission denied",
+      "fix EACCES error without sudo npm"
+    ],
+    "answer": "1) Avoid running npm install -g with sudo. 2) Use a Node version manager like nvm so global packages install in your home directory cleanly. 3) Alternatively, configure npm's default directory to a folder owned by your user (npm config set prefix '~/.npm-global')."
+  },
+  {
+    "id": "dev-17",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix Windows 'python is not recognized as an internal or external command'?",
+    "alternatives": [
+      "python not found in cmd or powershell",
+      "add python to PATH windows 11",
+      "pip is not recognized command"
+    ],
+    "answer": "1) Re-run the official Python installer → Modify → check 'Add python.exe to PATH'. 2) Or open Windows Environment Variables → edit user Path → add both the Python folder and its Scripts subfolder. 3) Restart your terminal and verify with python --version. Try py as a shortcut on Windows."
+  },
+  {
+    "id": "dev-18",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I remove accidentally committed secrets or .env files from Git?",
+    "alternatives": [
+      "accidentally pushed API key to github",
+      "remove .env from git tracking",
+      "gitignore not ignoring tracked file"
+    ],
+    "answer": "1) First, rotate/revoke the exposed API key or password immediately—never assume deleting it makes it safe. 2) Add .env to your .gitignore file. 3) Untrack it without deleting your local file using: git rm --cached .env. 4) Commit and push; for scrubbing old history, use git-filter-repo or BFG Repo-Cleaner."
+  },
+  {
+    "id": "dev-19",
+    "category": "Developer & DevOps Tools",
+    "question": "How do I fix 'Could not get lock /var/lib/dpkg/lock-frontend' on Ubuntu/Linux?",
+    "alternatives": [
+      "apt lock frontend error ubuntu",
+      "waiting for cache lock dpkg",
+      "apt install stuck on lock"
+    ],
+    "answer": "1) Wait 1–2 minutes first in case unattended-upgrades is finishing cleanly. 2) Check which process holds the lock with: ps aux | grep -i apt. 3) Only if no active install is running, restart package configuration with: sudo dpkg --configure -a and sudo apt update."
+  },
+  {
+    "id": "dev-20",
+    "category": "Developer & DevOps Tools",
+    "question": "Why is Docker volume file editing not syncing between host and container?",
+    "alternatives": [
+      "docker mount volume changes not showing",
+      "docker compose bind mount stale files",
+      "wsl2 docker volume sync slow"
+    ],
+    "answer": "1) Verify the bind mount uses an absolute path or ./relative/path matching your container's WORKDIR. 2) On Windows + WSL 2, store project files inside the Linux filesystem (~/projects) rather than /mnt/c/ for dramatically faster hot-reload and proper file-watcher events. 3) Restart the container with docker compose up --force-recreate."
+  },
+  {
+    "id": "gam-01",
+    "category": "Gaming & GPU Performance",
+    "question": "Why is my 144Hz or 240Hz gaming monitor stuck at 60Hz?",
+    "alternatives": [
+      "monitor refresh rate stuck at 60hz",
+      "cannot select 144hz windows 11",
+      "display feels choppy not smooth"
+    ],
+    "answer": "1) Go to Settings → System → Display → Advanced display → choose 144Hz/240Hz under 'Choose a refresh rate'. 2) Ensure you use a DisplayPort cable or HDMI 2.0/2.1 cable rated for high refresh rates (older HDMI 1.4 cables cap at 60Hz/120Hz). 3) Plug the cable directly into your dedicated GPU port, not the motherboard."
+  },
+  {
+    "id": "gam-02",
+    "category": "Gaming & GPU Performance",
+    "question": "How do I fix sudden FPS drops and micro-stuttering in PC games?",
+    "alternatives": [
+      "game lagging stuttering high fps drops",
+      "games stutter after windows update",
+      "shader compilation stutter fix"
+    ],
+    "answer": "1) Check CPU/GPU temperatures with HWInfo or Task Manager—thermal throttling causes sudden FPS dips. 2) Update GPU drivers (NVIDIA/AMD/Intel) and clear the DirectX/GPU shader cache. 3) Confirm the game is using your dedicated GPU in Windows Graphics Settings. 4) Close browser tabs and RGB/overlay apps (Discord, GeForce overlay) to test stability."
+  },
+  {
+    "id": "gam-03",
+    "category": "Gaming & GPU Performance",
+    "question": "Why do games crash with a DirectX or GPU driver timeout error?",
+    "alternatives": [
+      "DXGI_ERROR_DEVICE_HUNG",
+      "AMD driver timeout occurred",
+      "display driver nvlddmkm stopped responding"
+    ],
+    "answer": "1) Remove any GPU overclock or undervolt and test at stock speeds. 2) Perform a clean GPU driver install (using DDU in Safe Mode for persistent crashes). 3) Verify game files in Steam/Epic. 4) Lower ray tracing or volumetric settings if VRAM hits 100%."
+  },
+  {
+    "id": "gam-04",
+    "category": "Gaming & GPU Performance",
+    "question": "How do I enable TPM 2.0 and Secure Boot for Windows 11 or Vanguard/anti-cheat?",
+    "alternatives": [
+      "This PC must support TPM 2.0",
+      "Valorant VAN9003 Secure Boot required",
+      "enable fTPM or PTT in BIOS"
+    ],
+    "answer": "1) Restart your PC and press Del/F2/F10 to enter BIOS/UEFI. 2) Enable Intel PTT (or AMD fTPM) for TPM 2.0. 3) Switch Boot Mode from Legacy/CSM to UEFI (your OS drive must use GPT partition style). 4) Enable Secure Boot under Security/Boot settings, save, and reboot. Verify inside Windows by running tpm.msc."
+  },
+  {
+    "id": "gam-05",
+    "category": "Gaming & GPU Performance",
+    "question": "How do I fix screen tearing in games without adding too much input lag?",
+    "alternatives": [
+      "horizontal lines tearing screen gaming",
+      "vsync vs gsync freesync explained",
+      "enable gsync freesync monitor"
+    ],
+    "answer": "1) Enable G-Sync (NVIDIA) or FreeSync (AMD) on both your monitor OSD and GPU control panel. 2) Cap your frame rate 3 FPS below your monitor's max refresh rate (e.g., 141 FPS on a 144Hz panel). 3) Turn V-Sync ON in the GPU control panel and OFF inside the game for smooth tear-free visuals with minimal latency."
+  },
+  {
+    "id": "gam-06",
+    "category": "Gaming & GPU Performance",
+    "question": "Why does Alt-Tabbing out of a fullscreen game cause a black screen for several seconds?",
+    "alternatives": [
+      "alt tab slow black screen gaming",
+      "switching windows from game takes 5 seconds"
+    ],
+    "answer": "1) Switch the game display mode from Exclusive Fullscreen to Borderless Windowed. 2) Ensure your desktop resolution and refresh rate match the game's resolution and refresh rate exactly. 3) Disable HDR auto-switching temporarily if it triggers display handshakes every Alt-Tab."
+  },
+  {
+    "id": "gam-07",
+    "category": "Gaming & GPU Performance",
+    "question": "How do I fix high ping or packet loss spikes in online multiplayer games?",
+    "alternatives": [
+      "rubberbanding packet loss gaming",
+      "ping spikes on wifi gaming",
+      "how to reduce latency in games"
+    ],
+    "answer": "1) Switch from Wi-Fi to a wired Ethernet cable whenever possible to eliminate radio interference. 2) Pause cloud backups (OneDrive/Google Drive) and background downloads. 3) Run ping -n 20 1.1.1.1 to check if packet loss happens locally. 4) Select the game server region geographically closest to you."
+  },
+  {
+    "id": "gam-08",
+    "category": "Gaming & GPU Performance",
+    "question": "Why is my gaming laptop running games on integrated graphics instead of the dedicated GPU?",
+    "alternatives": [
+      "laptop using Intel graphics instead of NVIDIA",
+      "low fps gaming laptop GPU 0 usage",
+      "force dedicated GPU windows 11"
+    ],
+    "answer": "1) Keep the laptop plugged into its original charger (battery mode throttles or disables dGPU). 2) Open Settings → System → Display → Graphics, locate the game, click Options, and select 'High performance' (NVIDIA/AMD GPU). 3) Update both the integrated and dedicated GPU drivers."
+  },
+  {
+    "id": "gam-09",
+    "category": "Gaming & GPU Performance",
+    "question": "How do I fix analog stick drift on a game controller?",
+    "alternatives": [
+      "controller moves by itself drift",
+      "xbox ps5 joystick drift temporary fix",
+      "increase controller deadzone"
+    ],
+    "answer": "1) Blow compressed air around the base of the thumbstick while rotating it gently to clear dust. 2) Test actual stick input visually using Steam Controller Settings or gamepad-tester.com. 3) Slightly increase the inner deadzone in-game or via Steam Input to cancel minor drift. 4) Persistent drift requires replacing the stick module or switching to a Hall-effect controller."
+  },
+  {
+    "id": "gam-10",
+    "category": "Gaming & GPU Performance",
+    "question": "Why is my Discord microphone muffled, quiet, or cutting out while gaming?",
+    "alternatives": [
+      "discord mic low volume cutting out",
+      "krisp noise suppression muting voice",
+      "discord audio input issues"
+    ],
+    "answer": "1) In Discord Settings → Voice & Video, verify the correct Input Device is selected (avoid 'Default'). 2) Disable 'Automatically determine input sensitivity' and adjust the slider manually. 3) Try toggling off Krisp noise suppression or Echo Cancellation if your voice clips. 4) Set Windows microphone volume to 90–100%."
+  },
+  {
+    "id": "gam-11",
+    "category": "Gaming & GPU Performance",
+    "question": "How do I fix a corrupted GPU driver cleanly using DDU?",
+    "alternatives": [
+      "display driver uninstaller guide",
+      "clean install nvidia amd driver safe mode",
+      "gpu driver glitch after update"
+    ],
+    "answer": "1) Download the latest official GPU driver installer and Display Driver Uninstaller (DDU) beforehand. 2) Disconnect from the internet so Windows Update doesn't auto-install an older driver. 3) Boot into Safe Mode, run DDU → 'Clean and restart'. 4) Install your fresh GPU driver and reconnect to the internet."
+  },
+  {
+    "id": "gam-12",
+    "category": "Gaming & GPU Performance",
+    "question": "Why is my Windows game saying 'Insufficient VRAM' or textures look blurry?",
+    "alternatives": [
+      "out of video memory trying to allocate texture",
+      "blurry textures gpu vram full",
+      "lower texture quality fix crash"
+    ],
+    "answer": "1) Lower Texture Quality and Shadow Resolution first, as they consume the most VRAM. 2) Close hardware-accelerated browser tabs and recording software. 3) Turn on DLSS/FSR/XeSS upscaling to reduce VRAM footprint and boost FPS simultaneously."
+  },
+  {
+    "id": "red-01",
+    "category": "Operating-System Issues",
+    "question": "Why is my Windows 10/11 Disk Usage stuck at 100% in Task Manager?",
+    "alternatives": [
+      "100 percent disk usage windows 11 slow",
+      "system process using 100 disk",
+      "sysmain high disk usage fix",
+      "hdd ssd stuck 100 percent"
+    ],
+    "answer": "1) Check Task Manager → Processes to spot the culprit (often System, SysMain, or Antimalware Service Executable). 2) Try disabling SysMain in PowerShell (Admin): Stop-Service SysMain -Force; Set-Service SysMain -StartupType Disabled. 3) Rebuild Windows Search indexing if SearchHost is spiking. 4) Always check drive health with CrystalDiskInfo or Get-PhysicalDisk because failing drives often lock at 100%."
+  },
+  {
+    "id": "red-02",
+    "category": "File Management and Backups",
+    "question": "Why is my C: drive mysteriously full when my folders don't add up?",
+    "alternatives": [
+      "c drive full for no reason",
+      "ghost storage space missing windows 11",
+      "where did my disk space go",
+      "windows.old taking up space"
+    ],
+    "answer": "1) Run a visual disk analyzer like WizTree (much faster than WinDirStat) to reveal exact hidden space hogs. 2) Run Disk Cleanup as Administrator to remove 'Previous Windows installations' (Windows.old), temporary update caches, and memory dumps. 3) Check System Restore / Shadow Copy allocation under System Protection. 4) Move large Downloads, videos, or game libraries off C:."
+  },
+  {
+    "id": "red-03",
+    "category": "Operating-System Issues",
+    "question": "How do I fix Windows 11 Start Menu or Taskbar frozen / not opening?",
+    "alternatives": [
+      "start menu won't open windows 11",
+      "taskbar frozen unresponsive",
+      "windows key not working start menu"
+    ],
+    "answer": "1) Press Ctrl+Shift+Esc to open Task Manager. 2) Find 'Windows Explorer', right-click it, and select Restart. 3) If it stays broken, run sfc /scannow and DISM /Online /Cleanup-Image /RestoreHealth as Administrator. 4) Check if a recently installed taskbar customization app or cumulative update triggered the bug."
+  },
+  {
+    "id": "red-04",
+    "category": "Operating-System Issues",
+    "question": "How do I fix Windows Search bar returning blank results or not typing?",
+    "alternatives": [
+      "windows search bar blank not working",
+      "cannot type in windows search",
+      "start menu search broken"
+    ],
+    "answer": "1) Restart the 'Windows Search' service via Services (services.msc). 2) Restart 'SearchHost.exe' from Task Manager → Details. 3) Rebuild the search index via Control Panel → Indexing Options → Advanced → Rebuild. 4) Run the Search and Indexing troubleshooter."
+  },
+  {
+    "id": "red-05",
+    "category": "Operating-System Issues",
+    "question": "What causes BSOD 'MEMORY_MANAGEMENT' (0x0000001A) and how do I fix it?",
+    "alternatives": [
+      "blue screen memory management 0x0000001a",
+      "ram bsod windows 11",
+      "xmp crash memory management"
+    ],
+    "answer": "1) Disable XMP/EXPO or RAM overclocking in BIOS to test stability. 2) Run Windows Memory Diagnostic (mdsched.exe) or MemTest86. 3) Repair OS files with sfc /scannow and DISM /Online /Cleanup-Image /RestoreHealth. 4) If errors persist, test one RAM stick at a time to identify the faulty module."
+  },
+  {
+    "id": "red-06",
+    "category": "Operating-System Issues",
+    "question": "What causes BSOD 'IRQL_NOT_LESS_OR_EQUAL' (0x0000000A)?",
+    "alternatives": [
+      "irql not less or equal bsod fix",
+      "blue screen 0x0000000a driver crash"
+    ],
+    "answer": "1) Usually triggered by a faulty kernel driver, VPN, RGB utility, or antivirus. 2) Inspect C:\\Windows\\Minidump using BlueScreenView or WinDbg to spot the exact crashing .sys driver. 3) Update GPU, chipset, and network drivers from the official vendor. 4) Run sfc /scannow to repair corrupted system files."
+  },
+  {
+    "id": "red-07",
+    "category": "Operating-System Issues",
+    "question": "What causes BSOD 'CRITICAL_PROCESS_DIED' (0x000000EF)?",
+    "alternatives": [
+      "critical process died blue screen loop",
+      "windows won't boot critical process died"
+    ],
+    "answer": "1) Boot into Windows Recovery Environment (WinRE) → Troubleshoot → Advanced Options. 2) Try 'Uninstall latest quality update' if it started after Patch Tuesday. 3) Run sfc /scannow and DISM /Online /Cleanup-Image /RestoreHealth. 4) Check SSD health immediately, as failing NVMe drives frequently trigger 0x000000EF."
+  },
+  {
+    "id": "red-08",
+    "category": "Operating-System Issues",
+    "question": "What causes BSOD 'DPC_WATCHDOG_VIOLATION' (0x00000133)?",
+    "alternatives": [
+      "dpc watchdog violation bsod fix",
+      "windows freeze then watchdog blue screen"
+    ],
+    "answer": "1) Update your SSD firmware (Samsung Magician, WD Dashboard, Crucial Storage Executive). 2) Update GPU and Wi-Fi drivers cleanly. 3) Disable Fast Startup in Control Panel → Power Options. 4) Unplug non-essential USB hubs while testing stability."
+  },
+  {
+    "id": "red-09",
+    "category": "Operating-System Issues",
+    "question": "What causes BSOD 'WHEA_UNCORRECTABLE_ERROR' (0x00000124)?",
+    "alternatives": [
+      "whea uncorrectable error hardware crash",
+      "0x00000124 nvme cpu bsod"
+    ],
+    "answer": "1) This signals a hardware-level error (CPU voltage/overclock, overheating, or failing NVMe SSD). 2) Reset BIOS to Optimized Defaults immediately. 3) Check CPU/GPU temperatures under load and clean dust from vents. 4) Run Get-PhysicalDisk in PowerShell to inspect drive health and back up important data."
+  },
+  {
+    "id": "red-10",
+    "category": "Operating-System Issues",
+    "question": "What causes 'DRIVER_POWER_STATE_FAILURE' after waking Windows from sleep?",
+    "alternatives": [
+      "driver power state failure bsod sleep",
+      "pc crashes waking up from sleep"
+    ],
+    "answer": "1) Update chipset, GPU, and Wi-Fi drivers. 2) In Device Manager → Network Adapter → Power Management, uncheck 'Allow the computer to turn off this device to save power'. 3) Run powercfg /lastwake to see which device triggered wake issues and disable Fast Startup."
+  },
+  {
+    "id": "red-11",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why does my laptop say 'Plugged in, not charging' at 0% or stuck at 80%?",
+    "alternatives": [
+      "laptop plugged in not charging stuck at 80",
+      "battery conservation mode limit",
+      "plugged in not charging 0 percent"
+    ],
+    "answer": "1) If stuck at 60%–80%, check your vendor app (Lenovo Vantage, ASUS MyASUS, Dell Power Manager) — 'Battery Conservation Mode' intentionally caps charging to extend battery lifespan. 2) If stuck at 0%, shut down, unplug charger, hold Power for 25 seconds, and plug back in. 3) Run powercfg /batteryreport to inspect battery wear."
+  },
+  {
+    "id": "red-12",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why do my USB devices keep randomly disconnecting and reconnecting?",
+    "alternatives": [
+      "usb disconnect sound loop windows",
+      "mouse keyboard keeps disconnecting",
+      "usb selective suspend fix"
+    ],
+    "answer": "1) Open Device Manager → Universal Serial Bus controllers → USB Root Hub → Properties → Power Management → uncheck 'Allow the computer to turn off this device to save power'. 2) Disable 'USB selective suspend setting' in Control Panel → Power Options. 3) Test without unpowered USB hubs and update motherboard chipset drivers."
+  },
+  {
+    "id": "red-13",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "How do I fix a black screen with only a mouse cursor visible after login?",
+    "alternatives": [
+      "windows black screen cursor only",
+      "desktop won't load after login"
+    ],
+    "answer": "1) Press Ctrl+Shift+Esc to open Task Manager. 2) Click File → Run new task → type explorer.exe and press Enter. 3) If it's a graphics hang, press Win+Ctrl+Shift+B to reset the graphics driver instantly. 4) If recurring, boot into Safe Mode and roll back recent GPU or OS updates."
+  },
+  {
+    "id": "red-14",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why is my external monitor blurry or running at the wrong resolution?",
+    "alternatives": [
+      "dual monitor resolution wrong blurry",
+      "second monitor stretched scaling windows"
+    ],
+    "answer": "1) Go to Settings → System → Display, click the external monitor, and choose the '(Recommended)' native resolution. 2) Adjust 'Scale' (100%, 125%, or 150%) so text looks sharp. 3) Avoid 'Duplicate' mode if both screens have different resolutions—use 'Extend these displays' instead."
+  },
+  {
+    "id": "red-15",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why is Google Chrome using 5GB–10GB of RAM and slowing my laptop?",
+    "alternatives": [
+      "chrome high memory usage ram",
+      "browser eating all ram slow pc",
+      "turn on chrome memory saver"
+    ],
+    "answer": "1) Enable Chrome Settings → Performance → turn ON 'Memory Saver' to sleep inactive tabs automatically. 2) Press Shift+Esc inside Chrome to see which specific tab or extension hogs RAM. 3) Remove unused or bloated extensions and keep hardware acceleration toggled cleanly."
+  },
+  {
+    "id": "red-16",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "How do I fix Bluetooth audio delay (lip-sync lag) or choppy sound on Windows?",
+    "alternatives": [
+      "bluetooth headphones audio lag delay",
+      "wireless earbuds stuttering pc",
+      "hands free telephony bad audio quality"
+    ],
+    "answer": "1) If audio sounds muffled and robotic during apps, disable the 'Hands-Free AG Audio' headset profile in Sound Control Panel so Windows stays in high-quality Stereo mode. 2) Update your Bluetooth driver and move Wi-Fi to 5GHz to avoid 2.4GHz interference. 3) Note that standard SBC Bluetooth always has slight latency; aptX Low Latency or 2.4GHz wireless dongles fix gaming lag."
+  },
+  {
+    "id": "red-17",
+    "category": "Computer and Laptop Troubleshooting",
+    "question": "Why does my laptop wake up by itself in the middle of the night or inside my bag?",
+    "alternatives": [
+      "laptop waking up randomly in sleep",
+      "modern standby battery drain hot in backpack",
+      "pc turns on by itself from sleep"
+    ],
+    "answer": "1) Run powercfg /lastwake in PowerShell/CMD to reveal the exact device or timer that woke it. 2) Run powercfg /waketimers to view scheduled wake tasks. 3) Disable 'Allow this device to wake the computer' for your mouse/network adapter in Device Manager. 4) Use Hibernate instead of Sleep when placing your laptop inside a closed backpack."
+  },
+  {
+    "id": "red-18",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I fix 'Ethernet doesn't have a valid IP configuration'?",
+    "alternatives": [
+      "ethernet no valid ip windows",
+      "lan cable connected no internet unidentified network"
+    ],
+    "answer": "1) Unplug the Ethernet cable, restart your router, and reconnect securely. 2) Run in Admin PowerShell: ipconfig /release; ipconfig /renew; ipconfig /flushdns; netsh winsock reset. 3) Verify IPv4 is set to 'Obtain an IP address automatically' in adapter properties. 4) Update your Realtek/Intel LAN driver."
+  },
+  {
+    "id": "red-19",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "How do I fix 'DNS_PROBE_FINISHED_NXDOMAIN' in Chrome or Edge?",
+    "alternatives": [
+      "err name not resolved chrome",
+      "website server ip address could not be found",
+      "nxdomain dns error fix"
+    ],
+    "answer": "1) Check the URL spelling and test on mobile data. 2) Flush DNS cache with: ipconfig /flushdns. 3) Change your DNS settings to Cloudflare (1.1.1.1 / 1.0.0.1) or Google (8.8.8.8 / 8.8.4.4). 4) Disable VPN temporarily to test if it's blocking DNS resolution."
+  },
+  {
+    "id": "red-20",
+    "category": "Internet and Wi-Fi Problems",
+    "question": "Why is my Wi-Fi speed much slower on my laptop than on my phone?",
+    "alternatives": [
+      "phone gets fast wifi laptop slow",
+      "stuck on 2.4ghz instead of 5ghz wifi",
+      "slow laptop wifi download speed"
+    ],
+    "answer": "1) Check if your laptop connected to the 2.4GHz band instead of 5GHz/6GHz. 2) In Device Manager → Wi-Fi Adapter → Advanced, set 'Preferred Band' to 5GHz. 3) Update your Wi-Fi driver from Intel/Realtek/MediaTek directly. 4) Pause Windows Update Delivery Optimization and cloud syncing."
+  },
+  {
+    "id": "red-21",
+    "category": "File Management and Backups",
+    "question": "How do I safely recover an external hard drive showing as RAW format?",
+    "alternatives": [
+      "external drive asks to format disk",
+      "usb drive turned raw filesystem",
+      "do not format raw hdd recover files"
+    ],
+    "answer": "1) Do NOT click 'Format disk' if you still need the files inside! 2) Check the drive in Disk Management (diskmgmt.msc) to see if the partition shows as RAW. 3) Use read-only recovery software like TestDisk, Photorec, or Recuva to copy files onto a separate healthy drive first. 4) Only format after your data is safely backed up, and check S.M.A.R.T. health."
+  },
+  {
+    "id": "red-22",
+    "category": "File Management and Backups",
+    "question": "Why does Windows say 'File is open in another program' when I try to delete a folder?",
+    "alternatives": [
+      "cannot delete folder action cannot be completed",
+      "file in use by another process windows"
+    ],
+    "answer": "1) Close any editor, terminal, preview pane, or browser tab using files inside that folder. 2) Restart Windows Explorer from Task Manager. 3) Use Microsoft PowerToys 'File Locksmith' (or Resource Monitor → Associated Handles) to identify and close the exact process holding the file handle."
+  },
+  {
+    "id": "red-23",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "I got a scary full-screen browser popup saying my PC is infected—what should I do?",
+    "alternatives": [
+      "fake virus warning popup call microsoft",
+      "tech support scam screen locked browser",
+      "loud beep virus warning browser"
+    ],
+    "answer": "1) Do NOT call the phone number, click any button, or download anything—it is a tech support scam webpage. 2) Press Alt+F4 or open Task Manager (Ctrl+Shift+Esc) and end your browser task. 3) Reopen your browser WITHOUT clicking 'Restore tabs'. 4) Clear suspicious site notifications in Browser Settings → Privacy → Site Settings → Notifications."
+  },
+  {
+    "id": "red-24",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "How do I know if my browser is hijacked by a malicious extension?",
+    "alternatives": [
+      "search engine keeps changing to yahoo bing",
+      "chrome says managed by your organization",
+      "browser redirect virus fix"
+    ],
+    "answer": "1) Open chrome://extensions (or edge://extensions) and remove any extension you didn't intentionally install. 2) Check your default search engine and startup pages. 3) Reset browser settings to default. 4) Run a full Windows Defender scan (Start-MpScan -ScanType QuickScan) and Malwarebytes scan."
+  },
+  {
+    "id": "red-25",
+    "category": "Basic Cybersecurity and Safe Computing",
+    "question": "What should I do immediately after clicking a phishing link or entering my password?",
+    "alternatives": [
+      "clicked phishing link what to do now",
+      "entered password on fake website",
+      "account might be compromised steps"
+    ],
+    "answer": "1) Immediately change the affected password from a clean device and use a unique password. 2) Turn on 2FA/MFA (prefer an authenticator app or passkey over SMS). 3) Click 'Sign out of all devices / active sessions' inside account security settings. 4) Check for suspicious mail forwarding rules or recovery email changes, and monitor bank alerts if financial info was entered."
+  },
+  {
+    "id": "red-26",
+    "category": "Account Access and Password Issues",
+    "question": "What are Passkeys and are they safer than passwords + 2FA?",
+    "alternatives": [
+      "passkey vs password difference",
+      "how do passkeys work safe",
+      "should I enable passkey google apple"
+    ],
+    "answer": "1) Passkeys replace passwords with cryptographic key pairs stored securely on your device (protected by fingerprint, Face ID, or PIN). 2) They are virtually phishing-proof because your device only signs requests from the exact legitimate website domain. 3) Keep a backup passkey synced (or a hardware security key/recovery code) so you aren't locked out if you lose your phone."
+  },
+  {
+    "id": "red-27",
+    "category": "General Technical Support",
+    "question": "How do I check if my Windows laptop has an SSD or HDD and check its health?",
+    "alternatives": [
+      "check ssd or hdd windows 11",
+      "is my hard drive failing smart status",
+      "disk health check command"
+    ],
+    "answer": "1) Open Task Manager (Ctrl+Shift+Esc) → Performance → Disk to see whether it says SSD or HDD. 2) Run in PowerShell: Get-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus, OperationalStatus. 3) For detailed temperature, wear %, and bad-sector stats, install CrystalDiskInfo."
+  },
+  {
+    "id": "red-28",
+    "category": "Software Installation and Updates",
+    "question": "How do I update all installed Windows apps safely at once using Winget?",
+    "alternatives": [
+      "winget upgrade all windows 11",
+      "update all software automatically command",
+      "easy way to update apps on pc"
+    ],
+    "answer": "1) Open PowerShell or Windows Terminal. 2) Preview available updates with: winget upgrade. 3) Update all supported apps cleanly from official manifests using: winget upgrade --all. 4) Skip any app you want to pin by checking its ID first."
+  }
+]
