@@ -71,4 +71,4 @@ python -m pytest -q
 
 ## Author
 
-Built by **Om Tripathi** — CodeAlpha AI Internship Portfolio Project.
+Built by **Om Tripathi**.
