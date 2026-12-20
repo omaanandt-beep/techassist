@@ -1,5 +1,6 @@
 # TechAssist — Offline-First IT Diagnostic Copilot
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-22C55E?logo=streamlit&logoColor=white)](https://techassist-it-copilot-ms2pjrygzd87h4bcldagfq.streamlit.app/)
 [![CI](https://github.com/omaanandt-beep/techassist-it-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/omaanandt-beep/techassist-it-copilot/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.57%2B-FF4B4B?logo=streamlit&logoColor=white)
