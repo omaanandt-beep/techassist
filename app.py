@@ -1100,3 +1100,45 @@ elif st.session_state.nav_mode == "Analytics":
         st.dataframe(rows, hide_index=True, width="stretch")
     else:
         st.info("Run a few queries in **Copilot** to populate live session telemetry.", icon=":material/insights:")
+
+    # Reproducible Retrieval Benchmark Report (loaded from data/benchmark_results.json)
+    import os
+    bench_path = os.path.join(os.path.dirname(__file__), "data", "benchmark_results.json")
+    if os.path.exists(bench_path):
+        st.markdown("#### Retrieval benchmark (reproducible evaluation)")
+        with open(bench_path, "r", encoding="utf-8") as bf:
+            bench = json.load(bf)
+        ds = bench["dataset"]
+        st.caption(
+            f"Evaluated on **{ds['in_domain_queries']}** labeled in-domain queries "
+            f"(exact, paraphrased, typo, Hinglish) + **{ds['ood_queries']}** out-of-domain queries "
+            f"across **{ds['total_faqs']}** FAQs / **{ds['total_variants']}** variants."
+        )
+        bench_rows = [
+            {
+                "Strategy": name,
+                "Top-1 Accuracy (%)": m["top1_accuracy"],
+                "Top-3 Recall (%)": m["top3_recall"],
+                "Typo R@3 (%)": m["typo_recall_at3"],
+                "OOD Rejection (%)": m["ood_rejection_rate"],
+                "p50 (ms)": m["p50_latency_ms"],
+                "p95 (ms)": m["p95_latency_ms"],
+            }
+            for name, m in bench["strategies"].items()
+        ]
+        st.dataframe(bench_rows, hide_index=True, width="stretch")
+        chart_df = {
+            "Top-1 Accuracy": {n: m["top1_accuracy"] for n, m in bench["strategies"].items()},
+            "Top-3 Recall": {n: m["top3_recall"] for n, m in bench["strategies"].items()},
+            "OOD Rejection": {n: m["ood_rejection_rate"] for n, m in bench["strategies"].items()},
+        }
+        st.bar_chart(chart_df, height=300)
+
+    with st.expander("Use TechAssist directly from your terminal (CLI mode)", icon=":material/terminal:"):
+        st.code(
+            'python cli.py ask "wi-fi connected no internet"\n'
+            'python cli.py decode "MEMORY_MANAGEMENT 0x0000001A"\n'
+            'python cli.py inspect "rm -rf /tmp/build"\n'
+            'python cli.py benchmark',
+            language="bash",
+        )

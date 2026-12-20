@@ -290,26 +290,26 @@ class FAQChatbot:
             w_score = float(raw_word_scores[idx])
             c_score = float(raw_char_scores[idx])
 
-            if w_score <= 0.0 and c_score < 0.42:
+            if w_score <= 0.0 and c_score < 0.36:
                 continue
 
             variant_tokens = set(self.preprocessed_variants[idx].split())
             overlap = len(query_tokens.intersection(variant_tokens))
 
             if overlap >= 2:
-                blended = (0.78 * w_score) + (0.22 * c_score)
-                adjusted_scores[idx] = max(blended, 0.44) if w_score >= 0.20 else blended
+                blended = (0.45 * w_score) + (0.55 * c_score)
+                adjusted_scores[idx] = max(blended, 0.44) if (w_score >= 0.20 or c_score >= 0.36) else blended
             elif overlap == 1 and len(query_tokens) >= 2:
                 # Penalize single-word overlaps in multi-word queries unless char similarity strongly confirms intent
-                if c_score >= 0.50:
-                    adjusted_scores[idx] = (0.65 * w_score) + (0.35 * c_score)
+                if c_score >= 0.38:
+                    adjusted_scores[idx] = (0.35 * w_score) + (0.65 * c_score)
                 else:
-                    adjusted_scores[idx] = w_score * 0.40
-            elif w_score == 0.0 and c_score >= 0.42:
-                # Pure typo-rescue path (e.g., 'wfi nt wrking', 'blu scren', 'pasword forgott')
-                adjusted_scores[idx] = c_score * 0.80
+                    adjusted_scores[idx] = (0.50 * w_score + 0.50 * c_score) * 0.42
+            elif w_score == 0.0 and c_score >= 0.36:
+                # Typo-rescue path (e.g. 'wfi nt wrking', 'blu scren', 'dcker daemn')
+                adjusted_scores[idx] = c_score * 0.85
             else:
-                adjusted_scores[idx] = (0.80 * w_score) + (0.20 * c_score)
+                adjusted_scores[idx] = (0.45 * w_score) + (0.55 * c_score)
 
         return adjusted_scores, raw_word_scores, raw_char_scores
 
