@@ -446,8 +446,18 @@ class FAQChatbot:
         used_typo_rescue = (float(raw_word_scores[best_variant_idx]) == 0.0 and float(raw_char_scores[best_variant_idx]) >= 0.42)
         match_method = "Fuzzy char n-gram rescue" if used_typo_rescue else "Hybrid word + char TF-IDF"
 
-        # Collect top unique parent FAQ candidates
+        # Collect top unique parent FAQ candidates (fall back to pure char n-grams for suggestions on heavy typos)
         top_candidates = self._rank_candidate_faqs(adjusted_scores, top_n=4)
+        if not top_candidates:
+            top_candidates = self._rank_candidate_faqs(raw_char_scores, top_n=4)
+        elif len(top_candidates) < 3:
+            seen_ids = {c["faq_id"] for c in top_candidates}
+            for cand in self._rank_candidate_faqs(raw_char_scores, top_n=6):
+                if cand["faq_id"] not in seen_ids:
+                    top_candidates.append(cand)
+                    seen_ids.add(cand["faq_id"])
+                if len(top_candidates) >= 4:
+                    break
 
         # Check threshold
         if best_score < self.similarity_threshold:

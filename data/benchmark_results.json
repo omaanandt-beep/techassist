@@ -13,24 +13,24 @@
       "top3_recall": 94.2,
       "typo_recall_at3": 83.3,
       "ood_rejection_rate": 58.3,
-      "p50_latency_ms": 0.99,
-      "p95_latency_ms": 1.39
+      "p50_latency_ms": 1.34,
+      "p95_latency_ms": 2.16
     },
     "Char N-gram Baseline": {
       "top1_accuracy": 88.5,
       "top3_recall": 100.0,
       "typo_recall_at3": 100.0,
       "ood_rejection_rate": 91.7,
-      "p50_latency_ms": 1.38,
-      "p95_latency_ms": 2.23
+      "p50_latency_ms": 1.52,
+      "p95_latency_ms": 2.28
     },
     "TechAssist Hybrid": {
       "top1_accuracy": 88.5,
-      "top3_recall": 98.1,
-      "typo_recall_at3": 83.3,
+      "top3_recall": 100.0,
+      "typo_recall_at3": 100.0,
       "ood_rejection_rate": 91.7,
-      "p50_latency_ms": 2.21,
-      "p95_latency_ms": 3.11
+      "p50_latency_ms": 2.69,
+      "p95_latency_ms": 3.63
     }
   }
 }

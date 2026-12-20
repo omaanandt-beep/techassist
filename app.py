@@ -4,6 +4,7 @@ Features: Hybrid Word+Char TF-IDF Chat · Error Log Decoder · Guided Diagnostic
           Command Safety Inspector · Live Custom FAQ Injection · Session Analytics
 """
 
+import base64
 import html
 import json
 import os
@@ -25,9 +26,11 @@ from diagnostics import (
 # ---------------------------------------------------------------------------
 # Page config
 # ---------------------------------------------------------------------------
+LOGO_PATH = os.path.join(os.path.dirname(__file__), "assets", "logo.png")
+
 st.set_page_config(
     page_title="TechAssist — Offline IT Diagnostic Copilot",
-    page_icon=":material/shield:",
+    page_icon=LOGO_PATH if os.path.exists(LOGO_PATH) else ":material/shield:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -200,6 +203,12 @@ div[data-testid="stChatInput"] > div:focus-within {
 @media (max-width: 900px) {
     .ta-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 640px) {
+    .ta-bento { grid-template-columns: 1fr; }
+    .ta-topbar { flex-direction: column; align-items: flex-start; }
+    .ta-hero { padding: 14px 8px 10px 8px; }
+    .ta-answer-card, .ta-diag-card { padding: 13px 15px; }
+}
 </style>
 """
 st.markdown(UI_CSS, unsafe_allow_html=True)
@@ -265,6 +274,33 @@ total_categories = len(chatbot.get_categories())
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+CHAT_HISTORY_PATH = os.path.join(os.path.dirname(__file__), "data", "chat_history.json")
+LOGO_PATH = os.path.join(os.path.dirname(__file__), "assets", "logo.png")
+
+
+def load_saved_sessions() -> List[Dict[str, Any]]:
+    """Loads persisted chat sessions from disk when available (safe fallback on ephemeral hosts)."""
+    if os.path.exists(CHAT_HISTORY_PATH):
+        try:
+            with open(CHAT_HISTORY_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list) and data and all(isinstance(s, dict) and "id" in s and "messages" in s for s in data):
+                return data
+        except Exception:
+            pass
+    return []
+
+
+def save_sessions(sessions: List[Dict[str, Any]]) -> None:
+    """Persists chat sessions locally so history survives browser refreshes."""
+    try:
+        os.makedirs(os.path.dirname(CHAT_HISTORY_PATH), exist_ok=True)
+        with open(CHAT_HISTORY_PATH, "w", encoding="utf-8") as f:
+            json.dump(sessions[:25], f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 def new_session_dict() -> Dict[str, Any]:
     return {
         "id": uuid.uuid4().hex[:8],
@@ -396,6 +432,7 @@ def process_query(query: str) -> Dict[str, Any]:
             "user_query": clean_query,
         }
         session["messages"].append(msg)
+        save_sessions(st.session_state.sessions)
         return msg
 
     result = chatbot.match_query(clean_query)
@@ -427,6 +464,7 @@ def process_query(query: str) -> Dict[str, Any]:
         "user_query": clean_query,
     }
     session["messages"].append(msg)
+    save_sessions(st.session_state.sessions)
     return msg
 
 
@@ -578,12 +616,16 @@ def render_assistant_message(msg: Dict[str, Any], session: Dict[str, Any], idx: 
 
 
 # ---------------------------------------------------------------------------
-# Session state init
+# Session state init (loads persistent local chat history if present)
 # ---------------------------------------------------------------------------
 if "sessions" not in st.session_state:
-    first = new_session_dict()
-    st.session_state.sessions = [first]
-    st.session_state.active_session_id = first["id"]
+    loaded_sessions = load_saved_sessions()
+    if loaded_sessions:
+        st.session_state.sessions = loaded_sessions
+    else:
+        first = new_session_dict()
+        st.session_state.sessions = [first]
+    st.session_state.active_session_id = st.session_state.sessions[0]["id"]
 if "active_session_id" not in st.session_state:
     st.session_state.active_session_id = st.session_state.sessions[0]["id"]
 if "nav_mode" not in st.session_state:
@@ -610,11 +652,22 @@ NAV_ICONS = {
     "Analytics": ":material/analytics:",
 }
 
+def get_brand_icon_html(size: int = 42) -> str:
+    if os.path.exists(LOGO_PATH):
+        try:
+            with open(LOGO_PATH, "rb") as lf:
+                b64 = base64.b64encode(lf.read()).decode("ascii")
+            return f'<img src="data:image/png;base64,{b64}" alt="TechAssist" style="width:{size}px;height:{size}px;border-radius:11px;display:block;object-fit:cover;box-shadow:0 6px 20px rgba(99,102,241,0.38);border:1px solid rgba(129,140,248,0.45);" />'
+        except Exception:
+            pass
+    return f'<div class="ta-brand-icon">{SHIELD_SVG}</div>'
+
+
 with st.sidebar:
     st.markdown(
         f"""
         <div class="ta-brand">
-            <div class="ta-brand-icon">{SHIELD_SVG}</div>
+            {get_brand_icon_html(44)}
             <div>
                 <div class="ta-brand-name">TechAssist</div>
                 <div class="ta-brand-sub">Offline Diagnostic Suite</div>
@@ -675,6 +728,7 @@ with st.sidebar:
                 st.session_state.sessions.remove(s)
                 if st.session_state.active_session_id == s["id"]:
                     st.session_state.active_session_id = st.session_state.sessions[0]["id"]
+                save_sessions(st.session_state.sessions)
                 st.rerun()
 
     if len(st.session_state.sessions) > 1:
@@ -682,6 +736,7 @@ with st.sidebar:
             fresh = new_session_dict()
             st.session_state.sessions = [fresh]
             st.session_state.active_session_id = fresh["id"]
+            save_sessions(st.session_state.sessions)
             st.rerun()
 
     active_sess = get_current_session()

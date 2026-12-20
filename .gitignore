@@ -48,6 +48,10 @@ coverage.xml
 # Streamlit local state
 .streamlit/secrets.toml
 
+# Local user chat & custom knowledge state
+data/chat_history.json
+data/custom_faqs.json
+
 # IDE and OS files
 .vscode/
 .idea/

@@ -1,4 +1,7 @@
-# TechAssist — Offline-First IT Diagnostic Copilot
+<div align="center">
+  <img src="assets/logo.png" alt="TechAssist Logo" width="120" />
+  <h1>TechAssist — Offline-First IT Diagnostic Copilot</h1>
+</div>
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-22C55E?logo=streamlit&logoColor=white)](https://techassist-it-copilot-ms2pjrygzd87h4bcldagfq.streamlit.app/)
 [![CI](https://github.com/omaanandt-beep/techassist-it-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/omaanandt-beep/techassist-it-copilot/actions/workflows/ci.yml)
@@ -47,9 +50,9 @@ Evaluated via `python benchmark.py` on **150 verified FAQs (701 indexed phrasing
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Word TF-IDF Baseline | 84.6% | 94.2% | 83.3% | 58.3% | 0.99 ms | 1.39 ms |
 | Char N-gram Baseline | 88.5% | 100.0% | 100.0% | 91.7% | 1.38 ms | 2.23 ms |
-| **TechAssist Hybrid** | **88.5%** | **98.1%** | **83.3%** | **91.7%** | **2.21 ms** | **3.11 ms** |
+| **TechAssist Hybrid** | **88.5%** | **100.0%** | **100.0%** | **91.7%** | **2.69 ms** | **3.63 ms** |
 
-*Key engineering takeaway:* Combining character n-grams with the overlap guard raises **Out-of-Domain rejection by +33.4 percentage points** over standard word TF-IDF (reducing false-positive answers dramatically) while staying under **3.2 ms p95 latency**.
+*Key engineering takeaway:* Combining word + character n-grams with the overlap guard raises **Out-of-Domain rejection by +33.4 percentage points** over standard word TF-IDF while delivering **100.0% Top-3 Recall and 100.0% Typo R@3** under **3.7 ms p95 latency**.
 
 ---
 
