@@ -674,7 +674,7 @@ with st.sidebar:
             </div>
         </div>
         <div style='margin:2px 0 12px 0;'>
-            <span class='ta-live-pill'><span class='ta-live-dot'></span>Works 100% Offline</span>
+            <span class='ta-live-pill'><span class='ta-live-dot'></span>Zero-Cloud AI · Local-First</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -798,7 +798,7 @@ if st.session_state.nav_mode == "Copilot":
         st.markdown(
             f"""
             <div class="ta-hero">
-                <span class="ta-live-pill"><span class="ta-live-dot"></span>Why not ChatGPT? Works when Wi-Fi is DEAD · Never hallucinates commands</span>
+                <span class="ta-live-pill"><span class="ta-live-dot"></span>Zero-Cloud AI · No API Keys · Never Hallucinates Commands</span>
                 <div class="ta-hero-title">Diagnose any tech problem offline.</div>
                 <div class="ta-hero-desc">
                     Paste a <b>BSOD stop code</b>, <b>Python/Git error</b>, or describe your issue in English or Hinglish.
