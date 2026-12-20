@@ -5,7 +5,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.57%2B-FF4B4B?logo=streamlit&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-Hybrid%20TF--IDF-F7931E?logo=scikit-learn&logoColor=white)
-![Tests](https://img.shields.io/badge/pytest-39%20passed-22C55E?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/pytest-41%20passed-22C55E?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
 
 **TechAssist** is an **offline-first IT troubleshooting and diagnostics suite** available as both a **modern Streamlit web app** and a **standalone terminal CLI**. It solves Windows/BSOD crashes, networking failures, developer errors, and risky shell commands — with **zero cloud LLM APIs, zero hallucination, and sub-5 ms local latency**.
@@ -91,7 +91,7 @@ python cli.py inspect "rm -rf /tmp/build"
 python cli.py benchmark
 ```
 
-### Run Test Suite (39 tests)
+### Run Test Suite (41 tests)
 ```bash
 python -m pytest -q
 ```

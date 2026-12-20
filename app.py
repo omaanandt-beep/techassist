@@ -4,7 +4,9 @@ Features: Hybrid Word+Char TF-IDF Chat · Error Log Decoder · Guided Diagnostic
           Command Safety Inspector · Live Custom FAQ Injection · Session Analytics
 """
 
+import html
 import json
+import os
 import random
 import re
 import time
@@ -446,7 +448,7 @@ def render_reasoning_trace(msg: Dict[str, Any]) -> None:
                 pct = min(100, max(0, int(c["score"] * 100)))
                 sq = c["question"] if len(c["question"]) <= 58 else c["question"][:55] + "…"
                 rows += (
-                    f"<div class='ta-cand-row'><span style='color:#CBD5E1;'>{sq}</span>"
+                    f"<div class='ta-cand-row'><span style='color:#CBD5E1;'>{html.escape(sq)}</span>"
                     f"<span style='display:flex;align-items:center;gap:8px;'>"
                     f"<span style='color:#94A3B8;font-family:\"JetBrains Mono\",monospace;font-size:0.74rem;'>{pct}%</span>"
                     f"<span class='ta-cand-bar-bg'><span class='ta-cand-bar-fill' style='width:{pct}%;'></span></span>"
@@ -471,13 +473,13 @@ def render_assistant_message(msg: Dict[str, Any], session: Dict[str, Any], idx: 
         st.markdown(
             f"""
             <div class="ta-answer-card">
-                <div class="ta-answer-source">{badge_prefix} — "{src_q}"</div>
-                <div class="ta-answer-body">{msg["answer"]}</div>
+                <div class="ta-answer-source">{html.escape(badge_prefix)} — "{html.escape(src_q)}"</div>
+                <div class="ta-answer-body">{html.escape(msg["answer"])}</div>
                 <div class="ta-chip-row">
-                    <span class="ta-chip {conf_cls}">{score_pct}% {conf}</span>
-                    <span class="ta-chip ta-chip-cyan">{cat_short}</span>
-                    <span class="ta-chip {msg.get('priority_cls', 'ta-chip-green')}">{msg.get('priority_lbl', 'Standard')}</span>
-                    <span class="ta-chip ta-chip-indigo">{msg.get('eta', '~2 min')}</span>
+                    <span class="ta-chip {conf_cls}">{score_pct}% {html.escape(conf)}</span>
+                    <span class="ta-chip ta-chip-cyan">{html.escape(cat_short)}</span>
+                    <span class="ta-chip {msg.get('priority_cls', 'ta-chip-green')}">{html.escape(msg.get('priority_lbl', 'Standard'))}</span>
+                    <span class="ta-chip ta-chip-indigo">{html.escape(msg.get('eta', '~2 min'))}</span>
                 </div>
             </div>
             """,
@@ -504,9 +506,9 @@ def render_assistant_message(msg: Dict[str, Any], session: Dict[str, Any], idx: 
                 f"""
                 <div class="ta-answer-card-secondary">
                     <div class="ta-answer-source" style="color:#7DD3FC;">
-                        ALSO DETECTED · {sec_cat.upper()} — "{sec['question']}" ({sec_pct}%)
+                        ALSO DETECTED · {html.escape(sec_cat.upper())} — "{html.escape(sec['question'])}" ({sec_pct}%)
                     </div>
-                    <div class="ta-answer-body">{sec['answer']}</div>
+                    <div class="ta-answer-body">{html.escape(sec['answer'])}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -538,7 +540,7 @@ def render_assistant_message(msg: Dict[str, Any], session: Dict[str, Any], idx: 
             f"""
             <div class="ta-answer-card-fallback">
                 <div class="ta-answer-source" style="color:#FCD34D;">NO HIGH-CONFIDENCE MATCH</div>
-                <div class="ta-answer-body">{msg["answer"]}</div>
+                <div class="ta-answer-body">{html.escape(msg["answer"])}</div>
                 <div class="ta-chip-row">
                     <span class="ta-chip ta-chip-amber">Below cutoff ({chatbot.similarity_threshold})</span>
                     <span class="ta-chip ta-chip-cyan">Try Log Decoder or Guided Wizard</span>
@@ -710,9 +712,9 @@ st.markdown(
     f"""
     <div class="ta-topbar">
         <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-weight:800;color:#F8FAFC;font-size:0.96rem;">{st.session_state.nav_mode}</span>
+            <span style="font-weight:800;color:#F8FAFC;font-size:0.96rem;">{html.escape(st.session_state.nav_mode)}</span>
             <span style="color:#475569;">/</span>
-            <span style="color:#94A3B8;font-size:0.86rem;">{get_current_session()['title'] if st.session_state.nav_mode == 'Copilot' else 'Zero-Hallucination Local IT Suite'}</span>
+            <span style="color:#94A3B8;font-size:0.86rem;">{html.escape(get_current_session()['title']) if st.session_state.nav_mode == 'Copilot' else 'Zero-Hallucination Local IT Suite'}</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="ta-chip ta-chip-indigo">{total_faqs} FAQs · {total_categories} Domains</span>
@@ -868,12 +870,12 @@ elif st.session_state.nav_mode == "Log Decoder":
                 f"""
                 <div class="ta-diag-card">
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                        <div style="font-size:1.12rem;font-weight:800;color:#FFFFFF;">{decoded['name']}</div>
-                        <span class="ta-chip {sev_cls}">{decoded['severity']} severity</span>
+                        <div style="font-size:1.12rem;font-weight:800;color:#FFFFFF;">{html.escape(decoded['name'])}</div>
+                        <span class="ta-chip {sev_cls}">{html.escape(decoded['severity'])} severity</span>
                     </div>
-                    <div style="margin-top:8px;color:#94A3B8;font-size:0.82rem;">Matched signature: <code style="color:#A5B4FC;">{decoded['matched_token']}</code> · Category: <b>{decoded['category']}</b></div>
+                    <div style="margin-top:8px;color:#94A3B8;font-size:0.82rem;">Matched signature: <code style="color:#A5B4FC;">{html.escape(decoded['matched_token'])}</code> · Category: <b>{html.escape(decoded['category'])}</b></div>
                     <div style="margin-top:12px;color:#E2E8F0;font-size:0.94rem;line-height:1.65;">
-                        <b>Root cause:</b> {decoded['root_cause']}
+                        <b>Root cause:</b> {html.escape(decoded['root_cause'])}
                     </div>
                 </div>
                 """,

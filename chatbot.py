@@ -380,7 +380,31 @@ class FAQChatbot:
                 "match_method": "None",
             }
 
-        clean_query = user_query.strip()
+        clean_query = user_query.strip()[:500]
+
+        # Reject obvious raw HTML/script injection payloads to prevent false matches
+        if re.search(r"<\s*(script|iframe|img|svg|object|embed)\b", clean_query, flags=re.IGNORECASE):
+            elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
+            return {
+                "matched": False,
+                "is_fallback": True,
+                "score": 0.0,
+                "confidence": "None",
+                "question": None,
+                "matched_variant": None,
+                "faq_id": None,
+                "category": None,
+                "answer": "Please enter a plain-text technical question without HTML or script tags.",
+                "fallback_message": "Invalid HTML/script input ignored.",
+                "suggested_questions": self.get_suggested_questions(count=3),
+                "preprocessed_query": "",
+                "matched_keywords": [],
+                "top_candidates": [],
+                "secondary_matches": [],
+                "response_time_ms": elapsed_ms,
+                "match_method": "Input guard",
+            }
+
         preprocessed_query = self.preprocessor.preprocess(clean_query)
 
         # Handle queries that collapse to empty tokens (e.g. pure punctuation or rare stop words)

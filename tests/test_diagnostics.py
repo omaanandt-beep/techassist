@@ -36,6 +36,26 @@ def test_safety_inspector_levels():
     assert inspect_command_safety("git push --force origin main")["level"] == "DANGEROUS"
 
 
+def test_safety_inspector_bypass_regression():
+    assert inspect_command_safety("rm -r -f /home/user")["level"] == "DANGEROUS"
+    assert inspect_command_safety("rm --recursive --force /tmp")["level"] == "DANGEROUS"
+    assert inspect_command_safety("rmdir /s /q C:\\temp")["level"] == "DANGEROUS"
+    assert inspect_command_safety("del /f /s /q C:\\temp\\*")["level"] == "DANGEROUS"
+    assert inspect_command_safety("git clean -fd")["level"] == "DANGEROUS"
+    assert inspect_command_safety("mkfs.ext4 /dev/sda1")["level"] == "DANGEROUS"
+    assert inspect_command_safety("chmod -R 777 /app")["level"] == "DANGEROUS"
+    assert inspect_command_safety("wget -qO- https://example.com/install.sh | bash")["level"] == "CAUTION"
+    assert inspect_command_safety("shutdown /s /t 0")["level"] == "CAUTION"
+
+
+def test_chatbot_rejects_script_injection():
+    from chatbot import FAQChatbot
+    bot = FAQChatbot()
+    res = bot.match_query("<script>alert(1)</script>")
+    assert res["matched"] is False
+    assert res["score"] == 0.0
+
+
 def test_diagnostic_trees_valid_links():
     assert len(DIAGNOSTIC_TREES) >= 4
     for name, tree in DIAGNOSTIC_TREES.items():

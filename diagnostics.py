@@ -303,13 +303,18 @@ def decode_error_text(raw_text: str) -> Optional[Dict[str, Any]]:
 RISK_RULES: List[Dict[str, Any]] = [
     {
         "level": "DANGEROUS",
-        "pattern": r"\brm\s+-[a-zA-Z]*r[a-zA-Z]*f\b|\brm\s+-[a-zA-Z]*f[a-zA-Z]*r\b",
+        "pattern": r"\brm\b(?=.*(?:\s-[a-zA-Z]*r|--recursive))(?=.*(?:\s-[a-zA-Z]*f|--force))",
         "reason": "Recursively and forcibly deletes files/folders without asking or using the Recycle Bin.",
     },
     {
         "level": "DANGEROUS",
-        "pattern": r"\bformat\s+[a-zA-Z]:|\bdiskpart\b",
-        "reason": "Can erase entire disk partitions and cause permanent data loss.",
+        "pattern": r"\b(rmdir|rd)\s+/[sqf]|\bdel\s+/[sqf].*/[sqf]",
+        "reason": "Recursively or silently deletes Windows directories/files permanently.",
+    },
+    {
+        "level": "DANGEROUS",
+        "pattern": r"\bformat\s+[a-zA-Z]:|\bdiskpart\b|\bmkfs(\.\w+)?\b|\bdd\b.*\bof=/dev/",
+        "reason": "Can erase or overwrite entire disk partitions and cause permanent data loss.",
     },
     {
         "level": "DANGEROUS",
@@ -318,8 +323,8 @@ RISK_RULES: List[Dict[str, Any]] = [
     },
     {
         "level": "DANGEROUS",
-        "pattern": r"\bgit\s+reset\s+--hard\b",
-        "reason": "Permanently discards all uncommitted local code changes.",
+        "pattern": r"\bgit\s+reset\s+--hard\b|\bgit\s+clean\s+-[a-zA-Z]*f",
+        "reason": "Permanently discards uncommitted local code changes or untracked files.",
     },
     {
         "level": "DANGEROUS",
@@ -332,8 +337,18 @@ RISK_RULES: List[Dict[str, Any]] = [
         "reason": "Deletes Windows Registry keys; wrong keys can prevent Windows or apps from booting.",
     },
     {
+        "level": "DANGEROUS",
+        "pattern": r"\bchmod\b.*(-R|--recursive).*\b777\b|\bicacls\b.*/grant\b.*everyone:f",
+        "reason": "Grants full read/write/execute control to everyone, severely weakening system security.",
+    },
+    {
+        "level": "DANGEROUS",
+        "pattern": r"\bpowershell\b.*(-enc|-encodedcommand)\b",
+        "reason": "Executes obfuscated/base64-encoded commands — inspect the decoded script before ever running it.",
+    },
+    {
         "level": "CAUTION",
-        "pattern": r"\bRemove-Item\b|\bdel\s+/[sqf]|\brdm?\s+/s",
+        "pattern": r"\bRemove-Item\b|\bdel\s+/[sqf]",
         "reason": "Deletes files or directories directly from the filesystem (bypassing Recycle Bin).",
     },
     {
@@ -343,12 +358,12 @@ RISK_RULES: List[Dict[str, Any]] = [
     },
     {
         "level": "CAUTION",
-        "pattern": r"\bStop-Process\b|\btaskkill\b|\bnet\s+stop\b",
-        "reason": "Stops running applications or Windows services immediately (unsaved work may be lost).",
+        "pattern": r"\bStop-Process\b|\btaskkill\b|\bnet\s+stop\b|\bshutdown\b|\bRestart-Computer\b|\bStop-Computer\b",
+        "reason": "Stops running apps/services or shuts down/reboots the machine (unsaved work may be lost).",
     },
     {
         "level": "CAUTION",
-        "pattern": r"\bcurl\b.*\|\s*(sh|bash|pwsh|powershell|iex)\b|\birm\b.*\|\s*iex\b",
+        "pattern": r"\b(curl|wget)\b.*\|\s*(sh|bash|zsh|pwsh|powershell|iex)\b|\birm\b.*\|\s*iex\b",
         "reason": "Downloads and executes remote code immediately without inspection — verify the source first!",
     },
     {
