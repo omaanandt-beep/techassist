@@ -751,7 +751,7 @@ with st.sidebar:
         <div style="margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(14,21,37,0.80);border:1px solid rgba(148,163,184,0.13);font-size:0.77rem;color:#94A3B8;line-height:1.62;">
             <div style="color:#E2E8F0;font-weight:700;margin-bottom:4px;">Knowledge Engine</div>
             <b style="color:#C7D2FE;">{total_faqs}</b> verified FAQs · <b style="color:#C7D2FE;">{total_variants}</b> phrasings<br>
-            <b style="color:#7DD3FC;">{total_categories}</b> domains · Hybrid + Error Decoder<br>
+            <b style="color:#7DD3FC;">{total_categories}</b> domains · Hybrid + ONNX Dense<br>
             <b style="color:#6EE7B7;">0 cloud calls</b> · Private by design
         </div>
         """,
@@ -772,7 +772,7 @@ st.markdown(
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="ta-chip ta-chip-indigo">{total_faqs} FAQs · {total_categories} Domains</span>
             <span class="ta-chip ta-chip-cyan">Safety-Checked CLI</span>
-            <span class="ta-live-pill"><span class='ta-live-dot'></span>&lt; 10ms Local</span>
+            <span class="ta-live-pill"><span class='ta-live-dot'></span>~17ms Local · ONNX</span>
         </div>
     </div>
     """,
