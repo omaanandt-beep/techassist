@@ -1,0 +1,30 @@
+# Architecture & Engineering Decisions
+
+## ADR-001: Modular `core/` & `collectors/` Layout
+- **Decision:** Split retrieval, error decoding, command inspection, and guided wizards under `core/`, and strictly read-only Windows diagnostics under `collectors/`, while keeping `chatbot.py`, `diagnostics.py`, and `benchmark.py` as backwards-compatible facades.
+- **Reason:** Clean package boundaries for `pyproject.toml`, CLI, FastAPI, and Streamlit without breaking existing imports.
+
+## ADR-002: YAML Rules with JSON Schema Validation in CI
+- **Decision:** Store error signatures (`rules/signatures.yaml`, 42 entries) and guided diagnostic trees (`rules/wizards.yaml`, 4 trees) outside Python code, validated against `rules/schemas/*.schema.json` in CI.
+- **Reason:** Easy auditing, safer contributions, and catches malformed YAML (e.g., unquoted colons) automatically.
+
+## ADR-003: `hybrid+dense` (`BAAI/bge-small-en-v1.5` ONNX) as Default Retriever
+- **Decision:** After running a real 4-strategy ablation on `eval/dataset.json` (280 forum-style queries, train-only threshold tuning, held-out test split with 2,000 bootstrap resamples), `hybrid+dense` achieved **87.0% balanced accuracy** (vs. 75.2% `hybrid`, 73.6% `char`, 63.2% `word`) and was set as the default, with graceful fallback to `hybrid` when `fastembed` is not installed.
+- **Decision Update (explicit threshold bug):** Track `self._explicit_threshold` so fallback never overrides a caller-supplied threshold.
+
+## ADR-004: Fail-Closed Token-Based Command Inspector & Shared Rules JSON
+- **Decision:** Use `shlex` tokenization + PowerShell/CMD deobfuscation (backticks, carets, aliases, short flags, wrappers). Any unparseable input returns `CAUTION` (never `SAFE`). Share constants via `rules/inspector_rules.json` between Python and TypeScript.
+- **Reason:** Keeps CLI, API, GitHub Action, and `/web` hero inspector synchronized.
+
+## ADR-005: Strictly Localhost-Only API & Dry-Run Generated Fix Scripts
+- **Decision:** Bind FastAPI strictly to `127.0.0.1` and ensure Fix Script Generator emits dry-run-default scripts (`$DryRun = -not $Execute` / `DRY_RUN=1`), rollback scripts, and SHA-256 receipts with `executed: false`.
+
+## ADR-006: Version `v0.1.0` & Repo Rename to `techassist`
+- **Decision:** Standardize package version at `0.1.0`, rename repository from `techassist-it-copilot` to `techassist`, configure Next.js static export with optional `NEXT_PUBLIC_BASE_PATH` for GitHub Pages, and keep Streamlit Cloud untouched as a legacy deployment.
+
+## ADR-007: Scan History in `~/.techassist/scans`
+- **Decision:** Store timestamped JSON snapshots under `~/.techassist/scans` so `techassist scan --diff` can report newly added/removed drivers, updates, BugChecks, and disk-health/size changes offline.
+
+## ADR-008: Demo GIF Generated Programmatically
+- **Decision:** Generate `docs/demo.gif` deterministically via Pillow from real CLI execution output rather than flaky headless screen recording.
+- **Reason:** Reproducible, small file size, sharp monospace rendering.

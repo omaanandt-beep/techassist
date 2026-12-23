@@ -14,7 +14,7 @@ export function SiteFooter() {
           <Link href="/benchmarks/" className="hover:text-zinc-200">Benchmarks</Link>
           <Link href="/docs/" className="hover:text-zinc-200">Docs</Link>
           <a
-            href="https://github.com/omaanandt-beep/techassist-it-copilot"
+            href="https://github.com/omaanandt-beep/techassist"
             target="_blank"
             rel="noreferrer"
             className="hover:text-zinc-200"

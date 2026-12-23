@@ -4,12 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "techassist"
-version = "2.0.0"
-description = "Local-first IT Diagnostic Copilot with pluggable retrieval, deterministic error decoding, command safety inspection, and guided wizards."
+version = "0.1.0"
+description = "Local-first PC doctor and command safety layer (CLI, FastAPI, GitHub Action, and static web studio)."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "Om Tripathi" }]
+
+[project.urls]
+Homepage = "https://github.com/omaanandt-beep/techassist"
+Repository = "https://github.com/omaanandt-beep/techassist"
+Issues = "https://github.com/omaanandt-beep/techassist/issues"
 dependencies = [
     "streamlit>=1.40.0",
     "scikit-learn>=1.4.0",

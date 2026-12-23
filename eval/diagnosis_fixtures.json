@@ -1,0 +1,72 @@
+[
+  {
+    "id": "fx-01-broken-dns",
+    "scenario": "Broken DNS resolution (NXDOMAIN)",
+    "user_text": "Browser shows DNS_PROBE_FINISHED_NXDOMAIN on every site even though Wi-Fi is connected.",
+    "snapshot": { "bugchecks": { "data": [] }, "disks": { "data": [] } },
+    "expected_signature_id": "dns_nxdomain"
+  },
+  {
+    "id": "fx-02-disabled-adapter-conn-refused",
+    "scenario": "Local service connection refused",
+    "user_text": "Getting ECONNREFUSED actively refused it when calling localhost:8000.",
+    "snapshot": { "bugchecks": { "data": [] }, "disks": { "data": [] } },
+    "expected_signature_id": "net_conn_refused"
+  },
+  {
+    "id": "fx-03-full-disk-enospc",
+    "scenario": "Full disk / Docker ENOSPC",
+    "user_text": "Container build failed with no space left on device (ENOSPC).",
+    "snapshot": { "bugchecks": { "data": [] }, "disks": { "data": [{ "health_status": "Healthy" }] } },
+    "expected_signature_id": "docker_no_space"
+  },
+  {
+    "id": "fx-04-repeated-bugcheck-memory",
+    "scenario": "Repeated BSOD MEMORY_MANAGEMENT",
+    "user_text": "System rebooted with bugcheck 0x0000001A MEMORY_MANAGEMENT.",
+    "snapshot": { "bugchecks": { "data": [{ "bugcheck_code": "0x0000001a" }, { "bugcheck_code": "0x0000001a" }] }, "disks": { "data": [] } },
+    "expected_signature_id": "bsod_memory_mgmt"
+  },
+  {
+    "id": "fx-05-failing-disk-inpage",
+    "scenario": "Failing NVMe disk triggering KERNEL_DATA_INPAGE_ERROR",
+    "user_text": "Crash screen showed KERNEL_DATA_INPAGE_ERROR 0x0000007A.",
+    "snapshot": { "bugchecks": { "data": [{ "bugcheck_code": "0x0000007a" }] }, "disks": { "data": [{ "health_status": "Warning" }] } },
+    "expected_signature_id": "bsod_kernel_data_inpage"
+  },
+  {
+    "id": "fx-06-gpu-tdr",
+    "scenario": "GPU driver timeout / VIDEO_TDR_FAILURE",
+    "user_text": "Blue screen VIDEO_TDR_FAILURE mentioning nvlddmkm.sys.",
+    "snapshot": { "bugchecks": { "data": [{ "bugcheck_code": "0x00000116" }] }, "disks": { "data": [] } },
+    "expected_signature_id": "bsod_video_tdr"
+  },
+  {
+    "id": "fx-07-ps-exec-policy",
+    "scenario": "PowerShell ExecutionPolicy blocking venv",
+    "user_text": "PSSecurityException: Activate.ps1 cannot be loaded because running scripts is disabled on this system.",
+    "snapshot": { "bugchecks": { "data": [] }, "disks": { "data": [] } },
+    "expected_signature_id": "win_exec_policy"
+  },
+  {
+    "id": "fx-08-port-in-use",
+    "scenario": "TCP port collision (WinError 10048)",
+    "user_text": "OSError: [WinError 10048] EADDRINUSE address already in use 127.0.0.1:8501",
+    "snapshot": { "bugchecks": { "data": [] }, "disks": { "data": [] } },
+    "expected_signature_id": "port_in_use"
+  },
+  {
+    "id": "fx-09-git-non-ff",
+    "scenario": "Git push rejected non-fast-forward",
+    "user_text": "! [rejected] main -> main (non-fast-forward) fetch first",
+    "snapshot": { "bugchecks": { "data": [] }, "disks": { "data": [] } },
+    "expected_signature_id": "git_non_ff"
+  },
+  {
+    "id": "fx-10-docker-daemon-down",
+    "scenario": "Docker daemon unavailable",
+    "user_text": "Cannot connect to the Docker daemon at docker_engine pipe.",
+    "snapshot": { "bugchecks": { "data": [] }, "disks": { "data": [] } },
+    "expected_signature_id": "docker_daemon"
+  }
+]

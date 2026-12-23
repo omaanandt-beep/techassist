@@ -1,35 +1,23 @@
 <div align="center">
-  <img src="assets/logo.png" alt="TechAssist Logo" width="120" />
-  <h1>TechAssist — Local-First IT Diagnostic Copilot</h1>
+  <img src="assets/logo.png" alt="TechAssist Logo" width="110" />
+  <h1>TechAssist</h1>
+  <p><strong>Local-first PC doctor and command safety layer — CLI, local web studio, GitHub Action, and reproducible eval harness.</strong></p>
 </div>
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-22C55E?logo=streamlit&logoColor=white)](https://techassist-it-copilot-ms2pjrygzd87h4bcldagfq.streamlit.app/)
-[![CI](https://github.com/omaanandt-beep/techassist-it-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/omaanandt-beep/techassist-it-copilot/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.40%2B-FF4B4B?logo=streamlit&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue.svg)
+[![CI](https://github.com/omaanandt-beep/techassist/actions/workflows/ci.yml/badge.svg)](https://github.com/omaanandt-beep/techassist/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/release-v0.1.0-10B981)](https://github.com/omaanandt-beep/techassist/releases/tag/v0.1.0)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 
-**TechAssist** is a local-first IT troubleshooting and diagnostics suite provided as both a **Streamlit web app** and a **terminal CLI** (`techassist`). It retrieves grounded solutions from a curated knowledge base of 150 verified FAQs, decodes common stop codes and developer errors deterministically, inspects terminal commands for risky patterns, and walks users through branching diagnostic trees — with no external LLM API calls.
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    U[User Query / Error Log] --> D["core/decoder.py<br/>Error Signatures"]
-    D -- Exact Match --> R[Root Cause + Steps]
-    D -- Natural Language --> P["nlp_preprocessing.py<br/>Normalize · Negations · Hinglish"]
-    P --> H["core/retrieval.py<br/>Word / Char / Hybrid / ONNX Dense"]
-    H --> I["core/inspector.py<br/>4-Tier Safety Rules"]
-    R --> I
-    W["core/wizards.py<br/>Branching Decision Trees"] --> O[Streamlit UI / CLI]
-    I --> O
-```
+<p align="center">
+  <img src="docs/demo.gif" alt="TechAssist CLI demo flow" width="820" />
+</p>
 
 ---
 
-## Retrieval Ablation & Benchmarks
+## Results
+
+### Retrieval Ablation (Held-out Test Split)
 
 <!-- BENCHMARK_METRICS_START -->
 Evaluated via `python -m eval.run_eval` on **150 FAQs (701 indexed phrasings across 11 domains)** using **`eval/dataset.json`** (71 in-domain / 14 OOD train split for threshold selection; **163 in-domain / 32 OOD held-out test split** with 2,000 bootstrap resamples for 95% CIs).
@@ -44,92 +32,66 @@ Evaluated via `python -m eval.run_eval` on **150 FAQs (701 indexed phrasings acr
 *Highest balanced accuracy on the held-out test split:* **Hybrid + ONNX (bge-small-en-v1.5)** (`87.0%`, configured as default strategy `hybrid+dense`).
 <!-- BENCHMARK_METRICS_END -->
 
-Thresholds are selected on the `train` split only; reported metrics and 95% confidence intervals come from the held-out `test` split (`eval/dataset.json`). Re-generate this section with:
+### Safety Inspector, Diagnosis & VM Status (`eval/results.json`)
 
-```bash
-python -m eval.run_eval
-python scripts/update_readme_metrics.py
-```
-
----
-
-## Features
-
-1. **Diagnostic Copilot** — Pluggable retrieval (`word`, `char`, `hybrid`, `hybrid+dense` via ONNX `BAAI/bge-small-en-v1.5`), multi-intent clause splitting, reasoning trace with similarity bars, interactive checklists with progress bar, and Markdown/JSON export.
-2. **Error Log & Stop Code Decoder** (`core/decoder.py`) — Deterministic signatures for Windows BSOD stop codes (`MEMORY_MANAGEMENT`, `IRQL_NOT_LESS_OR_EQUAL`, `CRITICAL_PROCESS_DIED`, `DPC_WATCHDOG_VIOLATION`, `WHEA_UNCORRECTABLE_ERROR`, etc.), Python tracebacks, Git errors, Docker errors, CUDA OOM, and DNS failures.
-3. **Command Safety Inspector** (`core/inspector.py`) — Rule-based 4-tier verdict (`SAFE` / `ADMIN` / `CAUTION` / `DANGEROUS`) highlighting destructive flags and plain-English explanations before execution.
-4. **Guided Diagnostic Wizards** (`core/wizards.py`) — Branching decision trees for Wi-Fi outages, 100% disk usage, laptops not charging, and random BSODs.
-5. **Knowledge Base & Custom Entries** — Filterable catalog of 150 FAQs (701 indexed phrasings across 11 domains) with local custom FAQ persistence (`data/custom_faqs.json`).
-6. **Terminal CLI** (`cli.py` / `techassist`) — Run diagnostics, error decoding, safety checks, and benchmarks from the command line.
+| Evaluation Suite | Result | Notes |
+| :--- | :---: | :--- |
+| Adversarial Inspector (general, 85 cmds) | **84 / 85 (98.8%)** | **0 false-SAFE**, 1 severity-under-rank miss documented in `eval/results.json` |
+| Adversarial Inspector (white-box attacker, 20 cmds) | **0 / 20 (0.0%)** | Reported separately — 18 false-SAFE blind spots listed in `eval/results.json` |
+| Diagnosis Fault Scenarios (fixture-based) | **10 / 10** | Labeled `fixture-based` (`eval/diagnosis_fixtures.json`) |
+| Live VM Fault Injection | **Pending** | Never executed on host; see `scripts/vm_fault_injection.md` |
 
 ---
 
-## Installation & Usage
+## Install & Quick Start
 
 ```bash
-git clone https://github.com/omaanandt-beep/techassist-it-copilot.git
-cd techassist-it-copilot
+git clone https://github.com/omaanandt-beep/techassist.git
+cd techassist
 
 python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 
-pip install -e ".[dev,dense]"
+pip install -e ".[dense,api,dev]"
 ```
 
-### Web App
 ```bash
-streamlit run app.py
-```
-
-### Terminal CLI
-```bash
-techassist ask "wi-fi connected no internet"
+techassist scan --diff                               # Read-only collectors + history diff in ~/.techassist/scans
+techassist check "Remo\`ve-Item -Recurse -Force C:\\temp"
+techassist check-file examples/demo-repo/risky_deploy.sh
 techassist decode "MEMORY_MANAGEMENT 0x0000001A"
-techassist inspect "rm -rf /tmp/build"
-techassist benchmark
+techassist ask "wi-fi connected no internet"
+techassist serve                                     # Serves /web static build + 127.0.0.1 FastAPI API
 ```
 
-### Tests & Verification
-```bash
-python -m pytest -q
-python scripts/update_readme_metrics.py --check
+See [docs/DEMO.md](docs/DEMO.md) or run `make demo`.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User / PR / Event Log] --> C["collectors/<br/>Read-only Windows"]
+    U --> I["core/inspector.py<br/>+ shared JSON rules"]
+    U --> F["core/file_scanner.py<br/>GitHub Action / check-file"]
+    C --> D["core/decoder.py<br/>42 YAML Signatures"]
+    C --> T["core/crash_timeline.py<br/>10-min + minidump hdr"]
+    U --> R["core/retrieval.py<br/>Word/Char/Hybrid/ONNX"]
+    D --> FX["core/fix_scripts.py<br/>Dry-run + rollback"]
+    D --> RD["core/redaction.py<br/>HTML / MD export"]
+    I --> W["/web (Next.js static) + CLI + API (127.0.0.1)"]
+    R --> W
+    FX --> W
+    RD --> W
+    T --> W
 ```
 
 ---
 
-## Project Structure
-
-```text
-techassist-it-copilot/
-├── .github/workflows/ci.yml        # CI: compile, pytest, README metrics check
-├── .streamlit/config.toml          # Theme configuration
-├── assets/logo.png                 # Brand emblem
-├── core/
-│   ├── retrieval.py                # Word, char, hybrid, and ONNX dense retrieval
-│   ├── decoder.py                  # Deterministic error log & stop-code decoder
-│   ├── inspector.py                # 4-tier command safety rule engine
-│   └── wizards.py                  # Branching diagnostic decision trees
-├── eval/
-│   ├── dataset.json                # 280 forum-style queries (train/test split)
-│   └── run_eval.py                 # Ablation & bootstrap 95% CI runner
-├── scripts/
-│   └── update_readme_metrics.py    # Syncs README metrics from benchmark JSON
-├── data/
-│   ├── faqs.json                   # 150 verified FAQs (701 phrasings, 11 domains)
-│   └── benchmark_results.json      # Measured evaluation output
-├── tests/                          # Automated unit & integration tests
-├── app.py                          # Streamlit web UI
-├── cli.py                          # Console script entrypoint (`techassist`)
-├── chatbot.py / diagnostics.py     # Backwards-compatible facades
-├── benchmark.py                    # Backwards-compatible benchmark entrypoint
-├── nlp_preprocessing.py            # Text normalization & Hinglish mappings
-├── pyproject.toml                  # Package metadata & console script
-└── LICENSE                         # MIT License
-```
-
----
-
-## Author
-
-Built by **Om Tripathi** · Released under the [MIT License](LICENSE).
+## Repository Links
+- **GitHub Pages Web Studio:** `https://omaanandt-beep.github.io/techassist/`
+- **Legacy Streamlit Cloud Demo:** `https://techassist-it-copilot-ms2pjrygzd87h4bcldagfq.streamlit.app/`
+- **Decisions & Changelog:** [DECISIONS.md](DECISIONS.md) · [CHANGELOG.md](CHANGELOG.md) · [AGENTS.md](AGENTS.md)
+- **License:** [MIT](LICENSE) — Om Tripathi

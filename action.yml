@@ -1,0 +1,50 @@
+name: "TechAssist Command Safety Check"
+description: "Scans changed shell, PowerShell, batch, Dockerfile, workflow, and Markdown code fences for risky commands and posts a PR comment."
+author: "Om Tripathi"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  paths:
+    description: "Space-separated file paths or directories to scan."
+    required: false
+    default: "."
+  fail-on-dangerous:
+    description: "Fail the workflow step if any DANGEROUS command is detected."
+    required: false
+    default: "true"
+  comment-out:
+    description: "Path where the rendered Markdown PR comment report is written."
+    required: false
+    default: "techassist-pr-report.md"
+
+outputs:
+  dangerous-count:
+    description: "Number of DANGEROUS findings detected."
+    value: ${{ steps.scan.outputs.dangerous }}
+  caution-count:
+    description: "Number of CAUTION findings detected."
+    value: ${{ steps.scan.outputs.caution }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install TechAssist
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+
+    - name: Scan files for risky commands
+      id: scan
+      shell: bash
+      run: |
+        ARGS=(--out "${{ inputs.comment-out }}")
+        if [[ "${{ inputs.fail-on-dangerous }}" == "true" ]]; then
+          ARGS+=(--fail-on-dangerous)
+        fi
+        python "${{ github.action_path }}/scripts/pr_scan.py" "${ARGS[@]}" ${{ inputs.paths }}

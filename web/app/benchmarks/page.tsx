@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import benchData from "@/lib/generated/benchmark_results.json";
+import evalResults from "@/lib/generated/eval_results.json";
 
 interface StrategyMetrics {
   threshold: number;

@@ -1,0 +1,56 @@
+name: Command Safety PR Check
+
+on:
+  pull_request:
+    paths:
+      - "**.sh"
+      - "**.ps1"
+      - "**.bat"
+      - "**.cmd"
+      - "**/Dockerfile*"
+      - ".github/workflows/**"
+      - "**.md"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  scan-commands:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed files
+        id: changed
+        run: |
+          FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- '*.sh' '*.ps1' '*.bat' '*.cmd' '*Dockerfile*' '.github/workflows/*' '*.md' | tr '\n' ' ')
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+
+      - name: Run TechAssist Command Safety Action
+        if: steps.changed.outputs.files != ''
+        id: ta
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: ${{ steps.changed.outputs.files }}
+          fail-on-dangerous: "false"
+          comment-out: techassist-pr-report.md
+
+      - name: Post PR comment
+        if: steps.changed.outputs.files != '' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('techassist-pr-report.md')) return;
+            const body = fs.readFileSync('techassist-pr-report.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

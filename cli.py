@@ -1,52 +1,56 @@
 """
-TechAssist CLI — Use the Offline IT Diagnostic Copilot directly from your terminal.
+TechAssist CLI — Local-first PC Doctor & Command Safety Layer.
 
-Examples:
-    python cli.py ask "wi-fi connected but no internet"
-    python cli.py decode "MEMORY_MANAGEMENT 0x0000001A"
-    python cli.py inspect "rm -rf /tmp/build"
-    python cli.py benchmark
+Commands:
+    techassist scan [--diff] [--out <path>]
+    techassist check "<cmd>"
+    techassist check-file <path> [--fail-on-dangerous]
+    techassist decode "<error text>"
+    techassist inspect "<cmd>"
+    techassist ask "<query>"
+    techassist benchmark
+    techassist serve [--host 127.0.0.1] [--port 8000]
 """
 
 import argparse
+import json
+import os
 import sys
 from typing import List, Optional
 
-from benchmark import format_report, run_benchmark
-from chatbot import FAQChatbot
-from diagnostics import decode_error_text, inspect_command_safety
+from collectors.windows import collect_system_snapshot
+from core.decoder import rank_diagnoses
+from core.file_scanner import scan_file
+from core.inspector import inspect_command_safety
+from core.retrieval import FAQChatbot
+from core.scan_history import latest_diff, save_scan
+from eval.run_eval import format_console_report, run_ablation
 
 
 def cmd_ask(query: str) -> int:
-    decoded = decode_error_text(query)
-    if decoded:
-        print(f"\n[EXACT ERROR SIGNATURE] {decoded['name']} ({decoded['severity']} severity)")
-        print(f"Category:   {decoded['category']}")
-        print(f"Root cause: {decoded['root_cause']}\n")
-        for i, step in enumerate(decoded["steps"], 1):
+    ranked = rank_diagnoses(query, top_n=1)
+    if ranked:
+        d = ranked[0]
+        print(f"\n[EXACT ERROR SIGNATURE | confidence={d['confidence']}] {d['name']} ({d['severity']})")
+        print(f"Category:   {d['category']}")
+        print(f"Root cause: {d['root_cause']}\n")
+        for i, step in enumerate(d["steps"], 1):
             print(f"  {i}. {step}")
-        if decoded.get("commands"):
-            print("\nVerified commands:")
-            for c in decoded["commands"]:
-                risk = inspect_command_safety(c)["level"]
-                print(f"  [{risk}] {c}")
+        if d.get("commands"):
+            print("\nCommands:")
+            for c in d["commands"]:
+                print(f"  [{inspect_command_safety(c)['level']}] {c}")
         return 0
 
     bot = FAQChatbot()
     res = bot.match_query(query)
     if res["matched"]:
-        pct = int(res["score"] * 100)
-        print(f"\n[MATCHED {pct}% | {res['confidence']} | {res['response_time_ms']:.1f} ms | {res['match_method']}]")
+        print(f"\n[MATCHED {int(res['score']*100)}% | {res['confidence']} | {res['response_time_ms']:.1f} ms | {res['match_method']}]")
         print(f"Source: [{res['category']}] {res['question']}\n")
         print(res["answer"])
-        if res.get("secondary_matches"):
-            print("\n--- Also detected in your query ---")
-            for sec in res["secondary_matches"]:
-                print(f"  [{int(sec['score']*100)}%] {sec['question']}")
-                print(f"  {sec['answer']}\n")
         return 0
 
-    print(f"\n[NO HIGH-CONFIDENCE MATCH | score={res['score']:.2f} | cutoff={bot.similarity_threshold}]")
+    print(f"\n[I DON'T KNOW | score={res['score']:.2f} | cutoff={bot.similarity_threshold}]")
     print(res["answer"])
     if res.get("suggested_questions"):
         print("\nClosest topics:")
@@ -56,27 +60,26 @@ def cmd_ask(query: str) -> int:
 
 
 def cmd_decode(raw_error: str) -> int:
-    decoded = decode_error_text(raw_error)
-    if not decoded:
-        print("\nNo exact error signature matched. Try: python cli.py ask \"<error text>\"")
+    ranked = rank_diagnoses(raw_error, top_n=3)
+    if not ranked:
+        print("\nNo exact error signature matched. Try: techassist ask \"<error text>\"")
         return 1
-    print(f"\n[ERROR DECODED] {decoded['name']}")
-    print(f"Severity:   {decoded['severity']}")
-    print(f"Signature:  {decoded['matched_token']}")
-    print(f"Category:   {decoded['category']}")
-    print(f"Root cause: {decoded['root_cause']}\n")
-    print("Steps:")
-    for i, step in enumerate(decoded["steps"], 1):
+    d = ranked[0]
+    print(f"\n[ERROR DECODED | confidence={d['confidence']}] {d['name']}")
+    print(f"Severity:   {d['severity']}")
+    print(f"Evidence:   {'; '.join(d['evidence'])}")
+    print(f"Category:   {d['category']}")
+    print(f"Root cause: {d['root_cause']}\n")
+    for i, step in enumerate(d["steps"], 1):
         print(f"  {i}. {step}")
-    if decoded.get("commands"):
+    if d.get("commands"):
         print("\nCommands:")
-        for c in decoded["commands"]:
-            risk = inspect_command_safety(c)["level"]
-            print(f"  [{risk}] {c}")
+        for c in d["commands"]:
+            print(f"  [{inspect_command_safety(c)['level']}] {c}")
     return 0
 
 
-def cmd_inspect(command: str) -> int:
+def cmd_check(command: str) -> int:
     rep = inspect_command_safety(command)
     print(f"\n[COMMAND SAFETY VERDICT: {rep['level']}]")
     print(f"Command: {rep['command']}")
@@ -92,14 +95,65 @@ def cmd_inspect(command: str) -> int:
     return 0
 
 
+def cmd_check_file(path: str, fail_on_dangerous: bool = False) -> int:
+    if not os.path.isfile(path):
+        print(f"ERROR: File not found: {path}", file=sys.stderr)
+        return 2
+    findings = scan_file(path)
+    if not findings:
+        print(f"[OK] No CAUTION/DANGEROUS commands found in {path}")
+        return 0
+    has_dangerous = False
+    for f in findings:
+        if f["level"] == "DANGEROUS":
+            has_dangerous = True
+        print(f"{f['file']}:{f['line']} [{f['level']}] {f['command']}")
+        print(f"  Reason: {f['reason']}")
+        print(f"  Safer:  {f['safer_alternative']}")
+    return 1 if (fail_on_dangerous and has_dangerous) else 0
+
+
+def cmd_scan(do_diff: bool = False, out_path: Optional[str] = None) -> int:
+    snap = collect_system_snapshot().to_dict()
+    diff_info = latest_diff(snap) if do_diff else None
+    saved_path = save_scan(snap)
+
+    if out_path:
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump(snap, f, indent=2)
+
+    print(f"\n[TECHASSIST READ-ONLY SCAN] Platform: {snap['platform']} | Saved: {saved_path}")
+    for key in ("bugchecks", "network", "disks", "battery", "updates", "drivers"):
+        part = snap[key]
+        status = part["status"]
+        detail = f"({part['reason']})" if part.get("reason") else ""
+        if status == "ok" and isinstance(part["data"], list):
+            detail = f"({len(part['data'])} items)"
+        elif status == "ok" and isinstance(part["data"], dict) and "adapters" in part["data"]:
+            detail = f"({len(part['data']['adapters'])} adapters)"
+        print(f"  - {key:<10}: {status} {detail}".rstrip())
+
+    if do_diff:
+        print("\n[SCAN DIFF]")
+        if diff_info is None:
+            print("  No previous scan found in ~/.techassist/scans (baseline saved).")
+        elif not diff_info["has_changes"]:
+            print("  No changes since previous scan.")
+        else:
+            print(f"  New BugChecks: {len(diff_info['new_bugchecks'])}")
+            print(f"  New Updates:   {len(diff_info['new_updates'])}")
+            print(f"  New Drivers:   {len(diff_info['new_drivers'])}")
+            print(f"  Disk changes:  {len(diff_info['disk_changes'])}")
+    return 0
+
+
 def cmd_benchmark() -> int:
-    results = run_benchmark(save_json=True)
-    print("\n" + format_report(results))
+    results = run_ablation(include_dense=True, save_json=True)
+    print("\n" + format_console_report(results))
     return 0
 
 
 def cmd_serve(host: str = "127.0.0.1", port: int = 8000) -> int:
-    import os
     import uvicorn
     from fastapi.staticfiles import StaticFiles
     from api.server import app
@@ -117,32 +171,47 @@ def cmd_serve(host: str = "127.0.0.1", port: int = 8000) -> int:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="techassist",
-        description="TechAssist — Offline-First IT Diagnostic Copilot CLI",
+        description="TechAssist — Local-First PC Doctor & Command Safety Layer",
     )
     sub = parser.add_subparsers(dest="subcommand", required=True)
 
-    p_ask = sub.add_parser("ask", help="Search the 150-FAQ hybrid engine or decode an error")
+    p_scan = sub.add_parser("scan", help="Run strictly read-only Windows collectors")
+    p_scan.add_argument("--diff", action="store_true", help="Diff against the previous scan in ~/.techassist/scans")
+    p_scan.add_argument("--out", default=None, help="Optional extra JSON output file")
+
+    p_check = sub.add_parser("check", help="Check a command for safety risks")
+    p_check.add_argument("command", nargs="+", help="Shell/PowerShell/Git command to inspect")
+
+    p_cf = sub.add_parser("check-file", help="Scan a script, Dockerfile, workflow, or Markdown file")
+    p_cf.add_argument("path", help="File path to scan")
+    p_cf.add_argument("--fail-on-dangerous", action="store_true", help="Exit 1 if any DANGEROUS finding is present")
+
+    p_ask = sub.add_parser("ask", help="Search the FAQ knowledge base or decode an error")
     p_ask.add_argument("query", nargs="+", help="Question or error text")
 
     p_dec = sub.add_parser("decode", help="Deterministically decode a BSOD/Git/Python/Docker error")
     p_dec.add_argument("error", nargs="+", help="Raw error log or stop code")
 
-    p_ins = sub.add_parser("inspect", help="Check a terminal command for safety risks")
+    p_ins = sub.add_parser("inspect", help="Alias for `check`")
     p_ins.add_argument("command", nargs="+", help="Shell/PowerShell/Git command to inspect")
 
-    sub.add_parser("benchmark", help="Run the reproducible retrieval evaluation benchmark")
+    sub.add_parser("benchmark", help="Run the reproducible retrieval evaluation ablation")
 
     p_srv = sub.add_parser("serve", help="Serve the built /web static export + 127.0.0.1 FastAPI backend")
     p_srv.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     p_srv.add_argument("--port", type=int, default=8000, help="Port (default: 8000)")
 
     args = parser.parse_args(argv)
+    if args.subcommand == "scan":
+        return cmd_scan(do_diff=args.diff, out_path=args.out)
+    if args.subcommand in ("check", "inspect"):
+        return cmd_check(" ".join(args.command))
+    if args.subcommand == "check-file":
+        return cmd_check_file(args.path, fail_on_dangerous=args.fail_on_dangerous)
     if args.subcommand == "ask":
         return cmd_ask(" ".join(args.query))
     if args.subcommand == "decode":
         return cmd_decode(" ".join(args.error))
-    if args.subcommand == "inspect":
-        return cmd_inspect(" ".join(args.command))
     if args.subcommand == "benchmark":
         return cmd_benchmark()
     if args.subcommand == "serve":
