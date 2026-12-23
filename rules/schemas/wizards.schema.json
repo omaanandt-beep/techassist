@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TechAssist Guided Diagnostic Wizards",
+  "type": "object",
+  "minProperties": 4,
+  "additionalProperties": {
+    "type": "object",
+    "required": ["subtitle", "start", "nodes"],
+    "additionalProperties": false,
+    "properties": {
+      "subtitle": { "type": "string", "minLength": 5 },
+      "start": { "type": "string", "minLength": 1 },
+      "nodes": {
+        "type": "object",
+        "minProperties": 2,
+        "additionalProperties": {
+          "type": "object",
+          "oneOf": [
+            {
+              "required": ["question", "options"],
+              "additionalProperties": false,
+              "properties": {
+                "question": { "type": "string", "minLength": 5 },
+                "options": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      { "type": "string", "minLength": 1 },
+                      { "type": "string", "minLength": 1 }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            },
+            {
+              "required": ["result", "title", "summary", "command", "extra"],
+              "additionalProperties": false,
+              "properties": {
+                "result": { "const": true },
+                "title": { "type": "string", "minLength": 3 },
+                "summary": { "type": "string", "minLength": 5 },
+                "command": { "type": "string" },
+                "extra": { "type": "string", "minLength": 3 }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

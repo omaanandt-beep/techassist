@@ -35,6 +35,9 @@ jobs:
       - name: Compile-check Python modules
         run: python -m py_compile app.py chatbot.py diagnostics.py nlp_preprocessing.py cli.py benchmark.py core/__init__.py core/retrieval.py core/decoder.py core/inspector.py core/wizards.py eval/__init__.py eval/run_eval.py scripts/update_readme_metrics.py
 
+      - name: Validate rules/*.yaml against JSON schemas
+        run: python scripts/validate_rules.py
+
       - name: Verify README metrics match data/benchmark_results.json
         run: python scripts/update_readme_metrics.py --check
 

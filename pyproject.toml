@@ -15,17 +15,20 @@ dependencies = [
     "scikit-learn>=1.4.0",
     "nltk>=3.8.1",
     "numpy>=1.26.0",
+    "pyyaml>=6.0",
+    "jsonschema>=4.20.0",
 ]
 
 [project.optional-dependencies]
 dense = ["fastembed>=0.4.0"]
-dev = ["pytest>=8.0.0"]
+api = ["fastapi>=0.115.0", "uvicorn>=0.30.0", "httpx>=0.27.0"]
+dev = ["pytest>=8.0.0", "fastapi>=0.115.0", "httpx>=0.27.0"]
 
 [project.scripts]
 techassist = "cli:main"
 
 [tool.setuptools]
-packages = ["core", "eval"]
+packages = ["api", "collectors", "core", "eval", "scripts"]
 py-modules = ["app", "benchmark", "chatbot", "cli", "diagnostics", "nlp_preprocessing"]
 include-package-data = true
 

@@ -1,0 +1,490 @@
+- id: bsod_memory_mgmt
+  name: "BSOD: MEMORY_MANAGEMENT (0x0000001A)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["MEMORY_MANAGEMENT", "0x0000001A"]
+  root_cause: Corrupted RAM paging, faulty memory stick, unstable XMP/EXPO overclock, or corrupt system files.
+  steps:
+    - Disable XMP/EXPO or any RAM overclock in BIOS and test stability.
+    - Run Windows Memory Diagnostic (mdsched.exe) or MemTest86 overnight.
+    - Run sfc /scannow and DISM /Online /Cleanup-Image /RestoreHealth as Administrator.
+    - Test one RAM stick at a time to isolate a faulty DIMM.
+  commands: ["mdsched.exe", "sfc /scannow", "DISM /Online /Cleanup-Image /RestoreHealth"]
+
+- id: bsod_irql
+  name: "BSOD: IRQL_NOT_LESS_OR_EQUAL (0x0000000A)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["IRQL_NOT_LESS_OR_EQUAL", "0x0000000A"]
+  root_cause: A kernel-mode driver or antivirus accessed invalid memory at an elevated interrupt level.
+  steps:
+    - Note any .sys driver filename on the crash screen or inspect C:\Windows\Minidump.
+    - Update GPU, Wi-Fi, and chipset drivers from your vendor.
+    - Uninstall recently added VPN, RGB, or third-party antivirus software.
+    - Run sfc /scannow to repair damaged core OS files.
+  commands: ["sfc /scannow", "driverquery /v /fo table"]
+
+- id: bsod_critical_process
+  name: "BSOD: CRITICAL_PROCESS_DIED (0x000000EF)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["CRITICAL_PROCESS_DIED", "0x000000EF"]
+  root_cause: An essential Windows process crashed due to corrupted system files, failing SSD, or a bad update.
+  steps:
+    - Boot into WinRE -> Troubleshoot -> Advanced Options.
+    - Uninstall the latest quality update if crashes began after updating.
+    - Run sfc /scannow and DISM /Online /Cleanup-Image /RestoreHealth.
+    - "Check SSD health using CrystalDiskInfo or chkdsk C: /f /r."
+  commands: ["DISM /Online /Cleanup-Image /RestoreHealth", "sfc /scannow"]
+
+- id: bsod_page_fault
+  name: "BSOD: PAGE_FAULT_IN_NONPAGED_AREA (0x00000050)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["PAGE_FAULT_IN_NONPAGED_AREA", "0x00000050"]
+  root_cause: Invalid system memory reference caused by buggy drivers, failing RAM, or NTFS corruption.
+  steps:
+    - "Check disk integrity with chkdsk C: /f (requires reboot)."
+    - Test RAM with mdsched.exe.
+    - Temporarily disable third-party antivirus or Core Isolation if triggered by an older driver.
+  commands: ["chkdsk C: /f", "mdsched.exe"]
+
+- id: bsod_dpc_watchdog
+  name: "BSOD: DPC_WATCHDOG_VIOLATION (0x00000133)"
+  category: Windows BSOD
+  severity: High
+  patterns: ["DPC_WATCHDOG_VIOLATION", "0x00000133"]
+  root_cause: A driver (often SSD firmware, GPU, or Wi-Fi) froze longer than the watchdog timeout.
+  steps:
+    - Update NVMe/SATA SSD firmware using the manufacturer tool.
+    - Clean-install the latest GPU driver.
+    - Update Wi-Fi/Bluetooth drivers and disable Fast Startup.
+  commands: ["powercfg -h off", "sfc /scannow"]
+
+- id: bsod_whea
+  name: "BSOD: WHEA_UNCORRECTABLE_ERROR (0x00000124)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["WHEA_UNCORRECTABLE_ERROR", "0x00000124"]
+  root_cause: Hardware-level error — usually unstable CPU overclock/undervolt, overheating, or failing NVMe SSD.
+  steps:
+    - Reset BIOS to Optimized Defaults immediately.
+    - Monitor CPU/GPU temperatures under load; clean dust vents.
+    - Update motherboard BIOS and check SSD S.M.A.R.T. health.
+  commands: ["Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus, OperationalStatus"]
+
+- id: bsod_driver_power
+  name: "BSOD: DRIVER_POWER_STATE_FAILURE (0x0000009F)"
+  category: Windows BSOD
+  severity: High
+  patterns: ["DRIVER_POWER_STATE_FAILURE", "0x0000009F"]
+  root_cause: A driver failed to transition cleanly during Sleep, Hibernate, or Wake.
+  steps:
+    - Update chipset, GPU, and network adapter drivers.
+    - Disable 'Allow the computer to turn off this device' on the network adapter.
+    - Disable Fast Startup in Power Options.
+  commands: ["powercfg /lastwake", "powercfg /energy"]
+
+- id: bsod_inaccessible_boot
+  name: "BSOD: INACCESSIBLE_BOOT_DEVICE (0x0000007B)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["INACCESSIBLE_BOOT_DEVICE", "0x0000007B"]
+  root_cause: Windows cannot read the system boot partition due to BIOS SATA/NVMe mode mismatch (AHCI/RAID) or corrupt bootloader.
+  steps:
+    - Check BIOS storage mode (try toggling RAID/VMD vs AHCI back to original setting).
+    - Boot into WinRE and run Startup Repair.
+    - Inspect EFI boot configuration if dual-booting or cloning an SSD.
+  commands: ["bcdedit /enum"]
+
+- id: bsod_system_thread
+  name: "BSOD: SYSTEM_THREAD_EXCEPTION_NOT_HANDLED (0x0000007E)"
+  category: Windows BSOD
+  severity: High
+  patterns: ["SYSTEM_THREAD_EXCEPTION_NOT_HANDLED", "0x0000007E"]
+  root_cause: A kernel thread generated an exception caused by an incompatible graphics, audio, or chipset driver.
+  steps:
+    - Boot into Safe Mode and roll back or reinstall the most recently updated driver.
+    - Run sfc /scannow and DISM /Online /Cleanup-Image /RestoreHealth.
+  commands: ["sfc /scannow", "driverquery /v /fo table"]
+
+- id: bsod_kmode_exception
+  name: "BSOD: KMODE_EXCEPTION_NOT_HANDLED (0x0000001E)"
+  category: Windows BSOD
+  severity: High
+  patterns: ["KMODE_EXCEPTION_NOT_HANDLED", "0x0000001E"]
+  root_cause: A kernel-mode program triggered an illegal instruction or unhandled fault.
+  steps:
+    - Disable Fast Startup and unplug non-essential USB peripherals.
+    - Update chipset/GPU drivers and inspect C:\Windows\Minidump.
+    - Run mdsched.exe to rule out faulty RAM.
+  commands: ["mdsched.exe", "sfc /scannow"]
+
+- id: bsod_video_tdr
+  name: "BSOD: VIDEO_TDR_FAILURE (0x00000116)"
+  category: Windows BSOD
+  severity: High
+  patterns: ["VIDEO_TDR_FAILURE", "0x00000116", "nvlddmkm\\.sys", "amdkmdag\\.sys"]
+  root_cause: GPU display driver stopped responding and Windows failed to reset it in time.
+  steps:
+    - Remove GPU overclocks and monitor GPU temperatures.
+    - Clean-install the latest graphics driver (use DDU in Safe Mode if recurring).
+    - Test PCIe power cable seating on desktops.
+  commands: ["nvidia-smi"]
+
+- id: bsod_kernel_data_inpage
+  name: "BSOD: KERNEL_DATA_INPAGE_ERROR (0x0000007A)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["KERNEL_DATA_INPAGE_ERROR", "0x0000007A"]
+  root_cause: Requested kernel data could not be read from the paging file — often a failing SSD/HDD or bad SATA cable.
+  steps:
+    - Back up important files immediately.
+    - Inspect drive health with Get-PhysicalDisk or CrystalDiskInfo.
+    - "Run chkdsk C: /f /r and reseat SATA/NVMe connections."
+  commands: ["Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus, OperationalStatus", "chkdsk C: /f /r"]
+
+- id: bsod_ntfs_file_system
+  name: "BSOD: NTFS_FILE_SYSTEM (0x00000024)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["NTFS_FILE_SYSTEM", "0x00000024"]
+  root_cause: File system corruption on the NTFS partition or degrading storage media.
+  steps:
+    - Back up critical files right away.
+    - "Run chkdsk C: /f /r to scan and repair NTFS metadata."
+    - Check SMART wear/reallocated sectors.
+  commands: ["chkdsk C: /f /r"]
+
+- id: bsod_bad_pool_caller
+  name: "BSOD: BAD_POOL_CALLER (0x000000C2)"
+  category: Windows BSOD
+  severity: High
+  patterns: ["BAD_POOL_CALLER", "0x000000C2"]
+  root_cause: A kernel driver made an invalid memory pool allocation or free request.
+  steps:
+    - Identify recently installed drivers or VPN/antivirus software and uninstall them.
+    - Run sfc /scannow and check for motherboard/chipset updates.
+  commands: ["sfc /scannow", "driverquery /v /fo table"]
+
+- id: bsod_clock_watchdog
+  name: "BSOD: CLOCK_WATCHDOG_TIMEOUT (0x00000101)"
+  category: Windows BSOD
+  severity: Critical
+  patterns: ["CLOCK_WATCHDOG_TIMEOUT", "0x00000101"]
+  root_cause: A CPU core failed to respond to clock interrupts — typically unstable CPU overclock, undervolt, or thermal throttling.
+  steps:
+    - Reset BIOS CPU voltage and multiplier settings to default.
+    - Update motherboard BIOS firmware.
+    - Monitor CPU temperatures under load.
+  commands: ["powercfg /energy"]
+
+- id: win_dll_missing
+  name: "Windows Error: Missing VCRUNTIME140 / MSVCP140 DLL"
+  category: Windows Apps
+  severity: Medium
+  patterns: ["VCRUNTIME140", "MSVCP140", "api-ms-win-crt", "dll was not found"]
+  root_cause: Microsoft Visual C++ Redistributable runtime libraries are missing or corrupted.
+  steps:
+    - Avoid downloading individual .dll files from third-party sites.
+    - Install both x64 and x86 Microsoft Visual C++ 2015–2022 Redistributables.
+    - Restart the PC and relaunch the app.
+  commands: ["winget install Microsoft.VCRedist.2015+.x64", "winget install Microsoft.VCRedist.2015+.x86"]
+
+- id: win_0xc000007b
+  name: "Windows Error: 0xc000007b (Invalid Image Format)"
+  category: Windows Apps
+  severity: Medium
+  patterns: ["0xc000007b", "unable to start correctly"]
+  root_cause: Architecture mismatch between 32-bit and 64-bit DLLs (often Visual C++ or DirectX runtimes).
+  steps:
+    - Install both x86 and x64 Visual C++ 2015–2022 Redistributables.
+    - Reinstall the failing application cleanly and run as Administrator once.
+  commands: ["winget install Microsoft.VCRedist.2015+.x64", "winget install Microsoft.VCRedist.2015+.x86"]
+
+- id: win_exec_policy
+  name: "PowerShell ExecutionPolicy Restriction"
+  category: Developer / Windows
+  severity: Medium
+  patterns: ["running scripts is disabled", "UnauthorizedAccess", "PSSecurityException", "ExecutionPolicy"]
+  root_cause: PowerShell blocks unsigned local scripts (such as .venv\Scripts\Activate.ps1) by default.
+  steps:
+    - Allow locally created scripts for the current user (safe, reversible).
+    - Or invoke .venv\Scripts\activate.bat from Command Prompt.
+  commands: ["Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser"]
+
+- id: win_update_err
+  name: "Windows Update Error: 0x80070005 / 0x80070002 / 0x800f081f"
+  category: Windows Update
+  severity: High
+  patterns: ["0x80070005", "0x80070002", "0x800f081f"]
+  root_cause: Missing permissions (0x80070005) or missing/corrupted Windows Update payload files.
+  steps:
+    - Run the Windows Update Troubleshooter in Settings -> System -> Troubleshoot.
+    - Repair the component store with DISM and run sfc /scannow.
+    - Restart the Windows Update service (wuauserv) and retry.
+  commands: ["DISM /Online /Cleanup-Image /RestoreHealth", "sfc /scannow"]
+
+- id: win_defender_tamper
+  name: "Windows Security: Threat / Tamper Protection Alert"
+  category: Cybersecurity
+  severity: High
+  patterns: ["Trojan:", "PUA:", "Win32/Wacatac", "Ransom:Win32"]
+  root_cause: Microsoft Defender detected a potentially malicious or obfuscated binary.
+  steps:
+    - Disconnect from the network if active ransomware or trojan behavior is suspected.
+    - Quarantine/remove the detected item in Windows Security -> Protection history.
+    - Run a Microsoft Defender Offline Scan to inspect pre-boot threats.
+  commands: ["Start-MpScan -ScanType QuickScan"]
+
+- id: dns_nxdomain
+  name: "Network Error: DNS_PROBE_FINISHED_NXDOMAIN / ERR_NAME_NOT_RESOLVED"
+  category: Networking
+  severity: Medium
+  patterns: ["DNS_PROBE_FINISHED_NXDOMAIN", "ERR_NAME_NOT_RESOLVED", "NXDOMAIN"]
+  root_cause: Domain name resolution failed due to stale DNS cache, typo, or ISP DNS outage.
+  steps:
+    - Check URL spelling and test on another device or mobile data.
+    - Flush DNS cache and renew DHCP lease.
+    - Switch DNS servers to 1.1.1.1 (Cloudflare) or 8.8.8.8 (Google).
+  commands: ["ipconfig /flushdns; ipconfig /release; ipconfig /renew", "ping -n 4 1.1.1.1"]
+
+- id: net_conn_refused
+  name: "Network Error: ECONNREFUSED / ERR_CONNECTION_REFUSED"
+  category: Networking
+  severity: Medium
+  patterns: ["ECONNREFUSED", "ERR_CONNECTION_REFUSED", "actively refused it"]
+  root_cause: The target host is reachable, but no server process is listening on the requested port (or a firewall dropped it).
+  steps:
+    - Verify the target service is running and bound to the expected interface/port.
+    - Check local firewall rules and proxy settings.
+  commands: ["netstat -ano | findstr LISTENING"]
+
+- id: net_conn_timed_out
+  name: "Network Error: ERR_CONNECTION_TIMED_OUT / ETIMEDOUT"
+  category: Networking
+  severity: Medium
+  patterns: ["ERR_CONNECTION_TIMED_OUT", "ETIMEDOUT", "Connection timed out"]
+  root_cause: Packets received no reply within the timeout window — typically firewall blocking, routing fault, or server down.
+  steps:
+    - Test reachability with ping and traceroute.
+    - Temporarily disable VPN/proxy to rule out routing issues.
+  commands: ["ping -n 4 1.1.1.1", "tracert 1.1.1.1"]
+
+- id: tls_handshake_err
+  name: "TLS/SSL: Handshake or Expired Certificate Error"
+  category: Networking / Security
+  severity: Medium
+  patterns: ["ERR_CERT_DATE_INVALID", "ERR_SSL_PROTOCOL_ERROR", "CERT_HAS_EXPIRED"]
+  root_cause: System clock skew, expired server certificate, or TLS-intercepting proxy/antivirus.
+  steps:
+    - Verify system date, time, and timezone are synchronized.
+    - Check whether the site certificate expired or if a corporate proxy is intercepting HTTPS.
+  commands: ["w32tm /query /status"]
+
+- id: py_module_not_found
+  name: "Python: ModuleNotFoundError / ImportError"
+  category: Python / Dev
+  severity: Medium
+  patterns: ["ModuleNotFoundError", "No module named", "ImportError"]
+  root_cause: The package is not installed in the active Python interpreter (commonly global Python vs .venv mismatch).
+  steps:
+    - Check which Python executable is running.
+    - Activate your virtual environment (.venv).
+    - Install packages with python -m pip install <package>.
+  commands: ["python -c \"import sys; print(sys.executable)\"", "python -m pip list"]
+
+- id: py_ssl
+  name: "Python / pip: SSL Certificate Verify Failed"
+  category: Python / Dev
+  severity: Medium
+  patterns: ["SSLError", "CERTIFICATE_VERIFY_FAILED", "unable to get local issuer certificate"]
+  root_cause: Outdated certifi CA bundle, clock skew, or corporate/campus SSL inspection proxy.
+  steps:
+    - Confirm system date/time is accurate.
+    - Upgrade certifi and pip inside your active environment.
+    - Configure REQUESTS_CA_BUNDLE if behind a corporate root CA.
+  commands: ["python -m pip install --upgrade certifi pip"]
+
+- id: py_cuda_oom
+  name: "PyTorch / ML: CUDA Out of Memory"
+  category: Python / AI
+  severity: High
+  patterns: ["CUDA out of memory", "OutOfMemoryError", "torch\\.cuda"]
+  root_cause: GPU VRAM exhausted by batch size, FP32 precision, or retained autograd graphs.
+  steps:
+    - Reduce batch_size or use gradient accumulation.
+    - Enable mixed precision (torch.amp.autocast) or quantization.
+    - Use torch.no_grad() for inference and torch.cuda.empty_cache() between runs.
+  commands: ["nvidia-smi"]
+
+- id: py_indentation
+  name: "Python: IndentationError / TabError"
+  category: Python / Dev
+  severity: Low
+  patterns: ["IndentationError", "TabError", "unexpected indent"]
+  root_cause: Mixed tabs and spaces or inconsistent indentation block levels.
+  steps:
+    - Standardize on 4 spaces per indentation level (PEP 8).
+    - Use editor 'Convert Indentation to Spaces' command.
+  commands: []
+
+- id: py_permission_err
+  name: "Python: PermissionError / WinError 5 / EACCES"
+  category: Python / OS
+  severity: Medium
+  patterns: ["PermissionError", "WinError 5", "EACCES"]
+  root_cause: Process lacks read/write/execute permission on the target file or another process holds a file lock.
+  steps:
+    - Close any program/terminal currently locking the target file.
+    - Verify directory ownership and avoid installing packages globally with elevated privileges when a .venv works.
+  commands: []
+
+- id: py_win_not_recognized
+  name: "Windows CLI: 'python' or 'pip' Not Recognized"
+  category: Python / Windows
+  severity: Medium
+  patterns: ["'python' is not recognized", "'pip' is not recognized", "python was not found"]
+  root_cause: Python installation directory or Scripts subfolder is missing from the Windows PATH variable.
+  steps:
+    - Re-run the Python installer -> Modify -> check 'Add python.exe to PATH'.
+    - Verify with python --version in a fresh terminal (or use the py launcher).
+  commands: ["py --version", "where.exe python"]
+
+- id: git_merge_conflict
+  name: "Git: Merge Conflict Detected"
+  category: Git / DevOps
+  severity: Medium
+  patterns: ["CONFLICT \\(content\\)", "Merge conflict in", "Automatic merge failed"]
+  root_cause: Two branches modified the same lines in a file, requiring manual conflict resolution.
+  steps:
+    - Run git status to list conflicted files.
+    - Resolve lines between <<<<<<<, =======, and >>>>>>> markers.
+    - Stage resolved files (git add) and commit, or cancel with git merge --abort.
+  commands: ["git status", "git diff --name-only --diff-filter=U"]
+
+- id: git_non_ff
+  name: "Git: Push Rejected (non-fast-forward / fetch first)"
+  category: Git / DevOps
+  severity: Medium
+  patterns: ["non-fast-forward", "fetch first", "failed to push some refs", "Updates were rejected"]
+  root_cause: Remote branch contains newer commits not yet present locally.
+  steps:
+    - Pull and rebase cleanly with git pull --rebase origin main.
+    - Resolve any conflicts, then push again without force-pushing shared branches.
+  commands: ["git pull --rebase origin main", "git status"]
+
+- id: git_detached_head
+  name: "Git: Detached HEAD State"
+  category: Git / DevOps
+  severity: Low
+  patterns: ["detached HEAD", "HEAD is now at"]
+  root_cause: HEAD points directly to a commit hash or tag instead of a named branch.
+  steps:
+    - "Create a new branch immediately if you have commits to save: git switch -c recovery-branch."
+    - "Otherwise switch back to main with git switch main."
+  commands: ["git switch -c recovery-branch", "git status"]
+
+- id: git_not_repo
+  name: "Git: fatal: not a git repository"
+  category: Git / DevOps
+  severity: Low
+  patterns: ["not a git repository", "fatal:.*\\.git"]
+  root_cause: The current working directory is outside any initialized Git repository.
+  steps:
+    - Verify your current directory (pwd / Get-Location).
+    - Navigate into the repository folder or initialize one intentionally with git init.
+  commands: ["git status"]
+
+- id: ssh_publickey
+  name: "SSH: Permission denied (publickey)"
+  category: Git / Security
+  severity: Medium
+  patterns: ["Permission denied \\(publickey\\)", "Host key verification failed"]
+  root_cause: SSH agent is missing your private key, or the matching public key is not registered on the remote host.
+  steps:
+    - Check loaded keys with ssh-add -l.
+    - Verify your .pub key is uploaded in GitHub/server authorized_keys.
+    - Test auth with ssh -T git@github.com.
+  commands: ["ssh-add -l", "ssh -T git@github.com"]
+
+- id: port_in_use
+  name: "Server Error: Port Already in Use (EADDRINUSE)"
+  category: Networking / Dev
+  severity: Medium
+  patterns: ["EADDRINUSE", "port is already allocated", "address already in use", "WinError 10048"]
+  root_cause: Another running server or orphaned background process is already bound to that TCP port.
+  steps:
+    - Find the owning PID for the port.
+    - Stop the stale process or start your service on an alternate port.
+  commands: ["Get-NetTCPConnection -LocalPort 8501 | Select-Object LocalPort, State, OwningProcess", "netstat -ano | findstr :8501"]
+
+- id: docker_daemon
+  name: "Docker: Cannot Connect to Docker Daemon"
+  category: Docker / DevOps
+  severity: Medium
+  patterns: ["Cannot connect to the Docker daemon", "dockerDaemonIsNotRunning", "docker_engine"]
+  root_cause: Docker Desktop or the dockerd background service is stopped, or socket permissions are missing.
+  steps:
+    - Start Docker Desktop and wait until the engine status is green.
+    - On Linux, start the daemon with sudo systemctl start docker.
+    - Verify connectivity with docker info.
+  commands: ["docker info", "docker ps"]
+
+- id: docker_no_space
+  name: "Docker: No Space Left on Device"
+  category: Docker / DevOps
+  severity: High
+  patterns: ["no space left on device", "ENOSPC"]
+  root_cause: Host disk or Docker overlay storage is full due to unused images, build caches, or volumes.
+  steps:
+    - Inspect usage with docker system df.
+    - Clean unused dangling images and build cache carefully (review before pruning volumes).
+  commands: ["docker system df"]
+
+- id: node_heap_oom
+  name: "Node.js: JavaScript Heap Out of Memory"
+  category: Node / Dev
+  severity: High
+  patterns: ["JavaScript heap out of memory", "INEFFECTIVE_MARK_COMPACTS"]
+  root_cause: Node process hit the default V8 memory ceiling during a large build or bundle step.
+  steps:
+    - Increase heap limit temporarily via NODE_OPTIONS=--max-old-space-size=4096.
+    - Investigate large dependencies or circular build watchers.
+  commands: []
+
+- id: linux_apt_lock
+  name: "Linux apt/dpkg: Could Not Get Lock"
+  category: Linux / DevOps
+  severity: Medium
+  patterns: ["Could not get lock /var/lib/dpkg/lock", "Waiting for cache lock"]
+  root_cause: Another package manager process (such as unattended-upgrades) is currently holding the dpkg lock.
+  steps:
+    - Wait 1–2 minutes for background updates to complete.
+    - Check active apt processes with ps aux | grep -i apt before intervening.
+    - Finish interrupted setup with sudo dpkg --configure -a.
+  commands: ["ps aux | grep -i apt"]
+
+- id: gaming_dxgi
+  name: "Gaming/GPU: DXGI_ERROR_DEVICE_HUNG / Device Removed"
+  category: Gaming & GPU
+  severity: High
+  patterns: ["DXGI_ERROR_DEVICE_HUNG", "DXGI_ERROR_DEVICE_REMOVED", "driver timeout"]
+  root_cause: GPU driver hung or crashed due to unstable overclock, overheating, or corrupted shader/driver state.
+  steps:
+    - Reset GPU clocks/undervolt to stock values.
+    - Clean-install the latest graphics driver and verify game files.
+    - Lower VRAM-heavy settings (textures, ray tracing).
+  commands: ["nvidia-smi"]
+
+- id: gaming_vanguard_tpm
+  name: "Gaming Anti-Cheat: VAN9003 / TPM 2.0 & Secure Boot Required"
+  category: Gaming & GPU
+  severity: Medium
+  patterns: ["VAN9003", "VAN9001", "TPM 2\\.0", "Secure Boot"]
+  root_cause: Anti-cheat or Windows 11 requires UEFI boot mode with Secure Boot and TPM 2.0 enabled in BIOS.
+  steps:
+    - Enter BIOS/UEFI -> enable Intel PTT or AMD fTPM.
+    - Switch Boot Mode to UEFI (OS disk must use GPT) and enable Secure Boot.
+    - Verify inside Windows via tpm.msc.
+  commands: ["Get-Tpm"]
