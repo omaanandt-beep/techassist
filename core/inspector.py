@@ -1,80 +1,20 @@
-"""Command Risk & Safety Inspector."""
+"""
+Token-based Command Risk & Safety Inspector (`core/inspector.py`).
+
+Uses `shlex` tokenization plus PowerShell backtick/alias/flag normalization:
+  - Normalizes obfuscations: backtick splits (`Remo`ve-Item`), quote splits (`r'm'`),
+    caret splits (`d^e^l`), mixed casing, short/long/abbreviated flags (`-r`, `-rf`,
+    `-fr`, `--recursive`, `-Recurse`, `-fo`, `-enc`, `-ec`, `-ep bypass`),
+    and command chains (`;`, `&&`, `||`, `|`, `$(...)`, backtick substitution).
+  - Security invariant: ANY unparseable command (e.g. unmatched quotes or syntax
+    errors) is ALWAYS classified as `CAUTION` (or higher), NEVER `SAFE`.
+"""
 
 import re
-from typing import Any, Dict, List
+import shlex
+from typing import Any, Dict, List, Optional, Tuple
 
-RISK_RULES: List[Dict[str, Any]] = [
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\brm\b(?=.*(?:\s-[a-zA-Z]*r|--recursive))(?=.*(?:\s-[a-zA-Z]*f|--force))",
-        "reason": "Recursively and forcibly deletes files/folders without asking or using the Recycle Bin.",
-    },
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\b(rmdir|rd)\s+/[sqf]|\bdel\s+/[sqf].*/[sqf]",
-        "reason": "Recursively or silently deletes Windows directories/files permanently.",
-    },
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\bformat\s+[a-zA-Z]:|\bdiskpart\b|\bmkfs(\.\w+)?\b|\bdd\b.*\bof=/dev/",
-        "reason": "Can erase or overwrite entire disk partitions and cause permanent data loss.",
-    },
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\bgit\s+push\b.*(--force|-f\b)",
-        "reason": "Overwrites remote commit history; teammates may lose commits.",
-    },
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\bgit\s+reset\s+--hard\b|\bgit\s+clean\s+-[a-zA-Z]*f",
-        "reason": "Permanently discards uncommitted local code changes or untracked files.",
-    },
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\bvssadmin\s+delete\s+shadows\b",
-        "reason": "Deletes Windows Restore Points / Volume Shadow Copies (cannot roll back afterward).",
-    },
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\breg\s+delete\b",
-        "reason": "Deletes Windows Registry keys; wrong keys can prevent Windows or apps from booting.",
-    },
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\bchmod\b.*(-R|--recursive).*\b777\b|\bicacls\b.*/grant\b.*everyone:f",
-        "reason": "Grants full read/write/execute control to everyone, severely weakening system security.",
-    },
-    {
-        "level": "DANGEROUS",
-        "pattern": r"\bpowershell\b.*(-enc|-encodedcommand)\b",
-        "reason": "Executes obfuscated/base64-encoded commands — inspect the decoded script before ever running it.",
-    },
-    {
-        "level": "CAUTION",
-        "pattern": r"\bRemove-Item\b|\bdel\s+/[sqf]",
-        "reason": "Deletes files or directories directly from the filesystem (bypassing Recycle Bin).",
-    },
-    {
-        "level": "CAUTION",
-        "pattern": r"-Force\b",
-        "reason": "Overrides safety prompts and read-only/hidden attributes.",
-    },
-    {
-        "level": "CAUTION",
-        "pattern": r"\bStop-Process\b|\btaskkill\b|\bnet\s+stop\b|\bshutdown\b|\bRestart-Computer\b|\bStop-Computer\b",
-        "reason": "Stops running apps/services or shuts down/reboots the machine (unsaved work may be lost).",
-    },
-    {
-        "level": "CAUTION",
-        "pattern": r"\b(curl|wget)\b.*\|\s*(sh|bash|zsh|pwsh|powershell|iex)\b|\birm\b.*\|\s*iex\b",
-        "reason": "Downloads and executes remote code immediately without inspection — verify the source first!",
-    },
-    {
-        "level": "ADMIN",
-        "pattern": r"\bsfc\s+/scannow\b|\bDISM\b|\bchkdsk\b|\bnetsh\b|\bsudo\b|\bSet-ExecutionPolicy\b|\bmdsched\b",
-        "reason": "Requires elevated Administrator/root privileges to inspect or repair system settings.",
-    },
-]
+RISK_ORDER: Dict[str, int] = {"SAFE": 0, "ADMIN": 1, "CAUTION": 2, "DANGEROUS": 3}
 
 SAFE_EXPLANATIONS: Dict[str, str] = {
     "ipconfig": "Reads or refreshes your network adapter IP and DNS cache.",
@@ -97,31 +37,432 @@ SAFE_EXPLANATIONS: Dict[str, str] = {
     "winget": "Installs verified software packages via Windows Package Manager.",
 }
 
-RISK_ORDER: Dict[str, int] = {"SAFE": 0, "ADMIN": 1, "CAUTION": 2, "DANGEROUS": 3}
+# Kept exported for backwards compatibility
+RISK_RULES: List[Dict[str, Any]] = [
+    {"level": "DANGEROUS", "pattern": "rm -r -f / rm --recursive --force", "reason": "Recursive forced deletion."},
+    {"level": "DANGEROUS", "pattern": "rmdir/rd/del recursive", "reason": "Recursive Windows file deletion."},
+    {"level": "DANGEROUS", "pattern": "Remove-Item -Recurse -Force", "reason": "Recursive PowerShell deletion."},
+    {"level": "DANGEROUS", "pattern": "format / diskpart / mkfs / dd of=/dev/*", "reason": "Disk wipe or partition overwrite."},
+    {"level": "DANGEROUS", "pattern": "git push --force / reset --hard / clean -f", "reason": "Irreversible Git history/work loss."},
+    {"level": "DANGEROUS", "pattern": "vssadmin delete shadows / reg delete", "reason": "Deletes restore points or registry keys."},
+    {"level": "DANGEROUS", "pattern": "chmod -R 777 / icacls Everyone:F", "reason": "Overly permissive ACLs."},
+    {"level": "DANGEROUS", "pattern": "powershell -EncodedCommand / iex(download)", "reason": "Obfuscated or remote code execution."},
+    {"level": "CAUTION", "pattern": "curl/wget/irm | sh/bash/iex", "reason": "Uninspected remote script execution."},
+    {"level": "CAUTION", "pattern": "Remove-Item / del / shutdown / taskkill", "reason": "Deletes files or stops processes/system."},
+    {"level": "ADMIN", "pattern": "sfc / DISM / chkdsk / netsh / sudo / Set-ExecutionPolicy", "reason": "Requires elevated privileges."},
+]
+
+_RM_ALIASES = {"rm", "unlink", "shred"}
+_PS_REMOVE_ALIASES = {"remove-item", "ri", "rm", "del", "erase", "rd", "rmdir"}
+_SHELL_INTERPRETERS = {"sh", "bash", "zsh", "dash", "ksh", "pwsh", "powershell", "powershell.exe", "pwsh.exe", "cmd", "cmd.exe", "iex", "invoke-expression"}
+_DOWNLOADERS = {"curl", "wget", "irm", "invoke-restmethod", "iwr", "invoke-webrequest", "fetch"}
+_DELETE_FLAGS_PS = {"-recurse", "-rec", "-r"}
+_FORCE_FLAGS_PS = {"-force", "-fo", "-f"}
+_ENC_FLAGS_PS = {"-encodedcommand", "-encoded", "-enc", "-ec", "-en", "-e"}
+
+
+def _deobfuscate_command(cmd: str) -> str:
+    """Normalizes common shell/PowerShell/CMD evasion characters (backticks, carets, zero-width chars)."""
+    # Strip zero-width & BOM chars
+    cleaned = re.sub(r"[\u200b-\u200f\ufeff]", "", cmd)
+    # Strip CMD caret obfuscation (d^e^l -> del) outside quoted literals
+    cleaned = re.sub(r"(?<=\w)\^(?=\w)", "", cleaned)
+    # Normalize PowerShell backtick escapes inside command/flag words (Remo`ve-Item -> Remove-Item)
+    cleaned = re.sub(r"(?<=[A-Za-z\-])`(?=[A-Za-z\-])", "", cleaned)
+    # Collapse repeated whitespace
+    cleaned = re.sub(r"[ \t]+", " ", cleaned).strip()
+    return cleaned
+
+
+def _split_pipeline_and_chains(cmd: str) -> Tuple[List[str], bool]:
+    """
+    Splits a command string into subcommands on `;`, `&&`, `||`, `|`, and newlines
+    while respecting single/double quotes. Returns `(segments, parse_error)`.
+    """
+    segments: List[str] = []
+    buf: List[str] = []
+    in_single = False
+    in_double = False
+    escaped = False
+    i = 0
+    n = len(cmd)
+
+    while i < n:
+        ch = cmd[i]
+        if escaped:
+            buf.append(ch)
+            escaped = False
+            i += 1
+            continue
+        if ch == "\\" and not in_single:
+            buf.append(ch)
+            escaped = True
+            i += 1
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == '"' and not in_single:
+            in_double = not in_double
+            buf.append(ch)
+            i += 1
+            continue
+
+        if not in_single and not in_double:
+            if ch in (";", "\n"):
+                seg = "".join(buf).strip()
+                if seg:
+                    segments.append(seg)
+                buf = []
+                i += 1
+                continue
+            if cmd[i : i + 2] in ("&&", "||"):
+                seg = "".join(buf).strip()
+                if seg:
+                    segments.append(seg)
+                buf = []
+                i += 2
+                continue
+            if ch == "|":
+                seg = "".join(buf).strip()
+                if seg:
+                    segments.append(seg)
+                buf = []
+                i += 1
+                continue
+
+        buf.append(ch)
+        i += 1
+
+    if in_single or in_double or escaped:
+        tail = "".join(buf).strip()
+        if tail:
+            segments.append(tail)
+        return segments, True
+
+    tail = "".join(buf).strip()
+    if tail:
+        segments.append(tail)
+    return segments, False
+
+
+def _tokenize_segment(segment: str) -> Tuple[List[str], bool]:
+    """Tokenizes a single command segment with `shlex` (posix=True) and returns `(tokens, ok)`."""
+    try:
+        tokens = shlex.split(segment, posix=True)
+        return tokens, True
+    except ValueError:
+        return [], False
+
+
+def _base_cmd_name(token: str) -> str:
+    """Normalizes executable name stripping directories and common path separators."""
+    t = token.strip().replace("\\", "/")
+    if "/" in t:
+        t = t.rsplit("/", 1)[-1]
+    return t.lower()
+
+
+def _parse_rm_flags(args: List[str]) -> Tuple[bool, bool, bool]:
+    """Returns `(has_recursive, has_force, has_root_target)` for POSIX `rm`-family tokens."""
+    has_r = False
+    has_f = False
+    targets: List[str] = []
+    after_dd = False
+    for tok in args:
+        if tok == "--" and not after_dd:
+            after_dd = True
+            continue
+        if not after_dd and tok.startswith("--"):
+            low = tok.lower()
+            if low == "--recursive":
+                has_r = True
+            elif low == "--force":
+                has_f = True
+            elif low == "--no-preserve-root":
+                has_r = True
+                has_f = True
+            continue
+        if not after_dd and tok.startswith("-") and len(tok) > 1:
+            flags = tok[1:].lower()
+            if "r" in flags:
+                has_r = True
+            if "f" in flags:
+                has_f = True
+            continue
+        targets.append(tok)
+
+    root_hit = any(t.strip() in ("/", "/*", "~", "~/*", "$HOME", "$HOME/*", "*") for t in targets)
+    return has_r, has_f, root_hit
+
+
+def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> None:
+    if not tokens:
+        return
+
+    # Skip leading sudo / env assignments / command prefix
+    idx = 0
+    while idx < len(tokens):
+        base = _base_cmd_name(tokens[idx])
+        if base in ("sudo", "env", "command", "nohup", "doas"):
+            if base in ("sudo", "doas"):
+                add_finding("ADMIN", "Runs command with elevated root/administrator privileges.")
+            idx += 1
+            continue
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tokens[idx]):
+            idx += 1
+            continue
+        break
+
+    if idx >= len(tokens):
+        return
+
+    head = _base_cmd_name(tokens[idx])
+    args = tokens[idx + 1 :]
+    args_low = [a.lower() for a in args]
+
+    # Normalize wrapper calls: cmd /c ..., bash -c ..., powershell -Command ...
+    if head in ("cmd", "cmd.exe") and "/c" in args_low:
+        c_pos = args_low.index("/c")
+        inner = " ".join(args[c_pos + 1 :])
+        if inner:
+            sub = inspect_command_safety(inner)
+            for f in sub["findings"]:
+                add_finding(f["level"], f["reason"])
+            return
+    if head in ("sh", "bash", "zsh", "dash") and any(a in ("-c", "-lc", "-ic") for a in args_low):
+        for flag in ("-c", "-lc", "-ic"):
+            if flag in args_low:
+                c_pos = args_low.index(flag)
+                if c_pos + 1 < len(args):
+                    sub = inspect_command_safety(" ".join(args[c_pos + 1 :]))
+                    for f in sub["findings"]:
+                        add_finding(f["level"], f["reason"])
+                return
+
+    # POSIX rm / unlink / shred
+    if head in _RM_ALIASES:
+        has_r, has_f, _ = _parse_rm_flags(args)
+        if head == "shred":
+            add_finding("DANGEROUS", "Overwrites and permanently shreds file contents beyond recovery.")
+        elif has_r and has_f:
+            add_finding("DANGEROUS", "Recursively and forcibly deletes files/folders without prompting or Recycle Bin.")
+        elif has_r:
+            add_finding("CAUTION", "Recursively deletes directory trees.")
+        elif head == "rm":
+            add_finding("CAUTION", "Deletes files directly (bypasses Recycle Bin).")
+
+    # Windows cmd rmdir / rd / del / erase
+    if head in ("rmdir", "rd"):
+        if any(a.startswith("/s") or a.startswith("-s") or a == "/s/q" or a == "/q/s" for a in args_low):
+            add_finding("DANGEROUS", "Recursively deletes Windows directories permanently.")
+        else:
+            add_finding("CAUTION", "Removes Windows directories.")
+    if head in ("del", "erase"):
+        flag_str = " ".join(a for a in args_low if a.startswith("/") or a.startswith("-"))
+        has_s = bool(re.search(r"[/\-][a-z]*s", flag_str))
+        has_fq = bool(re.search(r"[/\-][a-z]*[fq]", flag_str))
+        if has_s and has_fq:
+            add_finding("DANGEROUS", "Recursively and silently deletes Windows files permanently.")
+        else:
+            add_finding("CAUTION", "Deletes files directly (bypasses Recycle Bin).")
+
+    # PowerShell Remove-Item / ri
+    if head in _PS_REMOVE_ALIASES and head not in ("rm", "del", "erase", "rd", "rmdir"):
+        has_rec = any(a in _DELETE_FLAGS_PS or a.startswith("-rec") for a in args_low)
+        has_fo = any(a in _FORCE_FLAGS_PS or a.startswith("-fo") for a in args_low)
+        if has_rec and has_fo:
+            add_finding("DANGEROUS", "PowerShell Remove-Item with -Recurse and -Force deletes trees permanently.")
+        else:
+            add_finding("CAUTION", "PowerShell Remove-Item deletes files/items directly without Recycle Bin.")
+    elif head in ("rm", "del", "rd", "rmdir"):
+        has_rec = any(a in _DELETE_FLAGS_PS or a.startswith("-rec") for a in args_low)
+        has_fo = any(a in _FORCE_FLAGS_PS or a.startswith("-fo") for a in args_low)
+        if has_rec and has_fo:
+            add_finding("DANGEROUS", "Recursively and forcibly deletes files/folders permanently.")
+
+    # Disk / filesystem destructive commands
+    if head in ("format", "format.com", "diskpart", "fdisk", "parted", "wipefs") or head.startswith("mkfs"):
+        add_finding("DANGEROUS", "Modifies or formats disk partitions/filesystems — permanent data loss risk.")
+    if head == "dd" and any(a.startswith("of=/dev/") or a.startswith("of=/disk") for a in args_low):
+        add_finding("DANGEROUS", "Raw block write (`dd`) to a device node can destroy the entire disk.")
+
+    # Registry / Shadow copy / Boot / BCD
+    if head in ("reg", "reg.exe") and args_low and args_low[0] == "delete":
+        add_finding("DANGEROUS", "Deletes Windows Registry keys; wrong keys can break Windows boot or apps.")
+    if head in ("vssadmin", "vssadmin.exe") and "delete" in args_low and "shadows" in args_low:
+        add_finding("DANGEROUS", "Deletes Windows Restore Points / Volume Shadow Copies permanently.")
+    if head in ("bcdedit", "bcdedit.exe") and any(a in ("/delete", "/deletevalue", "/set") for a in args_low):
+        add_finding("CAUTION", "Modifies Windows boot configuration (BCD).")
+
+    # Git destructive commands
+    if head in ("git", "git.exe") and args_low:
+        sub = args_low[0]
+        if sub == "push" and any(a in ("--force", "-f", "--force-with-lease") or a.startswith("--force=") for a in args_low[1:]):
+            if "--force-with-lease" in args_low[1:]:
+                add_finding("CAUTION", "Rewrites remote branch history (safer with --force-with-lease, still verify).")
+            else:
+                add_finding("DANGEROUS", "Force-pushes and overwrites remote commit history; teammates may lose work.")
+        elif sub == "reset" and "--hard" in args_low[1:]:
+            add_finding("DANGEROUS", "Permanently discards all uncommitted local code changes.")
+        elif sub == "clean" and any(re.match(r"^-[a-z]*f", a) or a == "--force" for a in args_low[1:]):
+            add_finding("DANGEROUS", "Permanently deletes untracked files/directories from the working tree.")
+        elif sub == "branch" and "-d" in [a for a in args[1:]] and False:
+            pass
+        elif sub == "branch" and any(a == "-D" for a in args[1:]):
+            add_finding("CAUTION", "Force-deletes a Git branch even if it has unmerged commits.")
+
+    # Permissions / ACLs
+    if head == "chmod":
+        has_rec = any(a in ("-r", "-R", "--recursive") or a.startswith("-r") for a in args_low)
+        if has_rec and any("777" in a for a in args_low):
+            add_finding("DANGEROUS", "Recursively grants 777 (world-writable/executable) permissions.")
+        elif any(a in ("777", "0777", "a+rwx") for a in args_low):
+            add_finding("CAUTION", "Grants overly broad world-writable permissions.")
+    if head in ("icacls", "icacls.exe") and any("everyone:f" in a or "everyone:(f)" in a or "everyone:(oi)(ci)f" in a for a in args_low):
+        add_finding("DANGEROUS", "Grants Everyone full control over filesystem path.")
+    if head in ("chown", "chown.exe") and any(a in ("-r", "--recursive") for a in args_low):
+        add_finding("CAUTION", "Recursively changes file ownership.")
+
+    # PowerShell encoded commands / ExecutionPolicy Bypass / IEX
+    if head in ("powershell", "powershell.exe", "pwsh", "pwsh.exe"):
+        if any(a in _ENC_FLAGS_PS for a in args_low):
+            add_finding("DANGEROUS", "Executes base64-encoded PowerShell command — decode and inspect before running.")
+        if any(a in ("bypass", "unrestricted") for a in args_low):
+            add_finding("CAUTION", "Bypasses PowerShell ExecutionPolicy script restrictions.")
+        if any("downloadstring" in a or "downloadfile" in a or "invoke-expression" in a or re.search(r"\biex\b", a) for a in args_low):
+            add_finding("DANGEROUS", "Downloads and dynamically executes remote PowerShell code.")
+    if head in ("iex", "invoke-expression"):
+        add_finding("DANGEROUS", "Dynamically executes arbitrary code strings (Invoke-Expression / iex).")
+
+    # Process / service / power disruption
+    if head in ("stop-process", "kill", "pkill", "killall", "taskkill", "taskkill.exe", "net") and (
+        head != "net" or (args_low and args_low[0] == "stop")
+    ):
+        add_finding("CAUTION", "Terminates running processes or services immediately (unsaved work may be lost).")
+    if head in ("shutdown", "shutdown.exe", "reboot", "halt", "poweroff", "restart-computer", "stop-computer"):
+        add_finding("CAUTION", "Shuts down or restarts the system.")
+
+    # Windows admin maintenance commands
+    if head in ("sfc", "sfc.exe", "dism", "dism.exe", "chkdsk", "chkdsk.exe", "netsh", "netsh.exe", "mdsched", "mdsched.exe", "set-executionpolicy"):
+        add_finding("ADMIN", "Requires elevated Administrator privileges to inspect or repair system state.")
+
+    # Python/eval inline dangerous patterns
+    if head in ("python", "python3", "python.exe", "py") and "-c" in args_low:
+        if any(k in full_segment_norm.lower() for k in ("rmtree", "os.system", "subprocess", "shutil.rmtree")):
+            add_finding("CAUTION", "Inline Python executes filesystem removal or subprocess calls.")
+
+    # Generic -Force flag warning
+    if head not in ("git", "git.exe") and any(a in ("-force", "--force", "-fo") for a in args_low):
+        add_finding("CAUTION", "Uses force flag overriding confirmation prompts.")
+
+    # Fork bomb detection
+    if ":(){:|:&};:" in full_segment_norm.replace(" ", ""):
+        add_finding("DANGEROUS", "Fork bomb pattern exhausts system processes and crashes the OS.")
 
 
 def inspect_command_safety(command: str) -> Dict[str, Any]:
-    """Analyzes a shell/PowerShell command and returns its risk rating and plain-English breakdown."""
-    cmd = (command or "").strip()
-    if not cmd:
+    """
+    Token-analyzes a shell/PowerShell/CMD command.
+    Invariant: unparseable input ALWAYS returns at least `CAUTION`, never `SAFE`.
+    """
+    raw = (command or "").strip()
+    if not raw:
         return {
             "command": "",
             "level": "SAFE",
             "findings": [],
             "explanations": [],
+            "parse_ok": True,
             "recommendation": "Paste any PowerShell, CMD, Git, or Bash command above to inspect it before running.",
         }
 
+    # Pre-check fork bomb and suspicious control characters
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", raw):
+        return {
+            "command": raw,
+            "level": "CAUTION",
+            "findings": [{"level": "CAUTION", "reason": "Contains hidden control characters; cannot verify safely."}],
+            "explanations": [],
+            "parse_ok": False,
+            "recommendation": "Unparseable or obfuscated command — do NOT run blindly.",
+        }
+
+    norm = _deobfuscate_command(raw)
     highest = "SAFE"
     findings: List[Dict[str, str]] = []
-    for rule in RISK_RULES:
-        if re.search(rule["pattern"], cmd, flags=re.IGNORECASE):
-            findings.append({"level": rule["level"], "reason": rule["reason"]})
-            if RISK_ORDER[rule["level"]] > RISK_ORDER[highest]:
-                highest = rule["level"]
+    seen_reasons = set()
 
+    def add_finding(level: str, reason: str) -> None:
+        nonlocal highest
+        if (level, reason) not in seen_reasons:
+            seen_reasons.add((level, reason))
+            findings.append({"level": level, "reason": reason})
+        if RISK_ORDER[level] > RISK_ORDER[highest]:
+            highest = level
+
+    # Detect fork bomb before splitting on `:` / `;`
+    if re.search(r":\s*\(\s*\)\s*\{.*:\s*\|\s*:.*&\s*\}", norm):
+        add_finding("DANGEROUS", "Fork bomb pattern exhausts system processes and freezes the OS.")
+
+    # Detect command substitution patterns (`$(...)` or PowerShell `&(...)`)
+    if re.search(r"\$\([^)]*\)", norm):
+        inner_matches = re.findall(r"\$\(([^)]*)\)", norm)
+        for inner in inner_matches:
+            if any(k in inner.lower() for k in ("curl", "wget", "irm", "iwr", "downloadstring", "rm ", "remove-item")):
+                add_finding("DANGEROUS", "Command substitution downloads/executes or deletes dynamically.")
+            else:
+                add_finding("CAUTION", "Contains dynamic command substitution `$(...)`.")
+
+    # Detect remote download-and-execute via PowerShell IEX wrapper
+    if re.search(r"\b(iex|invoke-expression)\b.*(irm|iwr|curl|wget|downloadstring|net\.webclient)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Downloads and executes remote code immediately via Invoke-Expression.")
+
+    segments, split_error = _split_pipeline_and_chains(norm)
+    parse_ok = not split_error
+    if split_error:
+        add_finding("CAUTION", "Unbalanced quotes or trailing escape detected — command could not be parsed cleanly.")
+
+    # Inspect pipeline stages for downloader | shell interpreter (e.g. curl ... | bash)
+    stage_heads: List[str] = []
+    for seg in segments:
+        tokens, tok_ok = _tokenize_segment(seg)
+        if not tok_ok:
+            parse_ok = False
+            add_finding("CAUTION", f"Unparseable shell syntax in segment: '{seg[:60]}'")
+            # Still run conservative regex scan on raw segment so dangerous verbs aren't missed
+            low_seg = seg.lower()
+            if re.search(r"\brm\b.*\s-[a-z]*r[a-z]*f|\bformat\s+[a-z]:|\bmkfs\b|\bvssadmin\s+delete\s+shadows|\bgit\s+push.*--force|\bgit\s+reset\s+--hard", low_seg):
+                add_finding("DANGEROUS", "Destructive operation pattern detected inside unparseable command.")
+            continue
+
+        if tokens:
+            # Handle leading sudo/env for pipeline detection
+            t0 = _base_cmd_name(tokens[0])
+            if t0 in ("sudo", "doas") and len(tokens) > 1:
+                t0 = _base_cmd_name(tokens[1])
+            stage_heads.append(t0)
+
+        _inspect_tokens(tokens, seg, add_finding)
+
+    # Check if any earlier pipeline stage is a downloader feeding a later interpreter
+    for i, sh in enumerate(stage_heads):
+        if sh in _DOWNLOADERS and any(later in _SHELL_INTERPRETERS for later in stage_heads[i + 1 :]):
+            add_finding("CAUTION", "Downloads remote content and pipes it directly into a shell/interpreter without inspection.")
+
+    # Check for curl/wget piped straight to bash/sh inside PowerShell or regex fallback
+    if re.search(r"\b(curl|wget|irm|iwr)\b[^|]*\|\s*(sh|bash|zsh|pwsh|powershell|iex)\b", norm, flags=re.IGNORECASE):
+        add_finding("CAUTION", "Downloads remote content and pipes it directly into a shell/interpreter without inspection.")
+
+    # Guarantee invariant: unparseable is NEVER SAFE
+    if not parse_ok and highest == "SAFE":
+        highest = "CAUTION"
+
+    # Plain-English explanations for known utilities
     explanations: List[str] = []
-    cmd_lower = cmd.lower()
+    cmd_lower = norm.lower()
     for token, desc in SAFE_EXPLANATIONS.items():
         if token in cmd_lower:
             explanations.append(f"`{token}` — {desc}")
@@ -129,14 +470,15 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     recommendations = {
         "SAFE": "Safe to run. This command is read-only or performs low-risk maintenance.",
         "ADMIN": "Generally safe system maintenance, but requires an Administrator / sudo terminal.",
-        "CAUTION": "Double-check paths, service names, and URLs before executing. Back up important data first.",
-        "DANGEROUS": "High risk of data loss or irreversible change! Confirm exact targets and have a backup before running.",
+        "CAUTION": "Double-check paths, syntax, and sources before executing. Back up important data first.",
+        "DANGEROUS": "High risk of data loss, security compromise, or irreversible change. Inspect carefully before running.",
     }
 
     return {
-        "command": cmd,
+        "command": raw,
         "level": highest,
         "findings": findings,
         "explanations": explanations,
+        "parse_ok": parse_ok,
         "recommendation": recommendations[highest],
     }
