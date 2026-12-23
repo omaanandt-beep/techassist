@@ -33,6 +33,13 @@ def test_shared_rules_json_identical():
         assert json.load(f1) == json.load(f2), "web/lib/generated/inspector_rules.json is out of sync with rules/inspector_rules.json"
 
 
+def test_web_eval_results_json_in_sync():
+    root_path = os.path.join(PROJECT_ROOT, "eval", "results.json")
+    web_path = os.path.join(PROJECT_ROOT, "web", "lib", "generated", "eval_results.json")
+    with open(root_path, "r", encoding="utf-8") as f1, open(web_path, "r", encoding="utf-8") as f2:
+        assert json.load(f1) == json.load(f2), "web/lib/generated/eval_results.json is out of sync with eval/results.json"
+
+
 def test_python_inspector_catches_general_corpus():
     corpus = os.path.join(PROJECT_ROOT, "tests", "adversarial_commands.txt")
     misses = []
