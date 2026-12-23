@@ -1,0 +1,1962 @@
+[
+  {
+    "query": "github rejected my push saying remote contains work fetch first",
+    "expected_id": "dev-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "why is chrome gobbling up 9 gigs of ram with just 8 tabs",
+    "expected_id": "red-15",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "scary full screen siren webpage says call microsoft immediately",
+    "expected_id": "red-23",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "pressed the power button and literally nothing happens not even a blink",
+    "expected_id": "hw-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "downloads are super slow even though I pay for 200 mbps fiber",
+    "expected_id": "net-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "where can I see my exact ram speed gpu model and cpu name",
+    "expected_id": "gen-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "how do I turn off pin sign in on windows 11",
+    "expected_id": "acc-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "read online about running sfc and dism together to fix corrupt windows",
+    "expected_id": "os-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "where do I see my machine's lan address and router ip",
+    "expected_id": "net-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "search bar pops up totally blank when I type an app name",
+    "expected_id": "red-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "software flashes open for half a second then crashes to desktop",
+    "expected_id": "sw-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "microsoft word suddenly shows unlicensed product banner at the top",
+    "expected_id": "app-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "best way to avoid losing college thesis files if my ssd dies",
+    "expected_id": "file-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "accidentally emptied recycle bin with project photos inside",
+    "expected_id": "file-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "restarting asks for a 48 digit bitlocker key where do I find it",
+    "expected_id": "acc-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "need to troubleshoot a bad driver with only minimal windows services",
+    "expected_id": "os-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "plugged in my usb drive and it makes a sound but doesnt appear in explorer",
+    "expected_id": "gen-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "plugged in an ethernet cable and taskbar just shows unidentified network",
+    "expected_id": "net-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "suddenly zero audio coming out of my laptop after updating",
+    "expected_id": "hw-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "web pages crawl and discord ping shoots up to 400ms at night",
+    "expected_id": "net-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "full charge barely lasts an hour now should I check wear level",
+    "expected_id": "hw-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "want to verify whether my drive is nvme ssd or hdd and check health",
+    "expected_id": "red-27",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "game says insufficient vram and textures look super muddy",
+    "expected_id": "gam-12",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "lenovo charger connected yet battery refuses to go above 60%",
+    "expected_id": "red-11",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "horizontal ripping lines across screen while panning camera quickly",
+    "expected_id": "gam-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "desktop powers on briefly and immediately shuts itself down again",
+    "expected_id": "hw-11",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "how to compress a folder into zip without installing third party tools",
+    "expected_id": "file-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "can winget upgrade every installed program on my laptop in one go",
+    "expected_id": "red-28",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "keep hearing the windows usb unplug chime randomly while gaming",
+    "expected_id": "red-12",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "docker ps fails with cannot connect to the docker daemon pipe",
+    "expected_id": "dev-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "random casino notifications keep popping up from chrome",
+    "expected_id": "sec-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "fans sound like a jet engine taking off when I barely do anything",
+    "expected_id": "hw-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "shows full wifi bars but chrome refuses to load a single page",
+    "expected_id": "net-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "laptop keeps kicking me off home wifi then reconnecting by itself",
+    "expected_id": "net-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "bottom of my ultrabook gets uncomfortably hot near the hinge",
+    "expected_id": "hw-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "cannot erase a locked directory even after closing every app I see",
+    "expected_id": "red-22",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "laptop died overnight and refuses to wake up even plugged in",
+    "expected_id": "hw-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "airpods keep failing to pair with my windows 11 desktop",
+    "expected_id": "hw-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "alt tabbing out of fullscreen game freezes screen black for 4 seconds",
+    "expected_id": "gam-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "how do I restart windows 11 straight into safe mode",
+    "expected_id": "os-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "python script wont run because of IndentationError unexpected indent",
+    "expected_id": "dev-15",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "camera light turns on in zoom but everyone sees a black rectangle",
+    "expected_id": "app-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "google keeps nagging me to create a passkey are they actually safer",
+    "expected_id": "red-26",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "double click the app icon and it closes itself before showing any window",
+    "expected_id": "sw-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "external drive switched to raw filesystem how to rescue files first",
+    "expected_id": "red-21",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "wsl2 and virtualbox complain hardware virtualization is turned off",
+    "expected_id": "os-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "cat6 ethernet says no valid ip configuration after router reboot",
+    "expected_id": "red-18",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "how do I turn on built in file history backups",
+    "expected_id": "file-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "need to extend my desktop across two screens side by side",
+    "expected_id": "hw-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "want to verify python and pip work properly on a brand new pc",
+    "expected_id": "sw-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "accidentally ran a sketchy exe attachment from email what do I do",
+    "expected_id": "sec-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "external mouse works fine but my laptop keyboard refuses to type",
+    "expected_id": "hw-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "speakers are making weird static crackling whenever youtube plays",
+    "expected_id": "hw-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "lip sync on netflix is half a second late on wireless headphones",
+    "expected_id": "red-16",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "voices on slack and discord sound robotic and choppy tonight",
+    "expected_id": "app-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "wired lan shows no internet access even though lights are blinking",
+    "expected_id": "net-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "older pc game throws application unable to start correctly 0xc000007b",
+    "expected_id": "app-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "working from cafe wifi is it safe to check my bank without a vpn",
+    "expected_id": "sec-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "got a brand new thumb drive should I format it ntfs or exfat",
+    "expected_id": "file-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "how to nuke an app cleanly along with all leftover cache files",
+    "expected_id": "sw-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "task manager shows disk pinned at 100 percent even while idling",
+    "expected_id": "os-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "chrome keeps throwing DNS_PROBE_FINISHED_NXDOMAIN on every site",
+    "expected_id": "red-19",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "legacy program fails on win11 is there a compatibility option",
+    "expected_id": "sw-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "ubuntu apt install stuck on could not get lock dpkg frontend",
+    "expected_id": "dev-19",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "logged in and all my desktop files vanished temporary profile message",
+    "expected_id": "acc-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "my notebook takes like 4 minutes just to open chrome after booting up",
+    "expected_id": "hw-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "shift deleted an important pdf by accident is it still recoverable",
+    "expected_id": "file-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "new tab keeps redirecting to yahoo and says managed by organization",
+    "expected_id": "red-24",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "just realized I typed my password into a fake login link help",
+    "expected_id": "red-25",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "browser eats almost all my memory and freezes the whole laptop",
+    "expected_id": "red-15",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "selling my laptop how do I wipe saved logins from chrome and edge",
+    "expected_id": "acc-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how to restore windows to an earlier working checkpoint",
+    "expected_id": "os-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "usb flash drive refuses edits because of write protection error",
+    "expected_id": "file-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "giving away an old drive how do I securely shred private tax docs",
+    "expected_id": "file-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how do I enable two step verification properly",
+    "expected_id": "acc-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "what hotkeys actually save the most time on windows daily",
+    "expected_id": "gen-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "rtx gaming laptop runs minecraft at 30fps on intel graphics instead",
+    "expected_id": "gam-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "logged in with pin and got nothing except a black desktop and white arrow",
+    "expected_id": "red-13",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "suspected a hidden rootkit how do I run defender offline scan",
+    "expected_id": "sec-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "hp printer is turned on and connected yet windows insists it is offline",
+    "expected_id": "gen-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "tired of clicking update on 20 apps is there one terminal command for all",
+    "expected_id": "red-28",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "friend told me to switch my pc to 1.1.1.1 or 8.8.8.8 where do I do that",
+    "expected_id": "net-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "game refuses to launch saying vcruntime140 dll is missing",
+    "expected_id": "app-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "cant copy anything onto my sd card says disk is write protected",
+    "expected_id": "file-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "trying to launch an old 2012 utility on windows 11 and it just refuses",
+    "expected_id": "sw-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "want to erase all stored browser passwords and autofill cards",
+    "expected_id": "acc-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "oh no I accidentally committed my .env file with api keys to github",
+    "expected_id": "dev-18",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "fresh windows machine what is the clean way to install python with pip",
+    "expected_id": "sw-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "monitor keeps flickering on and off after waking up",
+    "expected_id": "hw-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "pytorch training crashed with cuda out of memory trying to allocate 2gb",
+    "expected_id": "dev-11",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "my api container gets connection refused hitting postgres on localhost",
+    "expected_id": "dev-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "terrified of files getting encrypted by malware how do I prevent it",
+    "expected_id": "sec-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "running out of space on C partition what is safe to clear",
+    "expected_id": "file-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "lan adapter cant get a valid ip address from dhcp",
+    "expected_id": "red-18",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "bought a 144hz display but windows only shows 60hz feeling choppy",
+    "expected_id": "gam-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "corrupted gpu driver after update want to wipe it cleanly with ddu",
+    "expected_id": "gam-11",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "wireless drops every 15 minutes and I have to toggle airplane mode",
+    "expected_id": "net-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "pretty sure I have tons of identical photos eating gigabytes",
+    "expected_id": "file-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "windows hello pin annoys me just let me type my normal password",
+    "expected_id": "acc-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how do I test if packets are getting dropped on the way to a server",
+    "expected_id": "net-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "boot looping straight into CRITICAL_PROCESS_DIED blue screen",
+    "expected_id": "red-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "laptop locked by drive encryption where is my recovery key stored",
+    "expected_id": "acc-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "windows toast popups keep interrupting my presentations",
+    "expected_id": "gen-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "taskbar and search box stopped responding after reboot",
+    "expected_id": "os-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "excel froze solid and clicking the red X does nothing",
+    "expected_id": "app-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how to unlink microsoft account and go back to offline local login",
+    "expected_id": "acc-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "screen blinked black and popup said display driver stopped responding",
+    "expected_id": "app-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "every time laptop wakes from sleep it crashes with DRIVER_POWER_STATE_FAILURE",
+    "expected_id": "red-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "after typing password screen stays dark with just my mouse pointer",
+    "expected_id": "red-13",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "git merge left weird <<<< ==== >>>> markers inside my python file",
+    "expected_id": "dev-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "my folder sizes only total 80gb yet windows says 240gb used on C",
+    "expected_id": "red-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "spotify discord and steam all launch by themselves every time I sign in",
+    "expected_id": "sw-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "streamlit says port 8501 is already occupied WinError 10048",
+    "expected_id": "dev-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "cant browse anything because dns server failed to respond",
+    "expected_id": "net-11",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "plugged in my backup hdd and windows pops up asking to format as raw",
+    "expected_id": "red-21",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "best way to format a usb stick safely before copying movies",
+    "expected_id": "file-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "safe way to find and remove duplicate files on my hard drive",
+    "expected_id": "file-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how can I tell if my email password appeared in a public leak",
+    "expected_id": "sec-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "only 2gb left on my boot drive how do I safely clean junk",
+    "expected_id": "file-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "uninstalled a program but leftover folders still clutter appdata",
+    "expected_id": "sw-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "system clock is 3 hours wrong and breaks ssl websites",
+    "expected_id": "os-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "sound still plays from laptop instead of the hdmi television speakers",
+    "expected_id": "hw-14",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "want to permanently erase confidential files beyond recovery tools",
+    "expected_id": "file-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "text on my second screen looks super stretched and fuzzy",
+    "expected_id": "red-14",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "wireless adapter disappeared from device manager overnight",
+    "expected_id": "net-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "checked out an old commit hash and now git warns about detached head",
+    "expected_id": "dev-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "windows says we cant sign in to your account and loaded a blank desktop",
+    "expected_id": "acc-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "npm global install keeps failing with EACCES permission denied on linux",
+    "expected_id": "dev-16",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "screen froze then threw DPC_WATCHDOG_VIOLATION error",
+    "expected_id": "red-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "bluetooth earbuds show up paired in settings but wont actually connect",
+    "expected_id": "hw-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "too many background programs auto starting at boot how do I stop them",
+    "expected_id": "sw-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "valorant refuses to launch complaining about VAN9003 secure boot tpm",
+    "expected_id": "gam-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "laptop seems stuck on slow 2.4ghz wifi instead of 5ghz",
+    "expected_id": "red-20",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "windows 11 taskbar completely frozen explorer unresponsive",
+    "expected_id": "red-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "want windows to automatically back up my documents folder to an external drive",
+    "expected_id": "file-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "watermark appeared in the bottom corner saying activate windows",
+    "expected_id": "os-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "character keeps rubberbanding back in online shooters packet loss",
+    "expected_id": "gam-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "corrupt system dlls how do I repair them with built in tools",
+    "expected_id": "os-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "wifi says connected no internet while my phone works right next to it",
+    "expected_id": "net-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "display flashes white lines across the middle every few minutes",
+    "expected_id": "hw-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "phone pulls 180 mbps on wifi while my laptop struggles to hit 25",
+    "expected_id": "red-20",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "need my local ipv4 and default gateway for port forwarding",
+    "expected_id": "net-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "sick of reusing the same password everywhere what tool should I use",
+    "expected_id": "acc-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "dont want windows forcing my outlook email login just a local user",
+    "expected_id": "acc-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "desktop randomly turns itself back on at 3am from sleep mode",
+    "expected_id": "red-17",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "think my email account got compromised what should I do first",
+    "expected_id": "acc-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "trying to delete a leftover folder and windows claims it is open elsewhere",
+    "expected_id": "file-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "oops committed straight to main how do I undo without losing edits",
+    "expected_id": "dev-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "frames keep dipping from 120 down to 35 every few seconds in games",
+    "expected_id": "gam-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "built in microphone bar never moves when I speak",
+    "expected_id": "hw-13",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "git push over ssh fails with permission denied publickey",
+    "expected_id": "dev-12",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "desktop app keeps glitching out should I wipe its local cache folder",
+    "expected_id": "app-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "windows update has been stuck at 94 percent for two hours straight",
+    "expected_id": "sw-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "forgot my home router passphrase but this laptop is already connected to it",
+    "expected_id": "net-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "do I still need paid antivirus or is built in defender good enough",
+    "expected_id": "sec-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "battery percentage drops like crazy just watching lecture videos",
+    "expected_id": "hw-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how do I point windows networking to cloudflare instead of isp dns",
+    "expected_id": "net-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "sysmain and system process hogging 100% disk on windows 11",
+    "expected_id": "red-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "got an alert that someone signed into my gmail from another country",
+    "expected_id": "acc-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "chrome tabs keep dying with aw snap status access violation",
+    "expected_id": "app-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "cumulative patch refuses to finish downloading or installing",
+    "expected_id": "sw-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "eyes hurt at night where is the toggle for dark theme in windows 11",
+    "expected_id": "os-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "pc spins up fans for 3 seconds then clicks right back off in a loop",
+    "expected_id": "hw-11",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "need to make a separate admin account for my brother on this pc",
+    "expected_id": "acc-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "keyboard and mouse flicker off for a second every couple minutes",
+    "expected_id": "red-12",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "bad update messed up my pc can I roll back to last Tuesday",
+    "expected_id": "os-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "action cant be completed because file is open in another program",
+    "expected_id": "file-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "plugged in a spare monitor via hdmi and want dual screen setup",
+    "expected_id": "hw-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "getting err_name_not_resolved even though other apps ping fine",
+    "expected_id": "red-19",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "pip install dies with ssl certificate verify failed on college wifi",
+    "expected_id": "dev-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "want to turn on authenticator code protection for my email",
+    "expected_id": "acc-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how do people actually remember 50 different strong passwords",
+    "expected_id": "acc-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "nobody on google meet can hear me talking even though mic is unmuted",
+    "expected_id": "hw-13",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how do I add another windows user with administrator privileges",
+    "expected_id": "acc-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "always confuse git fetch vs git pull when should I use each",
+    "expected_id": "dev-14",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "modern games crash with dxgi device hung or driver timeout",
+    "expected_id": "gam-03",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "locked out of my own laptop because I forgot the sign in pin",
+    "expected_id": "acc-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "vscode pylance shows yellow underlines for packages inside my venv",
+    "expected_id": "dev-13",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "wireless earbuds sound awful and laggy during videos on pc",
+    "expected_id": "red-16",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "pressing J K L on my laptop types 1 2 3 instead of letters",
+    "expected_id": "gen-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "forgot windows password after changing it last week what now",
+    "expected_id": "acc-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "cmd says python is not recognized as an internal or external command",
+    "expected_id": "dev-17",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "fastest way to grab a quick region screenshot or screen video on win11",
+    "expected_id": "gen-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "pulled laptop out of my bag and it was scorching hot and dead",
+    "expected_id": "red-17",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "old HP laptop feels painfully sluggish even with only two tabs open",
+    "expected_id": "hw-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "exe setup keeps aborting with generic install failure",
+    "expected_id": "sw-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "pc blue screened with MEMORY_MANAGEMENT stop code mid game",
+    "expected_id": "red-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "do I need winrar just to extract a zip archive on windows 11",
+    "expected_id": "file-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "hotel wifi connects but the login splash page refuses to pop up",
+    "expected_id": "net-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "passkeys vs traditional password plus 2fa whats the real difference",
+    "expected_id": "red-26",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "editing code on host does not reflect inside running docker container",
+    "expected_id": "dev-20",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "should I use sleep hibernate or full shutdown overnight",
+    "expected_id": "gen-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "got an urgent invoice email with a weird sender domain is it a scam",
+    "expected_id": "sec-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "canceled a print job 20 minutes ago and the document is still stuck",
+    "expected_id": "gen-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "wifi toggle completely vanished from the bottom right quick menu",
+    "expected_id": "net-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "want to refresh windows cleanly without wiping my personal documents",
+    "expected_id": "os-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "friends say I sound super quiet and muffled on discord voice chat",
+    "expected_id": "gam-10",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "got WHEA_UNCORRECTABLE_ERROR right after undervolting my cpu",
+    "expected_id": "red-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "ghost storage eating my entire C drive cant figure out where it went",
+    "expected_id": "red-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "is there a command to reveal saved wifi keys in windows",
+    "expected_id": "net-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "isp asked for a ping and tracert output to check my line",
+    "expected_id": "net-07",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "ac adapter gets way hotter than usual when plugged into the wall",
+    "expected_id": "hw-12",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "windows keeps crashing to a blue stop screen mid work",
+    "expected_id": "hw-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "built in trackpad stopped registering taps and keys are dead",
+    "expected_id": "hw-05",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "everyone mentions the 3 2 1 backup rule what does it mean practically",
+    "expected_id": "file-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "getting IRQL_NOT_LESS_OR_EQUAL crashes after installing vpn",
+    "expected_id": "red-06",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "power brick feels burning hot to touch while topping up battery",
+    "expected_id": "hw-12",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "pressing the windows key does nothing and start menu ignores clicks",
+    "expected_id": "os-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "controller camera slowly pans left even when my thumbs are off sticks",
+    "expected_id": "gam-09",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "worried someone secretly installed remote access software on my pc",
+    "expected_id": "sec-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "hooked laptop to living room tv via hdmi but video plays silent",
+    "expected_id": "hw-14",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "python throws ModuleNotFoundError even though I just ran pip install",
+    "expected_id": "dev-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "external 1080p display looks blurry next to my laptop screen",
+    "expected_id": "red-14",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "campus wifi says action needed and wont open the browser portal",
+    "expected_id": "net-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "windows troubleshooter says dns server isnt responding",
+    "expected_id": "net-11",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "installer progress bar hangs halfway forever whenever I try to set up an app",
+    "expected_id": "sw-01",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "powershell refuses to load Activate.ps1 because script execution is disabled",
+    "expected_id": "dev-02",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "randomly got a sad face blue screen twice during my online exam",
+    "expected_id": "hw-04",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "battery icon says plugged in not charging stuck around 79 percent",
+    "expected_id": "red-11",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "edge browser process eating 100 percent memory right now",
+    "expected_id": "app-08",
+    "bucket": "forum",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "laptop bahut garam ho raha hai aur pankha tez chal raha hai",
+    "expected_id": "hw-03",
+    "bucket": "hinglish",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "mera lappy bahut dheere chal raha hai yaar kuch karu",
+    "expected_id": "hw-01",
+    "bucket": "hinglish",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "how to fix a squeaky wooden bedroom door hinge",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "difference between espresso americano and cappuccino",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "explain Newtons third law with everyday examples",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "formula to calculate compound interest over 5 years",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "difference between mutual funds and index ETFs",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "symptoms of vitamin D deficiency and safe diet fixes",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "what is the capital city of Australia",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "how to stop procrastinating while studying for exams",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "my car engine feels slow on hills how to fix acceleration",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "who won the ICC cricket world cup final in 2023",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "weather forecast for Pune this Saturday evening",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "how to improve spoken English fluency in 30 days",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "how to remove coffee stains from a white cotton shirt",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "recipe for crispy masala dosa batter fermentation",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "train"
+  },
+  {
+    "query": "my washing machine makes loud noises during spin cycle",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "best way to install ceramic floor tiles in a bathroom",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "why is my AC fan running but not blowing cold air",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to tie a half Windsor necktie knot quickly",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "stock price update for Tata Motors today",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "my bank debit card pin got blocked at the atm",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "best budget backpacking itinerary for Goa in 4 days",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "when does the NSE stock market open tomorrow morning",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to book tatkal train tickets faster on IRCTC",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to backup my argument in a college debate speech",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "recommend a great sci-fi thriller movie on weekend",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "best indoor plants that survive low bedroom sunlight",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to update my resume summary for fresher jobs",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "why is my metabolism slow after turning thirty",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "best running shoes for marathon knee pain",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to renew my expired driving license online",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to recover emotionally after a bad breakup",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to train a golden retriever puppy to stop biting",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to fix a leaking kitchen sink faucet without a plumber",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "who wrote the novel Pride and Prejudice",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to fix broken zipper teeth on a denim jacket",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to update my passport address online in India",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to negotiate a higher starting salary offer",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to fix a wobbly wooden study table leg",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to install solar panels on a flat concrete roof",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "best street food spots near Connaught Place Delhi",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "why is my fridge light on but freezer stopped cooling",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "why did the housing market crash in 2008 explained",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "write a short poem about monsoon rain in Mumbai",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to clean greasy burnt stains off a gas stove",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "authentic recipe for paneer butter masala at home",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "how to bake a fudgy chocolate birthday cake from scratch",
+    "expected_id": null,
+    "bucket": "ood",
+    "is_ood": true,
+    "split": "test"
+  },
+  {
+    "query": "start menu frozn taskbr nt opning",
+    "expected_id": "red-03",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "memry managemnt bsod crash 0x1a",
+    "expected_id": "red-05",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "blutooth earbuds nt paring win11",
+    "expected_id": "hw-08",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "modulenotfounderr no moduel namd numpy",
+    "expected_id": "dev-01",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "train"
+  },
+  {
+    "query": "powershel runing scrpts disbled venv",
+    "expected_id": "dev-02",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "dcker daemn nt runing pipe",
+    "expected_id": "dev-08",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "chrme eatin 10gb ram memry",
+    "expected_id": "red-15",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "phising link clickd pasword",
+    "expected_id": "red-25",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "wfi cnnected no intrnet acces",
+    "expected_id": "net-01",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "git mrge cnflct markrs help",
+    "expected_id": "dev-03",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "batery drainng super fst laptp",
+    "expected_id": "hw-09",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "test"
+  },
+  {
+    "query": "144hz monitr stck at 60hz",
+    "expected_id": "gam-01",
+    "bucket": "typo",
+    "is_ood": false,
+    "split": "test"
+  }
+]

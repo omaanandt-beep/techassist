@@ -16,12 +16,10 @@ from collections import Counter
 from typing import Any, Dict, List, Tuple
 
 import streamlit as st
-from chatbot import FAQChatbot, FAQValidationError
-from diagnostics import (
-    DIAGNOSTIC_TREES,
-    decode_error_text,
-    inspect_command_safety,
-)
+from core.decoder import decode_error_text
+from core.inspector import inspect_command_safety
+from core.retrieval import FAQChatbot, FAQValidationError
+from core.wizards import DIAGNOSTIC_TREES
 
 # ---------------------------------------------------------------------------
 # Page config
@@ -1159,25 +1157,26 @@ elif st.session_state.nav_mode == "Analytics":
         st.info("Run a few queries in **Copilot** to populate live session telemetry.", icon=":material/insights:")
 
     # Reproducible Retrieval Benchmark Report (loaded from data/benchmark_results.json)
-    import os
     bench_path = os.path.join(os.path.dirname(__file__), "data", "benchmark_results.json")
     if os.path.exists(bench_path):
-        st.markdown("#### Retrieval benchmark (reproducible evaluation)")
+        st.markdown("#### Retrieval ablation benchmark")
         with open(bench_path, "r", encoding="utf-8") as bf:
             bench = json.load(bf)
         ds = bench["dataset"]
         st.caption(
-            f"Evaluated on **{ds['in_domain_queries']}** labeled in-domain queries "
-            f"(exact, paraphrased, typo, Hinglish) + **{ds['ood_queries']}** out-of-domain queries "
-            f"across **{ds['total_faqs']}** FAQs / **{ds['total_variants']}** variants."
+            f"Train split: **{ds.get('train_in_domain', 0)}** in-domain / **{ds.get('train_ood', 0)}** OOD (threshold tuning). "
+            f"Held-out test split: **{ds.get('test_in_domain', ds.get('in_domain_queries', 0))}** in-domain / "
+            f"**{ds.get('test_ood', ds.get('ood_queries', 0))}** OOD "
+            f"({ds.get('bootstrap_resamples', 2000):,} bootstrap resamples for 95% CIs)."
         )
         bench_rows = [
             {
                 "Strategy": name,
-                "Top-1 Accuracy (%)": m["top1_accuracy"],
-                "Top-3 Recall (%)": m["top3_recall"],
-                "Typo R@3 (%)": m["typo_recall_at3"],
-                "OOD Rejection (%)": m["ood_rejection_rate"],
+                "Threshold": m.get("threshold", "—"),
+                "Top-1 (%)": f"{m['top1_accuracy']:.1f}" + (f" [{m['top1_ci95'][0]:.1f}, {m['top1_ci95'][1]:.1f}]" if "top1_ci95" in m else ""),
+                "Top-3 (%)": f"{m['top3_recall']:.1f}" + (f" [{m['top3_ci95'][0]:.1f}, {m['top3_ci95'][1]:.1f}]" if "top3_ci95" in m else ""),
+                "OOD Rej (%)": f"{m['ood_rejection_rate']:.1f}" + (f" [{m['ood_ci95'][0]:.1f}, {m['ood_ci95'][1]:.1f}]" if "ood_ci95" in m else ""),
+                "Balanced (%)": m.get("balanced_accuracy", "—"),
                 "p50 (ms)": m["p50_latency_ms"],
                 "p95 (ms)": m["p95_latency_ms"],
             }
@@ -1190,6 +1189,9 @@ elif st.session_state.nav_mode == "Analytics":
             "OOD Rejection": {n: m["ood_rejection_rate"] for n, m in bench["strategies"].items()},
         }
         st.bar_chart(chart_df, height=300)
+        if bench.get("winner", {}).get("label"):
+            w = bench["winner"]
+            st.caption(f"Highest balanced accuracy on held-out test split: **{w['label']}** ({w['balanced_accuracy']:.1f}%).")
 
     with st.expander("Use TechAssist directly from your terminal (CLI mode)", icon=":material/terminal:"):
         st.code(

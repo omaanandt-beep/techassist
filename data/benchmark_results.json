@@ -3,34 +3,129 @@
     "total_faqs": 150,
     "total_variants": 701,
     "categories": 11,
-    "in_domain_queries": 52,
-    "ood_queries": 12,
-    "threshold": 0.25
+    "eval_total": 280,
+    "train_in_domain": 71,
+    "train_ood": 14,
+    "test_in_domain": 163,
+    "test_ood": 32,
+    "bootstrap_resamples": 2000,
+    "dense_model": "BAAI/bge-small-en-v1.5"
   },
   "strategies": {
-    "Word TF-IDF Baseline": {
-      "top1_accuracy": 84.6,
-      "top3_recall": 94.2,
-      "typo_recall_at3": 83.3,
-      "ood_rejection_rate": 58.3,
-      "p50_latency_ms": 1.34,
-      "p95_latency_ms": 2.16
-    },
-    "Char N-gram Baseline": {
-      "top1_accuracy": 88.5,
-      "top3_recall": 100.0,
+    "Word TF-IDF": {
+      "threshold": 0.38,
+      "top1_accuracy": 54.6,
+      "top1_ci95": [
+        47.2,
+        62.6
+      ],
+      "top3_recall": 92.6,
+      "top3_ci95": [
+        88.3,
+        96.3
+      ],
       "typo_recall_at3": 100.0,
-      "ood_rejection_rate": 91.7,
-      "p50_latency_ms": 1.52,
-      "p95_latency_ms": 2.28
+      "typo_ci95": [
+        100.0,
+        100.0
+      ],
+      "ood_rejection_rate": 71.9,
+      "ood_ci95": [
+        56.2,
+        87.5
+      ],
+      "balanced_accuracy": 63.2,
+      "p50_latency_ms": 7.0,
+      "p95_latency_ms": 8.84
     },
-    "TechAssist Hybrid": {
-      "top1_accuracy": 88.5,
-      "top3_recall": 100.0,
+    "Char N-gram TF-IDF": {
+      "threshold": 0.5,
+      "top1_accuracy": 53.4,
+      "top1_ci95": [
+        46.0,
+        60.7
+      ],
+      "top3_recall": 95.1,
+      "top3_ci95": [
+        91.4,
+        98.2
+      ],
       "typo_recall_at3": 100.0,
-      "ood_rejection_rate": 91.7,
-      "p50_latency_ms": 2.69,
-      "p95_latency_ms": 3.63
+      "typo_ci95": [
+        100.0,
+        100.0
+      ],
+      "ood_rejection_rate": 93.8,
+      "ood_ci95": [
+        84.4,
+        100.0
+      ],
+      "balanced_accuracy": 73.6,
+      "p50_latency_ms": 6.53,
+      "p95_latency_ms": 9.18
+    },
+    "Hybrid (Word + Char)": {
+      "threshold": 0.41,
+      "top1_accuracy": 72.4,
+      "top1_ci95": [
+        65.6,
+        79.1
+      ],
+      "top3_recall": 92.6,
+      "top3_ci95": [
+        88.3,
+        96.3
+      ],
+      "typo_recall_at3": 100.0,
+      "typo_ci95": [
+        100.0,
+        100.0
+      ],
+      "ood_rejection_rate": 78.1,
+      "ood_ci95": [
+        62.5,
+        90.6
+      ],
+      "balanced_accuracy": 75.2,
+      "p50_latency_ms": 5.79,
+      "p95_latency_ms": 6.92
+    },
+    "Hybrid + ONNX (bge-small-en-v1.5)": {
+      "threshold": 0.57,
+      "top1_accuracy": 83.4,
+      "top1_ci95": [
+        77.3,
+        89.0
+      ],
+      "top3_recall": 97.5,
+      "top3_ci95": [
+        95.1,
+        99.4
+      ],
+      "typo_recall_at3": 100.0,
+      "typo_ci95": [
+        100.0,
+        100.0
+      ],
+      "ood_rejection_rate": 90.6,
+      "ood_ci95": [
+        81.2,
+        100.0
+      ],
+      "balanced_accuracy": 87.0,
+      "p50_latency_ms": 17.2,
+      "p95_latency_ms": 20.52
     }
+  },
+  "strategy_keys": {
+    "word": "Word TF-IDF",
+    "char": "Char N-gram TF-IDF",
+    "hybrid": "Hybrid (Word + Char)",
+    "hybrid+dense": "Hybrid + ONNX (bge-small-en-v1.5)"
+  },
+  "winner": {
+    "key": "hybrid+dense",
+    "label": "Hybrid + ONNX (bge-small-en-v1.5)",
+    "balanced_accuracy": 87.0
   }
 }

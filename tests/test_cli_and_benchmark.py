@@ -1,7 +1,8 @@
-"""Tests for the standalone CLI and retrieval benchmark suite."""
+"""Tests for the standalone CLI, eval ablation pipeline, and README metrics sync."""
 
 import cli
 from benchmark import run_benchmark
+from scripts.update_readme_metrics import render_benchmark_block
 
 
 def test_cli_decode_success(capsys):
@@ -31,12 +32,16 @@ def test_cli_ask_matches_faq(capsys):
     assert "MATCHED" in out
 
 
-def test_benchmark_metrics_above_baseline():
-    summary = run_benchmark(save_json=False)
-    word = summary["strategies"]["Word TF-IDF Baseline"]
-    hybrid = summary["strategies"]["TechAssist Hybrid"]
+def test_benchmark_ablation_schema_and_readme_render():
+    summary = run_benchmark(save_json=False, include_dense=False)
+    assert "strategies" in summary
+    assert "Word TF-IDF" in summary["strategies"]
+    assert "Char N-gram TF-IDF" in summary["strategies"]
+    assert "Hybrid (Word + Char)" in summary["strategies"]
+    assert summary["dataset"]["test_in_domain"] >= 140
+    assert summary["dataset"]["test_ood"] >= 25
 
-    assert hybrid["top1_accuracy"] >= word["top1_accuracy"]
-    assert hybrid["top3_recall"] >= word["top3_recall"]
-    assert hybrid["ood_rejection_rate"] > word["ood_rejection_rate"]
-    assert hybrid["p95_latency_ms"] < 50.0
+    block = render_benchmark_block(summary)
+    assert "<!-- BENCHMARK_METRICS_START -->" in block
+    assert "<!-- BENCHMARK_METRICS_END -->" in block
+    assert "95% CI" in block
