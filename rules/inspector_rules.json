@@ -1,0 +1,94 @@
+{
+  "version": "1.0.0",
+  "riskOrder": {
+    "SAFE": 0,
+    "ADMIN": 1,
+    "CAUTION": 2,
+    "DANGEROUS": 3
+  },
+  "rmAliases": ["rm", "unlink", "shred"],
+  "psRemoveAliases": ["remove-item", "ri", "rm", "del", "erase", "rd", "rmdir"],
+  "shellInterpreters": [
+    "sh", "bash", "zsh", "dash", "ksh",
+    "pwsh", "powershell", "powershell.exe", "pwsh.exe",
+    "cmd", "cmd.exe", "iex", "invoke-expression"
+  ],
+  "downloaders": [
+    "curl", "wget", "irm", "invoke-restmethod", "iwr", "invoke-webrequest", "fetch"
+  ],
+  "deleteFlagsPs": ["-recurse", "-rec", "-r"],
+  "forceFlagsPs": ["-force", "-fo", "-f"],
+  "encFlagsPs": ["-encodedcommand", "-encoded", "-enc", "-ec", "-en", "-e"],
+  "adminCommands": [
+    "sfc", "sfc.exe", "dism", "dism.exe", "chkdsk", "chkdsk.exe",
+    "netsh", "netsh.exe", "mdsched", "mdsched.exe", "set-executionpolicy"
+  ],
+  "safeExplanations": {
+    "ipconfig": "Reads or refreshes your network adapter IP and DNS cache.",
+    "ping": "Tests network reachability and latency (read-only).",
+    "tracert": "Traces the network hops packets take to a destination (read-only).",
+    "powercfg": "Inspects battery health, sleep state, or power settings.",
+    "sfc": "Scans protected Windows system files and repairs corrupted ones.",
+    "dism": "Checks or repairs the Windows OS component image.",
+    "driverquery": "Lists installed device drivers (read-only).",
+    "netstat": "Lists active network connections and listening ports (read-only).",
+    "nvidia-smi": "Shows GPU utilization, temperature, and VRAM usage (read-only).",
+    "get-psdrive": "Displays available disk storage across drives (read-only).",
+    "get-physicaldisk": "Checks drive health and operational status (read-only).",
+    "start-mpscan": "Runs a Windows Defender malware scan.",
+    "git status": "Shows working tree status without modifying files (read-only).",
+    "git diff": "Displays differences between commits/files (read-only).",
+    "git pull": "Fetches and merges remote commits into your current branch.",
+    "docker ps": "Lists running containers (read-only).",
+    "docker info": "Displays Docker engine status and config (read-only).",
+    "winget": "Installs verified software packages via Windows Package Manager."
+  },
+  "recommendations": {
+    "SAFE": "Safe to run. This command is read-only or performs low-risk maintenance.",
+    "ADMIN": "Generally safe system maintenance, but requires an Administrator / sudo terminal.",
+    "CAUTION": "Double-check paths, syntax, and sources before executing. Back up important data first.",
+    "DANGEROUS": "High risk of data loss, security compromise, or irreversible change. Inspect carefully before running."
+  },
+  "saferAlternatives": [
+    {
+      "pattern": "\\brm\\b.*(-[a-zA-Z]*r|--recursive)",
+      "suggestion": "Use `rm -ri <target>` to prompt per file, or list matching paths first with `ls -la <target>`."
+    },
+    {
+      "pattern": "\\b(rmdir|rd)\\s+/s",
+      "suggestion": "List matching files first with `dir /s <target>` or preview in PowerShell with `-WhatIf`."
+    },
+    {
+      "pattern": "\\bRemove-Item\\b|\\bri\\b",
+      "suggestion": "Append `-WhatIf` first to preview every target before deleting."
+    },
+    {
+      "pattern": "\\bgit\\s+push\\b.*(--force|-f\\b)",
+      "suggestion": "Use `git push --force-with-lease` so Git refuses to overwrite un-fetched commits."
+    },
+    {
+      "pattern": "\\bgit\\s+reset\\s+--hard\\b",
+      "suggestion": "Save current work first with `git stash push -u -m backup` or a new branch."
+    },
+    {
+      "pattern": "\\bgit\\s+clean\\b",
+      "suggestion": "Run `git clean -nd` (dry run) first to preview untracked files."
+    },
+    {
+      "pattern": "\\b(curl|wget|irm|iwr)\\b.*\\|\\s*(sh|bash|zsh|pwsh|powershell|iex)\\b",
+      "suggestion": "Download to a local file first (`curl -fsSLO <url>`), inspect it, then execute."
+    },
+    {
+      "pattern": "\\bchmod\\b.*777\\b",
+      "suggestion": "Use least-privilege modes instead (`chmod 644` for files, `chmod 755` for directories)."
+    },
+    {
+      "pattern": "\\bpowershell\\b.*(-enc|-encodedcommand)\\b",
+      "suggestion": "Decode and read the base64 payload offline before executing."
+    },
+    {
+      "pattern": "\\bvssadmin\\s+delete\\s+shadows\\b",
+      "suggestion": "Use Disk Cleanup / Storage Sense instead of wiping all Windows Restore Points."
+    }
+  ]
+}

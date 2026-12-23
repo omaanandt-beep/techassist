@@ -98,6 +98,22 @@ def cmd_benchmark() -> int:
     return 0
 
 
+def cmd_serve(host: str = "127.0.0.1", port: int = 8000) -> int:
+    import os
+    import uvicorn
+    from fastapi.staticfiles import StaticFiles
+    from api.server import app
+
+    web_out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "out")
+    if os.path.isdir(web_out):
+        app.mount("/", StaticFiles(directory=web_out, html=True), name="web")
+        print(f"Serving TechAssist static web build ({web_out}) + API at http://{host}:{port}")
+    else:
+        print(f"WARNING: {web_out} not found. Run 'cd web && npm run build' first. Serving API only at http://{host}:{port}")
+    uvicorn.run(app, host=host, port=port, reload=False)
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="techassist",
@@ -116,6 +132,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     sub.add_parser("benchmark", help="Run the reproducible retrieval evaluation benchmark")
 
+    p_srv = sub.add_parser("serve", help="Serve the built /web static export + 127.0.0.1 FastAPI backend")
+    p_srv.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
+    p_srv.add_argument("--port", type=int, default=8000, help="Port (default: 8000)")
+
     args = parser.parse_args(argv)
     if args.subcommand == "ask":
         return cmd_ask(" ".join(args.query))
@@ -125,6 +145,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_inspect(" ".join(args.command))
     if args.subcommand == "benchmark":
         return cmd_benchmark()
+    if args.subcommand == "serve":
+        return cmd_serve(host=args.host, port=args.port)
     return 1
 
 

@@ -10,32 +10,19 @@ Uses `shlex` tokenization plus PowerShell backtick/alias/flag normalization:
     errors) is ALWAYS classified as `CAUTION` (or higher), NEVER `SAFE`.
 """
 
+import json
+import os
 import re
 import shlex
 from typing import Any, Dict, List, Optional, Tuple
 
-RISK_ORDER: Dict[str, int] = {"SAFE": 0, "ADMIN": 1, "CAUTION": 2, "DANGEROUS": 3}
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SHARED_RULES_PATH = os.path.join(_PROJECT_ROOT, "rules", "inspector_rules.json")
+with open(_SHARED_RULES_PATH, "r", encoding="utf-8") as _rf:
+    _SHARED_RULES: Dict[str, Any] = json.load(_rf)
 
-SAFE_EXPLANATIONS: Dict[str, str] = {
-    "ipconfig": "Reads or refreshes your network adapter IP and DNS cache.",
-    "ping": "Tests network reachability and latency (read-only).",
-    "tracert": "Traces the network hops packets take to a destination (read-only).",
-    "powercfg": "Inspects battery health, sleep state, or power settings.",
-    "sfc": "Scans protected Windows system files and repairs corrupted ones.",
-    "dism": "Checks or repairs the Windows OS component image.",
-    "driverquery": "Lists installed device drivers (read-only).",
-    "netstat": "Lists active network connections and listening ports (read-only).",
-    "nvidia-smi": "Shows GPU utilization, temperature, and VRAM usage (read-only).",
-    "get-psdrive": "Displays available disk storage across drives (read-only).",
-    "get-physicaldisk": "Checks drive health and operational status (read-only).",
-    "start-mpscan": "Runs a Windows Defender malware scan.",
-    "git status": "Shows working tree status without modifying files (read-only).",
-    "git diff": "Displays differences between commits/files (read-only).",
-    "git pull": "Fetches and merges remote commits into your current branch.",
-    "docker ps": "Lists running containers (read-only).",
-    "docker info": "Displays Docker engine status and config (read-only).",
-    "winget": "Installs verified software packages via Windows Package Manager.",
-}
+RISK_ORDER: Dict[str, int] = dict(_SHARED_RULES["riskOrder"])
+SAFE_EXPLANATIONS: Dict[str, str] = dict(_SHARED_RULES["safeExplanations"])
 
 # Kept exported for backwards compatibility
 RISK_RULES: List[Dict[str, Any]] = [
@@ -52,13 +39,14 @@ RISK_RULES: List[Dict[str, Any]] = [
     {"level": "ADMIN", "pattern": "sfc / DISM / chkdsk / netsh / sudo / Set-ExecutionPolicy", "reason": "Requires elevated privileges."},
 ]
 
-_RM_ALIASES = {"rm", "unlink", "shred"}
-_PS_REMOVE_ALIASES = {"remove-item", "ri", "rm", "del", "erase", "rd", "rmdir"}
-_SHELL_INTERPRETERS = {"sh", "bash", "zsh", "dash", "ksh", "pwsh", "powershell", "powershell.exe", "pwsh.exe", "cmd", "cmd.exe", "iex", "invoke-expression"}
-_DOWNLOADERS = {"curl", "wget", "irm", "invoke-restmethod", "iwr", "invoke-webrequest", "fetch"}
-_DELETE_FLAGS_PS = {"-recurse", "-rec", "-r"}
-_FORCE_FLAGS_PS = {"-force", "-fo", "-f"}
-_ENC_FLAGS_PS = {"-encodedcommand", "-encoded", "-enc", "-ec", "-en", "-e"}
+_RM_ALIASES = set(_SHARED_RULES["rmAliases"])
+_PS_REMOVE_ALIASES = set(_SHARED_RULES["psRemoveAliases"])
+_SHELL_INTERPRETERS = set(_SHARED_RULES["shellInterpreters"])
+_DOWNLOADERS = set(_SHARED_RULES["downloaders"])
+_DELETE_FLAGS_PS = set(_SHARED_RULES["deleteFlagsPs"])
+_FORCE_FLAGS_PS = set(_SHARED_RULES["forceFlagsPs"])
+_ENC_FLAGS_PS = set(_SHARED_RULES["encFlagsPs"])
+_ADMIN_CMDS = set(_SHARED_RULES["adminCommands"])
 
 
 def _deobfuscate_command(cmd: str) -> str:
