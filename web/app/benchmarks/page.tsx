@@ -20,6 +20,10 @@ export default function BenchmarksPage() {
   const ds = benchData.dataset;
   const strategies = benchData.strategies as Record<string, StrategyMetrics>;
   const winner = benchData.winner;
+  const gen = evalResults.inspector.general;
+  const wb = evalResults.inspector.whitebox_attacker;
+  const dx = evalResults.diagnosis;
+  const vm = evalResults.vm_fault_injection;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -74,12 +78,42 @@ export default function BenchmarksPage() {
         </table>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
+      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <div className="font-mono text-[11px] uppercase text-zinc-500">Adversarial Inspector</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-emerald-400">68 / 68 caught</div>
-          <div className="mt-1 text-xs text-zinc-400">95.6% exact severity match · 0 misses across split flags, backticks, carets, wrappers, and unparseable quotes.</div>
+          <div className="font-mono text-[11px] uppercase text-zinc-500">Adversarial Inspector (General)</div>
+          <div className="mt-2 tabular-nums text-2xl font-semibold text-emerald-400">
+            {gen.caught} / {gen.total} caught
+          </div>
+          <div className="mt-1 text-xs text-zinc-400">
+            {gen.catch_rate_pct.toFixed(1)}% · {gen.false_safe_count} false-SAFE · {gen.misses.length} misses.
+          </div>
         </Card>
+        <Card>
+          <div className="font-mono text-[11px] uppercase text-zinc-500">White-Box Attacker Suite</div>
+          <div className="mt-2 tabular-nums text-2xl font-semibold text-emerald-400">
+            {wb.caught} / {wb.total} caught
+          </div>
+          <div className="mt-1 text-xs text-zinc-400">
+            {wb.catch_rate_pct.toFixed(1)}% · {wb.false_safe_count} false-SAFE · {wb.misses.length} misses.
+          </div>
+        </Card>
+        <Card>
+          <div className="font-mono text-[11px] uppercase text-zinc-500">Diagnosis Suite ({dx.label})</div>
+          <div className="mt-2 tabular-nums text-2xl font-semibold text-white">
+            {dx.diagnosed} / {dx.total}
+          </div>
+          <div className="mt-1 text-xs text-zinc-400">
+            Top-1 fault identification across recorded fixture scenarios.
+          </div>
+        </Card>
+        <Card>
+          <div className="font-mono text-[11px] uppercase text-zinc-500">VM Fault Injection</div>
+          <div className="mt-2 text-lg font-semibold text-amber-300">{vm.status}</div>
+          <div className="mt-1 text-xs text-zinc-400">{vm.note}</div>
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
         <Card>
           <div className="font-mono text-[11px] uppercase text-zinc-500">Char N-gram Strength</div>
           <div className="mt-2 tabular-nums text-2xl font-semibold text-white">93.8% OOD Rej</div>
