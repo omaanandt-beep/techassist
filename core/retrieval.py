@@ -63,9 +63,10 @@ class FAQChatbot:
         if self.strategy not in STRATEGY_THRESHOLDS:
             raise ValueError(f"Unknown strategy '{self.strategy}'. Choose from {sorted(STRATEGY_THRESHOLDS)}")
 
+        self._explicit_threshold = similarity_threshold is not None
         self.similarity_threshold = (
             float(similarity_threshold)
-            if similarity_threshold is not None
+            if self._explicit_threshold
             else STRATEGY_THRESHOLDS[self.strategy]
         )
         self.dense_model_name = dense_model_name
@@ -511,7 +512,7 @@ class FAQChatbot:
         )
         threshold = (
             self.similarity_threshold
-            if (strategy is None and effective_strategy == active_strategy)
+            if (strategy is None and (self._explicit_threshold or effective_strategy == active_strategy))
             else STRATEGY_THRESHOLDS.get(effective_strategy, self.similarity_threshold)
         )
 
