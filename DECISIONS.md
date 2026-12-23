@@ -28,3 +28,7 @@
 ## ADR-008: Demo GIF Generated Programmatically
 - **Decision:** Generate `docs/demo.gif` deterministically via Pillow from real CLI execution output rather than flaky headless screen recording.
 - **Reason:** Reproducible, small file size, sharp monospace rendering.
+
+## ADR-009: White-Box Inspector Hardening, Node Parity Test & Next.js Security Patch
+- **Decision:** Fixed the `sudo -u root rm -rf` wrapper-flag miss and all 20 documented white-box attacker evasions in both `core/inspector.py` and `web/lib/inspector.ts` (bringing real `eval/results.json` scores from `84/85` general and `0/20` white-box to `85/85` and `20/20`, `0` false-SAFE). Added a direct Node.js parity test in `tests/test_inspector_parity.py` (using `web/node_modules/typescript`) across all 105 corpus commands, catching and fixing 3 real TS drift bugs (`bcdedit /deletevalue`, `git branch -D`, and conservative regex scan inside unparseable segments). Upgraded `next` from `15.1.6` to `15.5.31` to address `CVE-2025-66478`.
+- **Reason:** Closes the exact parity, security-eval, and dependency-advisory gaps identified in the `v0.1.0` audit.

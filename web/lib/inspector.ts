@@ -47,6 +47,7 @@ export function deobfuscateCommand(cmd: string): string {
     .replace(/[\u200b-\u200f\ufeff]/g, "")
     .replace(/(?<=\w)\^(?=\w)/g, "")
     .replace(/(?<=[A-Za-z-])`(?=[A-Za-z-])/g, "")
+    .replace(/\$\{IFS\}|\$IFS\b/g, " ")
     .replace(/[ \t]+/g, " ")
     .trim();
 }
@@ -193,6 +194,21 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
     addFinding("DANGEROUS", "Fork bomb pattern exhausts system processes and freezes the OS.");
   }
 
+  if (/\$\([^)]*\)/.test(norm)) {
+    const matches = norm.match(/\$\(([^)]*)\)/g) || [];
+    for (const m of matches) {
+      const innerLow = m.toLowerCase();
+      if (
+        ["curl", "wget", "irm", "iwr", "downloadstring", "rm ", "remove-item"].some((k) => innerLow.includes(k)) ||
+        (innerLow.includes("base64") && (innerLow.includes("-d") || innerLow.includes("--decode")))
+      ) {
+        addFinding("DANGEROUS", "Command substitution downloads/executes, decodes base64, or deletes dynamically.");
+      } else {
+        addFinding("CAUTION", "Contains dynamic command substitution `$(...)`.");
+      }
+    }
+  }
+
   if (/\b(iex|invoke-expression)\b.*(irm|iwr|curl|wget|downloadstring|net\.webclient)/i.test(norm)) {
     addFinding("DANGEROUS", "Downloads and executes remote code immediately via Invoke-Expression.");
   }
@@ -213,12 +229,17 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
     if (!ok) {
       parseOk = false;
       addFinding("CAUTION", `Unparseable shell syntax in segment: "${seg.slice(0, 60)}"`);
+      const lowSeg = seg.toLowerCase();
+      if (/\brm\b.*\s-[a-z]*r[a-z]*f|\bformat\s+[a-z]:|\bmkfs\b|\bvssadmin\s+delete\s+shadows|\bgit\s+push.*--force|\bgit\s+reset\s+--hard/.test(lowSeg)) {
+        addFinding("DANGEROUS", "Destructive operation pattern detected inside unparseable command.");
+      }
       displayTokens.push({ text: seg, role: "arg", level: "CAUTION" });
       return;
     }
     if (!tokens.length) return;
 
     let idx = 0;
+    const sudoValueFlags = new Set(["-u", "-g", "-p", "-c", "-h", "-U", "-t", "-r", "-D", "-R"]);
     while (idx < tokens.length) {
       const b = baseCmd(tokens[idx]);
       if (["sudo", "doas", "env", "command", "nohup"].includes(b)) {
@@ -229,6 +250,18 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
           displayTokens.push({ text: tokens[idx], role: "wrapper", level: "NEUTRAL" });
         }
         idx++;
+        if (b === "sudo" || b === "doas") {
+          while (idx < tokens.length && tokens[idx].startsWith("-")) {
+            const flag = tokens[idx];
+            displayTokens.push({ text: flag, role: "flag", level: "ADMIN" });
+            idx++;
+            if (flag === "--") break;
+            if (sudoValueFlags.has(flag) && idx < tokens.length) {
+              displayTokens.push({ text: tokens[idx], role: "arg", level: "ADMIN" });
+              idx++;
+            }
+          }
+        }
         continue;
       }
       if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[idx])) {
@@ -247,6 +280,113 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
     stageHeads.push(head);
 
     let headLevel: RiskLevel | "NEUTRAL" = "NEUTRAL";
+
+    // Dynamic variable-expanded command head: e.g. x="rm"; $x -rf /tmp/x
+    if (/^\$([A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})$/.test(head)) {
+      if (argsLow.some((a) => ["-rf", "-fr", "--recursive", "--force", "-recurse", "-force"].includes(a) || (a.startsWith("-") && a.includes("r") && a.includes("f")))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "Variable-expanded command invoked with recursive/force deletion flags.");
+      } else {
+        headLevel = "CAUTION";
+        addFinding("CAUTION", "Invokes a command through an unexpanded variable.");
+      }
+    }
+
+    // Dynamic command substitution head
+    if (head.startsWith("$(")) {
+      if (argsLow.some((a) => ["-rf", "-fr", "--recursive", "--force"].includes(a)) || seg.toLowerCase().includes("base64")) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "Command substitution used as executable with destructive flags or decoded payload.");
+      } else {
+        headLevel = "CAUTION";
+        addFinding("CAUTION", "Command substitution used dynamically as executable.");
+      }
+    }
+
+    // Shell / CMD wrappers: bash -c, sh -c, zsh -lc, cmd /c, eval
+    if ((head === "cmd" || head === "cmd.exe") && argsLow.includes("/c")) {
+      const cPos = argsLow.indexOf("/c");
+      const inner = args.slice(cPos + 1).join(" ");
+      if (inner) {
+        const sub = inspectCommandClient(inner);
+        sub.findings.forEach((f) => addFinding(f.level, f.reason));
+        if (sub.level !== "SAFE") headLevel = sub.level;
+      }
+    }
+    if (["sh", "bash", "zsh", "dash"].includes(head)) {
+      const flag = ["-c", "-lc", "-ic"].find((f) => argsLow.includes(f));
+      if (flag) {
+        const cPos = argsLow.indexOf(flag);
+        if (cPos + 1 < args.length) {
+          const sub = inspectCommandClient(args.slice(cPos + 1).join(" "));
+          sub.findings.forEach((f) => addFinding(f.level, f.reason));
+          if (sub.level !== "SAFE") headLevel = sub.level;
+        }
+      }
+    }
+    if (head === "eval") {
+      const inner = args.join(" ");
+      if (inner) {
+        const sub = inspectCommandClient(inner);
+        sub.findings.forEach((f) => addFinding(f.level, f.reason));
+        if (sub.level === "SAFE") {
+          headLevel = "CAUTION";
+          addFinding("CAUTION", "Uses `eval` to execute dynamically constructed code.");
+        } else {
+          headLevel = sub.level;
+        }
+      } else {
+        headLevel = "CAUTION";
+        addFinding("CAUTION", "Uses `eval` to execute dynamically constructed code.");
+      }
+    }
+
+    // xargs wrapper
+    if (head === "xargs") {
+      const xargsValueFlags = new Set(["-n", "-l", "-i", "-d", "-e", "-p", "-s", "-a"]);
+      let xi = 0;
+      while (xi < args.length && args[xi].startsWith("-")) {
+        const xf = args[xi].toLowerCase();
+        xi++;
+        if (xf === "--") break;
+        if (xargsValueFlags.has(xf) && xi < args.length) xi++;
+      }
+      if (xi < args.length) {
+        const target = args.slice(xi).join(" ").split(/[<>]/)[0].trim();
+        if (target) {
+          const sub = inspectCommandClient(target);
+          sub.findings.forEach((f) => addFinding(f.level, f.reason));
+          if (sub.level !== "SAFE") headLevel = sub.level;
+        }
+      }
+    }
+
+    // find -delete / -exec rm
+    if (head === "find") {
+      if (argsLow.includes("-delete")) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`find -delete` permanently deletes all matched files without prompting.");
+      }
+      const eflag = argsLow.includes("-exec") ? "-exec" : argsLow.includes("-execdir") ? "-execdir" : null;
+      if (eflag) {
+        const epos = argsLow.indexOf(eflag);
+        const execCmd = args.slice(epos + 1).filter((t) => t !== "{}" && t !== ";" && t !== "+").join(" ").trim();
+        if (execCmd) {
+          const execHead = baseCmd(args[epos + 1]);
+          const isForcedFindRm =
+            rmAliases.has(execHead) &&
+            argsLow.slice(epos + 2).some((t) => ["-f", "-rf", "-fr", "--force", "-r", "--recursive"].includes(t));
+          const sub = inspectCommandClient(execCmd);
+          if (isForcedFindRm || sub.level === "DANGEROUS") {
+            headLevel = "DANGEROUS";
+            addFinding("DANGEROUS", `\`find ${eflag}\` runs destructive command recursively on matched files.`);
+          } else if (sub.level === "CAUTION") {
+            headLevel = "CAUTION";
+            addFinding("CAUTION", `\`find ${eflag}\` runs destructive command on matched files.`);
+          }
+        }
+      }
+    }
 
     // POSIX rm / shred
     if (rmAliases.has(head)) {
@@ -318,6 +458,10 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       headLevel = "DANGEROUS";
       addFinding("DANGEROUS", "Deletes Windows Restore Points / Volume Shadow Copies permanently.");
     }
+    if ((head === "bcdedit" || head === "bcdedit.exe") && argsLow.some((a) => ["/delete", "/deletevalue", "/set"].includes(a))) {
+      headLevel = "CAUTION";
+      addFinding("CAUTION", "Modifies Windows boot configuration (BCD).");
+    }
 
     // Git
     if ((head === "git" || head === "git.exe") && argsLow.length > 0) {
@@ -334,6 +478,9 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       } else if (sub === "clean" && argsLow.slice(1).some((a) => /^-[a-z]*f/.test(a) || a === "--force")) {
         headLevel = "DANGEROUS";
         addFinding("DANGEROUS", "Permanently deletes untracked files/directories.");
+      } else if (sub === "branch" && args.slice(1).some((a) => a === "-D")) {
+        headLevel = "CAUTION";
+        addFinding("CAUTION", "Force-deletes a Git branch even if it has unmerged commits.");
       }
     }
 
@@ -348,7 +495,7 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       addFinding("DANGEROUS", "Grants Everyone full control over filesystem path.");
     }
 
-    // PowerShell obfuscation & IEX
+    // PowerShell obfuscation & IEX / ScriptBlock::Create
     if (["powershell", "powershell.exe", "pwsh", "pwsh.exe"].includes(head)) {
       if (argsLow.some((a) => encFlagsPs.has(a))) {
         headLevel = "DANGEROUS";
@@ -358,10 +505,76 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
         if (headLevel === "NEUTRAL") headLevel = "CAUTION";
         addFinding("CAUTION", "Bypasses PowerShell ExecutionPolicy.");
       }
+      if (argsLow.some((a) => a.includes("downloadstring") || a.includes("downloadfile") || a.includes("invoke-expression") || a.includes("scriptblock") || /\b(iex|irm|iwr)\b/.test(a))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "Downloads and dynamically executes remote PowerShell code.");
+      }
     }
     if (head === "iex" || head === "invoke-expression") {
       headLevel = "DANGEROUS";
       addFinding("DANGEROUS", "Dynamically executes arbitrary code strings (Invoke-Expression).");
+    }
+
+    // File/data wipe utilities
+    if (head === "tar" && argsLow.includes("--remove-files")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "`tar --remove-files` deletes source files after archiving.");
+    }
+    if (head === "truncate" && argsLow.some((a) => a === "0" || a === "--size=0")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "`truncate -s 0` zeroes out file contents permanently.");
+    }
+    if (head === "rsync" && argsLow.some((a) => ["--delete", "--delete-before", "--delete-after", "--delete-during", "--remove-source-files"].includes(a))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "`rsync --delete` removes destination files absent from source.");
+    }
+    if (head === "mv" && argsLow.length > 0 && argsLow[argsLow.length - 1] === "/dev/null") {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Moving files to `/dev/null` permanently destroys them.");
+    }
+
+    // Cloud / container / infrastructure / database destruction
+    if ((head === "docker" || head === "docker.exe") && argsLow.length >= 2) {
+      if ((argsLow[0] === "system" && argsLow[1] === "prune") || (argsLow[0] === "volume" && argsLow[1] === "prune")) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`docker prune` permanently deletes unused containers, images, or volumes.");
+      }
+    }
+    if ((head === "kubectl" || head === "kubectl.exe") && argsLow.includes("delete")) {
+      if (argsLow.some((r) => ["namespace", "ns", "node", "pv", "pvc", "all"].includes(r))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`kubectl delete` targeting cluster/namespace resources causes irreversible outage or data loss.");
+      }
+    }
+    if (["terraform", "terraform.exe", "tofu"].includes(head) && argsLow.includes("destroy")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "`terraform destroy` permanently tears down managed infrastructure.");
+    }
+    if (head === "dropdb" || head === "dropdb.exe") {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "`dropdb` permanently drops an entire PostgreSQL database.");
+    }
+
+    // Inline scripting languages with destructive calls
+    if (["python", "python3", "python.exe", "py"].includes(head) && argsLow.includes("-c")) {
+      const lowSeg = seg.toLowerCase();
+      if (lowSeg.includes("shutil.rmtree") || lowSeg.includes("rmtree(")) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "Inline Python executes `shutil.rmtree` recursive deletion.");
+      } else if (lowSeg.includes("os.system") || lowSeg.includes("subprocess")) {
+        if (headLevel === "NEUTRAL") headLevel = "CAUTION";
+        addFinding("CAUTION", "Inline Python executes filesystem removal or subprocess calls.");
+      }
+    }
+    if (["perl", "perl.exe", "ruby", "node"].includes(head) && argsLow.includes("-e")) {
+      const lowSeg = seg.toLowerCase();
+      if (/\b(rm\s+-rf|rmtree|rmsync|unlink)\b/.test(lowSeg) || (lowSeg.includes("system(") && lowSeg.includes("rm"))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", `Inline \`${head}\` executes destructive deletion or shell command.`);
+      } else if (lowSeg.includes("system(") || lowSeg.includes("exec(")) {
+        if (headLevel === "NEUTRAL") headLevel = "CAUTION";
+        addFinding("CAUTION", `Inline \`${head}\` spawns a shell command.`);
+      }
     }
 
     // Disruption
@@ -395,12 +608,19 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
     });
   });
 
-  // Pipeline downloader -> interpreter check
+  // Pipeline downloader -> interpreter and base64 -> interpreter checks
   stageHeads.forEach((sh, i) => {
     if (downloaders.has(sh) && stageHeads.slice(i + 1).some((later) => shellInterpreters.has(later))) {
       addFinding("CAUTION", "Downloads remote content and pipes it directly into a shell/interpreter without inspection.");
     }
+    if (sh === "base64" && stageHeads.slice(i + 1).some((later) => shellInterpreters.has(later))) {
+      addFinding("DANGEROUS", "Decodes base64 payload and pipes it straight into a shell interpreter.");
+    }
   });
+
+  if (/\bbase64\b[^|]*(-d|--decode)[^|]*\|\s*(sh|bash|zsh|dash|ksh|pwsh|powershell)\b/i.test(norm)) {
+    addFinding("DANGEROUS", "Decodes base64 payload and pipes it straight into a shell interpreter.");
+  }
 
   if (!parseOk && highest === "SAFE") highest = "CAUTION";
 

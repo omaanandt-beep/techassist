@@ -89,6 +89,22 @@
     {
       "pattern": "\\bvssadmin\\s+delete\\s+shadows\\b",
       "suggestion": "Use Disk Cleanup / Storage Sense instead of wiping all Windows Restore Points."
+    },
+    {
+      "pattern": "\\bfind\\b.*-delete",
+      "suggestion": "Run the same `find` command without `-delete` first (or use `-print`) to inspect every matched path."
+    },
+    {
+      "pattern": "\\brsync\\b.*--delete",
+      "suggestion": "Add `--dry-run --itemize-changes` first to preview every file rsync would delete."
+    },
+    {
+      "pattern": "\\bterraform\\s+destroy\\b",
+      "suggestion": "Run `terraform plan -destroy` first to review every resource scheduled for deletion."
+    },
+    {
+      "pattern": "\\bkubectl\\s+delete\\s+(namespace|ns)\\b",
+      "suggestion": "Run `kubectl get all -n <ns>` and export manifests before deleting a namespace."
     }
   ]
 }

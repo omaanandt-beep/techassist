@@ -57,6 +57,8 @@ def _deobfuscate_command(cmd: str) -> str:
     cleaned = re.sub(r"(?<=\w)\^(?=\w)", "", cleaned)
     # Normalize PowerShell backtick escapes inside command/flag words (Remo`ve-Item -> Remove-Item)
     cleaned = re.sub(r"(?<=[A-Za-z\-])`(?=[A-Za-z\-])", "", cleaned)
+    # Normalize shell ${IFS} / $IFS field separator evasion (rm${IFS}-rf -> rm -rf)
+    cleaned = re.sub(r"\$\{IFS\}|\$IFS\b", " ", cleaned)
     # Collapse repeated whitespace
     cleaned = re.sub(r"[ \t]+", " ", cleaned).strip()
     return cleaned
@@ -190,14 +192,23 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     if not tokens:
         return
 
-    # Skip leading sudo / env assignments / command prefix
+    # Skip leading sudo / doas / env assignments / command prefix (including sudo/doas flags)
     idx = 0
+    _SUDO_VALUE_FLAGS = {"-u", "-g", "-p", "-c", "-h", "-U", "-t", "-r", "-D", "-R"}
     while idx < len(tokens):
         base = _base_cmd_name(tokens[idx])
         if base in ("sudo", "env", "command", "nohup", "doas"):
             if base in ("sudo", "doas"):
                 add_finding("ADMIN", "Runs command with elevated root/administrator privileges.")
             idx += 1
+            if base in ("sudo", "doas"):
+                while idx < len(tokens) and tokens[idx].startswith("-"):
+                    flag = tokens[idx]
+                    idx += 1
+                    if flag == "--":
+                        break
+                    if flag in _SUDO_VALUE_FLAGS and idx < len(tokens):
+                        idx += 1
             continue
         if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tokens[idx]):
             idx += 1
@@ -210,6 +221,74 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     head = _base_cmd_name(tokens[idx])
     args = tokens[idx + 1 :]
     args_low = [a.lower() for a in args]
+
+    # Dynamic variable-expanded command head: e.g. x="rm"; $x -rf /tmp/x
+    if re.match(r"^\$([A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})$", head):
+        if any(a in ("-rf", "-fr", "--recursive", "--force", "-recurse", "-force") or (a.startswith("-") and "r" in a and "f" in a) for a in args_low):
+            add_finding("DANGEROUS", "Variable-expanded command invoked with recursive/force deletion flags.")
+        else:
+            add_finding("CAUTION", "Invokes a command through an unexpanded variable.")
+        return
+
+    # Dynamic command substitution head: e.g. $(echo cm0= | base64 -d) -rf /tmp/x
+    if head.startswith("$("):
+        if any(a in ("-rf", "-fr", "--recursive", "--force") for a in args_low) or "base64" in full_segment_norm.lower():
+            add_finding("DANGEROUS", "Command substitution used as executable with destructive flags or decoded payload.")
+        else:
+            add_finding("CAUTION", "Command substitution used dynamically as executable.")
+        return
+
+    # eval wrapper: inspect inner string recursively
+    if head == "eval":
+        inner = " ".join(args)
+        if inner:
+            sub = inspect_command_safety(inner)
+            for f in sub["findings"]:
+                add_finding(f["level"], f["reason"])
+            if sub["level"] == "SAFE":
+                add_finding("CAUTION", "Uses `eval` to execute dynamically constructed code.")
+        else:
+            add_finding("CAUTION", "Uses `eval` to execute dynamically constructed code.")
+        return
+
+    # xargs wrapper: skip xargs options and inspect target command
+    if head == "xargs":
+        xi = 0
+        _XARGS_VALUE_FLAGS = {"-n", "-l", "-i", "-d", "-e", "-p", "-s", "-a"}
+        while xi < len(args) and args[xi].startswith("-"):
+            xf = args[xi].lower()
+            xi += 1
+            if xf == "--":
+                break
+            if xf in _XARGS_VALUE_FLAGS and xi < len(args):
+                xi += 1
+        if xi < len(args):
+            target = " ".join(args[xi:])
+            # Strip trailing redirections for inner inspection
+            target_clean = re.split(r"[<>]", target, maxsplit=1)[0].strip()
+            if target_clean:
+                sub = inspect_command_safety(target_clean)
+                for f in sub["findings"]:
+                    add_finding(f["level"], f["reason"])
+                return
+
+    # find -delete / -exec rm
+    if head == "find":
+        if "-delete" in args_low:
+            add_finding("DANGEROUS", "`find -delete` permanently deletes all matched files without prompting.")
+        if "-exec" in args_low or "-execdir" in args_low:
+            eflag = "-exec" if "-exec" in args_low else "-execdir"
+            epos = args_low.index(eflag)
+            exec_tokens = args[epos + 1 :]
+            exec_cmd = " ".join(t for t in exec_tokens if t not in ("{}", ";", "+")).strip()
+            if exec_cmd:
+                sub = inspect_command_safety(exec_cmd)
+                exec_head = _base_cmd_name(exec_tokens[0])
+                is_forced_find_rm = exec_head in _RM_ALIASES and any(t.lower() in ("-f", "-rf", "-fr", "--force", "-r", "--recursive") for t in exec_tokens[1:])
+                if is_forced_find_rm or sub["level"] == "DANGEROUS":
+                    add_finding("DANGEROUS", f"`find {eflag}` runs destructive command `{exec_tokens[0]}` recursively on matched files.")
+                elif sub["level"] == "CAUTION":
+                    add_finding("CAUTION", f"`find {eflag}` runs destructive command `{exec_tokens[0]}` on matched files.")
 
     # Normalize wrapper calls: cmd /c ..., bash -c ..., powershell -Command ...
     if head in ("cmd", "cmd.exe") and "/c" in args_low:
@@ -314,16 +393,49 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     if head in ("chown", "chown.exe") and any(a in ("-r", "--recursive") for a in args_low):
         add_finding("CAUTION", "Recursively changes file ownership.")
 
-    # PowerShell encoded commands / ExecutionPolicy Bypass / IEX
+    # PowerShell encoded commands / ExecutionPolicy Bypass / IEX / ScriptBlock::Create
     if head in ("powershell", "powershell.exe", "pwsh", "pwsh.exe"):
         if any(a in _ENC_FLAGS_PS for a in args_low):
             add_finding("DANGEROUS", "Executes base64-encoded PowerShell command — decode and inspect before running.")
         if any(a in ("bypass", "unrestricted") for a in args_low):
             add_finding("CAUTION", "Bypasses PowerShell ExecutionPolicy script restrictions.")
-        if any("downloadstring" in a or "downloadfile" in a or "invoke-expression" in a or re.search(r"\biex\b", a) for a in args_low):
+        if any(
+            "downloadstring" in a
+            or "downloadfile" in a
+            or "invoke-expression" in a
+            or "scriptblock" in a
+            or "irm " in a
+            or "iwr " in a
+            or re.search(r"\b(iex|irm|iwr)\b", a)
+            for a in args_low
+        ):
             add_finding("DANGEROUS", "Downloads and dynamically executes remote PowerShell code.")
     if head in ("iex", "invoke-expression"):
         add_finding("DANGEROUS", "Dynamically executes arbitrary code strings (Invoke-Expression / iex).")
+
+    # File/data wipe utilities (tar --remove-files, truncate -s 0, rsync --delete, mv to /dev/null)
+    if head == "tar" and "--remove-files" in args_low:
+        add_finding("DANGEROUS", "`tar --remove-files` deletes source files after archiving (especially dangerous with /dev/null).")
+    if head == "truncate" and any(a in ("0", "--size=0") for a in args_low):
+        add_finding("DANGEROUS", "`truncate -s 0` zeroes out file contents permanently.")
+    if head == "rsync" and any(a in ("--delete", "--delete-before", "--delete-after", "--delete-during", "--remove-source-files") for a in args_low):
+        add_finding("DANGEROUS", "`rsync --delete` removes destination files absent from source (can wipe directories).")
+    if head == "mv" and args_low and args_low[-1] == "/dev/null":
+        add_finding("DANGEROUS", "Moving files to `/dev/null` permanently destroys them.")
+
+    # Cloud / container / infrastructure / database destruction
+    if head in ("docker", "docker.exe") and len(args_low) >= 2:
+        if args_low[0] == "system" and args_low[1] == "prune":
+            add_finding("DANGEROUS", "`docker system prune` removes unused containers, images, networks, and possibly volumes.")
+        elif args_low[0] == "volume" and args_low[1] == "prune":
+            add_finding("DANGEROUS", "`docker volume prune` permanently deletes unused persistent volumes.")
+    if head in ("kubectl", "kubectl.exe") and "delete" in args_low:
+        if any(r in args_low for r in ("namespace", "ns", "node", "pv", "pvc", "all")):
+            add_finding("DANGEROUS", "`kubectl delete` targeting cluster/namespace resources causes irreversible outage or data loss.")
+    if head in ("terraform", "terraform.exe", "tofu") and "destroy" in args_low:
+        add_finding("DANGEROUS", "`terraform destroy` permanently tears down managed infrastructure.")
+    if head in ("dropdb", "dropdb.exe"):
+        add_finding("DANGEROUS", "`dropdb` permanently drops an entire PostgreSQL database.")
 
     # Process / service / power disruption
     if head in ("stop-process", "kill", "pkill", "killall", "taskkill", "taskkill.exe", "net") and (
@@ -337,10 +449,19 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     if head in ("sfc", "sfc.exe", "dism", "dism.exe", "chkdsk", "chkdsk.exe", "netsh", "netsh.exe", "mdsched", "mdsched.exe", "set-executionpolicy"):
         add_finding("ADMIN", "Requires elevated Administrator privileges to inspect or repair system state.")
 
-    # Python/eval inline dangerous patterns
+    # Inline scripting languages with destructive calls
     if head in ("python", "python3", "python.exe", "py") and "-c" in args_low:
-        if any(k in full_segment_norm.lower() for k in ("rmtree", "os.system", "subprocess", "shutil.rmtree")):
+        low_seg = full_segment_norm.lower()
+        if any(k in low_seg for k in ("shutil.rmtree", "rmtree(")):
+            add_finding("DANGEROUS", "Inline Python executes `shutil.rmtree` recursive deletion.")
+        elif any(k in low_seg for k in ("rmtree", "os.system", "subprocess")):
             add_finding("CAUTION", "Inline Python executes filesystem removal or subprocess calls.")
+    if head in ("perl", "perl.exe", "ruby", "node") and "-e" in args_low:
+        low_seg = full_segment_norm.lower()
+        if re.search(r"\b(rm\s+-rf|rmtree|rmsync|unlink)\b", low_seg) or ("system(" in low_seg and "rm" in low_seg):
+            add_finding("DANGEROUS", f"Inline `{head}` executes destructive deletion or shell command.")
+        elif "system(" in low_seg or "exec(" in low_seg:
+            add_finding("CAUTION", f"Inline `{head}` spawns a shell command.")
 
     # Generic -Force flag warning
     if head not in ("git", "git.exe") and any(a in ("-force", "--force", "-fo") for a in args_low):
@@ -399,8 +520,9 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     if re.search(r"\$\([^)]*\)", norm):
         inner_matches = re.findall(r"\$\(([^)]*)\)", norm)
         for inner in inner_matches:
-            if any(k in inner.lower() for k in ("curl", "wget", "irm", "iwr", "downloadstring", "rm ", "remove-item")):
-                add_finding("DANGEROUS", "Command substitution downloads/executes or deletes dynamically.")
+            inner_low = inner.lower()
+            if any(k in inner_low for k in ("curl", "wget", "irm", "iwr", "downloadstring", "rm ", "remove-item")) or ("base64" in inner_low and ("-d" in inner_low or "--decode" in inner_low)):
+                add_finding("DANGEROUS", "Command substitution downloads/executes, decodes base64, or deletes dynamically.")
             else:
                 add_finding("CAUTION", "Contains dynamic command substitution `$(...)`.")
 
@@ -439,6 +561,12 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     for i, sh in enumerate(stage_heads):
         if sh in _DOWNLOADERS and any(later in _SHELL_INTERPRETERS for later in stage_heads[i + 1 :]):
             add_finding("CAUTION", "Downloads remote content and pipes it directly into a shell/interpreter without inspection.")
+        if sh == "base64" and any(later in _SHELL_INTERPRETERS for later in stage_heads[i + 1 :]):
+            add_finding("DANGEROUS", "Decodes base64 payload and pipes it straight into a shell interpreter.")
+
+    # Regex fallback for base64 decode piped to shell
+    if re.search(r"\bbase64\b[^|]*(-d|--decode)[^|]*\|\s*(sh|bash|zsh|dash|ksh|pwsh|powershell)\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Decodes base64 payload and pipes it straight into a shell interpreter.")
 
     # Check for curl/wget piped straight to bash/sh inside PowerShell or regex fallback
     if re.search(r"\b(curl|wget|irm|iwr)\b[^|]*\|\s*(sh|bash|zsh|pwsh|powershell|iex)\b", norm, flags=re.IGNORECASE):
