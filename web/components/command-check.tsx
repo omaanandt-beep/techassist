@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ShieldCheck, ShieldAlert, AlertTriangle, Terminal, Sparkles } from "lucide-react";
 import { inspectCommandClient } from "@/lib/inspector";
 import { cn, SEVERITY_STYLES, type RiskLevel } from "@/lib/utils";
@@ -28,7 +27,6 @@ export function CommandCheck({
 }) {
   const [input, setInput] = useState(initialCommand);
   const [pulse, setPulse] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
   const result = useMemo(() => inspectCommandClient(input), [input]);
   const sev = SEVERITY_STYLES[result.level];
   const prevLevel = useRef<RiskLevel>(result.level);
@@ -53,7 +51,7 @@ export function CommandCheck({
           <span className="ml-2">techassist check</span>
         </div>
         <Badge
-          className={cn(sev.badge, pulse && !shouldReduceMotion && "animate-badge-pulse")}
+          className={cn(sev.badge, pulse && "animate-badge-pulse")}
           aria-live="polite"
         >
           <span className={cn("h-1.5 w-1.5 rounded-full", sev.dot)} aria-hidden="true" />
@@ -104,7 +102,7 @@ export function CommandCheck({
           })}
         </div>
 
-        {/* Token highlight */}
+        {/* Token highlight (pure CSS animation, zero Framer Motion bundle cost) */}
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-zinc-400">
             <span className="uppercase tracking-wider">Token analysis</span>
@@ -114,29 +112,25 @@ export function CommandCheck({
             {result.tokens.length === 0 ? (
               <span className="font-mono text-xs text-zinc-500">Type a command above to analyze tokens.</span>
             ) : (
-              <AnimatePresence mode="popLayout">
-                {result.tokens.map((tok, i) => {
-                  const tokStyle =
-                    tok.level === "NEUTRAL"
-                      ? "border-white/[0.10] bg-white/[0.04] text-zinc-200"
-                      : SEVERITY_STYLES[tok.level].token;
-                  return (
-                    <motion.span
-                      key={`${input}-${i}-${tok.text}`}
-                      initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.16, delay: Math.min(i * 0.04, 0.36) }}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-mono text-xs break-all",
-                        tokStyle
-                      )}
-                    >
-                      <span>{tok.text}</span>
-                      <span className="text-[10px] uppercase opacity-70">{tok.role}</span>
-                    </motion.span>
-                  );
-                })}
-              </AnimatePresence>
+              result.tokens.map((tok, i) => {
+                const tokStyle =
+                  tok.level === "NEUTRAL"
+                    ? "border-white/[0.10] bg-white/[0.04] text-zinc-200"
+                    : SEVERITY_STYLES[tok.level].token;
+                return (
+                  <span
+                    key={`${input}-${i}-${tok.text}`}
+                    style={{ animationDelay: `${Math.min(i * 35, 320)}ms` }}
+                    className={cn(
+                      "animate-token-in inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-mono text-xs break-all",
+                      tokStyle
+                    )}
+                  >
+                    <span>{tok.text}</span>
+                    <span className="text-[10px] uppercase opacity-70">{tok.role}</span>
+                  </span>
+                );
+              })
             )}
           </div>
         </div>

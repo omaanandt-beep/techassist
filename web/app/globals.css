@@ -96,8 +96,23 @@ body {
   100% { transform: scale(1); }
 }
 
+@keyframes token-in {
+  from {
+    opacity: 0.92;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-badge-pulse {
   animation: badge-pulse 260ms var(--ease-out);
+}
+
+.animate-token-in {
+  animation: token-in 160ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
