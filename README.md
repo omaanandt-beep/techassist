@@ -91,7 +91,6 @@ flowchart LR
 ---
 
 ## Repository Links
-- **GitHub Pages Web Studio:** `https://omaanandt-beep.github.io/techassist/`
-- **Legacy Streamlit Cloud Demo:** `https://techassist-it-copilot-ms2pjrygzd87h4bcldagfq.streamlit.app/`
+- **Live Web Studio (GitHub Pages):** https://omaanandt-beep.github.io/techassist/
 - **Decisions & Changelog:** [DECISIONS.md](DECISIONS.md) · [CHANGELOG.md](CHANGELOG.md) · [AGENTS.md](AGENTS.md)
 - **License:** [MIT](LICENSE) — Om Tripathi
