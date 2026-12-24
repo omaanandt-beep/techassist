@@ -45,7 +45,9 @@ jobs:
         working-directory: web
         env:
           NEXT_PUBLIC_BASE_PATH: /techassist
-        run: npm run build
+        run: |
+          npm run build
+          npm run check:assets
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

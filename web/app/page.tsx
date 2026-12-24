@@ -1,310 +1,385 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Activity,
-  ShieldCheck,
-  Terminal,
-  FileSearch,
-  Lock,
-  Layers,
-  GitBranch,
-  RotateCcw,
-  Check,
-  Minus,
-} from "lucide-react";
+import { ArrowRight, ExternalLink, Clock, FileCode2, ShieldCheck } from "lucide-react";
 import { CommandCheck } from "@/components/command-check";
-import { Card } from "@/components/ui/card";
+import { PasteGuardDemo } from "@/components/paste-guard-demo";
+import { InstallBlock } from "@/components/install-block";
+import { ComparisonCell } from "@/components/comparison-cell";
+import { Reveal } from "@/components/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import evalResults from "@/lib/generated/eval_results.json";
 import benchData from "@/lib/generated/benchmark_results.json";
-import kbStats from "@/lib/generated/kb_stats.json";
 
-const SCENARIOS = [
-  {
-    tag: "BSOD / Crash",
-    title: "Random blue screen mid-work",
-    detail: "Collect read-only Event ID 1001 records, build a 10-minute pre-crash timeline, and parse the minidump bugcheck code + module list.",
-    href: "/app/scan/",
-  },
-  {
-    tag: "Paste Risk",
-    title: "Unverified forum snippet",
-    detail: "Inspect obfuscated PowerShell or POSIX commands token by token before pasting — catches split flags, backticks, and unparseable quotes.",
-    href: "/app/command/",
-  },
-  {
-    tag: "Stack Trace",
-    title: "Cryptic dev or Windows error",
-    detail: "Paste BSOD codes, Python tracebacks, Git errors, Docker failures, or DNS messages for deterministic ranked diagnoses with evidence.",
-    href: "/app/decode/",
-  },
-];
-
-const STEPS = [
-  {
-    num: "01",
-    icon: Activity,
-    title: "Collect",
-    desc: "Strictly read-only Windows collectors gather BugChecks, ipconfig, DNS, disk/SMART, battery health, and recent drivers/updates.",
-  },
-  {
-    num: "02",
-    icon: Layers,
-    title: "Rank",
-    desc: "42 YAML-backed error signatures + hybrid ONNX retrieval score root causes with confidence, evidence, and held-out test metrics.",
-  },
-  {
-    num: "03",
-    icon: RotateCcw,
-    title: "Fix with undo",
-    desc: "Generates dry-run-default PowerShell/Bash fix bundles with rollback scripts and SHA-256 receipts — never auto-executed.",
-  },
-];
-
-const FEATURES = [
-  { icon: Terminal, title: "Token-based Command Inspector", desc: "Shared JSON rules across Python & TypeScript. Unparseable input always returns CAUTION, never SAFE." },
-  { icon: ShieldCheck, title: "Paste-Guard & Blast Radius", desc: "Splits multi-command blobs into per-line verdicts with safer alternatives and read-only glob file estimates." },
-  { icon: FileSearch, title: "Crash Time Machine", desc: "Correlates the 10 minutes before a BugCheck and reads minimal MDMP / PAGEDU64 headers." },
-  { icon: Lock, title: "Secret-Redacted Exports", desc: "Strips API keys, tokens, JWTs, emails, and user paths before generating Markdown or HTML reports." },
-  { icon: GitBranch, title: "Guided Decision Wizards", desc: "YAML-schema-validated branching trees for Wi-Fi outages, 100% disk usage, power issues, and BSODs." },
-  { icon: Layers, title: "Hybrid + ONNX Retrieval", desc: "Combines word/char TF-IDF with quantized BAAI/bge-small-en-v1.5 embeddings over 150 verified FAQs." },
-];
-
-const COMPARISON = [
-  { cap: "Catches destructive/obfuscated shell & PowerShell commands", ta: "yes", sc: "partial", es: "no", gpt: "partial" },
-  { cap: "Works locally with zero cloud LLM APIs", ta: "yes", sc: "yes", es: "no", gpt: "no" },
+const COMPARISON: Array<{
+  cap: string;
+  ta: "yes" | "partial" | "no";
+  sc: "yes" | "partial" | "no";
+  es: "yes" | "partial" | "no";
+  gpt: "yes" | "partial" | "no";
+}> = [
+  { cap: "Catches destructive/obfuscated shell & PowerShell", ta: "yes", sc: "partial", es: "no", gpt: "partial" },
+  { cap: "Runs locally with zero cloud LLM APIs", ta: "yes", sc: "yes", es: "no", gpt: "no" },
   { cap: "Windows BSOD / Event Log + minidump timeline", ta: "yes", sc: "no", es: "no", gpt: "no" },
   { cap: "Dry-run fix script + rollback + SHA-256 receipt", ta: "yes", sc: "no", es: "no", gpt: "no" },
-  { cap: "Deep POSIX shell static analysis & lint rules", ta: "partial", sc: "yes", es: "no", gpt: "partial" },
-  { cap: "Free-form synthesis for novel, unindexed topics", ta: "no", sc: "no", es: "no", gpt: "yes" },
+  { cap: "Deep POSIX shell static lint rules", ta: "partial", sc: "yes", es: "no", gpt: "partial" },
+  { cap: "Free-form answers for unindexed topics", ta: "no", sc: "no", es: "no", gpt: "yes" },
 ];
 
 const FAQS = [
   {
-    q: "Does TechAssist ever execute fix scripts automatically?",
-    a: "No. Collectors are strictly read-only, and Fix Script Generator only outputs text bundles with dry-run enabled by default ($DryRun = -not $Execute / DRY_RUN=1), a rollback script, and a SHA-256 receipt.",
+    q: "Does TechAssist ever execute scanned or generated commands?",
+    a: "No. Collectors are read-only, the inspector only parses text, and fix bundles default to dry-run with a rollback script and SHA-256 receipt.",
   },
   {
-    q: "Is the website really running offline?",
-    a: "The hero Command Check and static pages run 100% client-side in your browser using the shared rules JSON. Full collectors, retrieval, and timeline endpoints run on your own machine at 127.0.0.1:8000 via `techassist serve`.",
+    q: "Where does the analysis run?",
+    a: "The web command checker and Paste-Guard run directly in your browser using shared JSON rules. Full collectors, timeline parsing, and retrieval run locally on 127.0.0.1:8000 via `techassist serve`.",
   },
   {
-    q: "Why did you include an ONNX dense retriever alongside TF-IDF?",
-    a: "On a 280-query realistic forum-style ablation (held-out test split with bootstrap 95% CIs), adding quantized bge-small-en-v1.5 raised balanced accuracy from 75.2% (hybrid TF-IDF) to 87.0% — so we made the measured winner the default.",
+    q: "How do Python and TypeScript stay in sync?",
+    a: "Both `core/inspector.py` and `web/lib/inspector.ts` read the same `rules/inspector_rules.json` file, and a Node.js parity test checks all 105 adversarial commands in CI.",
   },
   {
-    q: "How do Python and TypeScript command rules stay in sync?",
-    a: "Both `core/inspector.py` and `web/lib/inspector.ts` consume the same shared `rules/inspector_rules.json` file (aliases, flags, risk ordering, explanations, and safer alternatives).",
+    q: "Why does the benchmark page list misses?",
+    a: "Because honest engineering reports blind spots. Every number on this page is generated directly from `eval/results.json` — never hardcoded.",
   },
 ];
 
-function Mark({ v }: { v: string }) {
-  if (v === "yes") return <Check className="mx-auto h-4 w-4 text-emerald-400" />;
-  if (v === "partial") return <span className="font-mono text-[11px] text-amber-400">partial</span>;
-  return <Minus className="mx-auto h-4 w-4 text-zinc-700" />;
-}
+const SAMPLE_TIMELINE = [
+  { offset: "T-09m 42s", sev: "WARN", event: "DriverFrameworks-UserMode: Display adapter nvlddmkm.sys reset requested." },
+  { offset: "T-04m 18s", sev: "WARN", event: "Kernel-PnP: Device PCI\\VEN_10DE failed idle state transition." },
+  { offset: "T-00m 00s", sev: "CRIT", event: "BugCheck 0x00000116 (VIDEO_TDR_FAILURE) · Faulting module: nvlddmkm.sys" },
+];
 
 export default function HomePage() {
-  const winner = (benchData as { winner?: { label?: string; balanced_accuracy?: number } }).winner;
-  const strategies = (benchData as {
-    strategies: Record<string, { top1_accuracy: number; top3_recall: number; ood_rejection_rate: number; balanced_accuracy: number; p50_latency_ms: number }>;
-  }).strategies;
-  const winnerMetrics = winner?.label ? strategies[winner.label] : undefined;
+  const gen = evalResults.inspector.general;
+  const wb = evalResults.inspector.whitebox_attacker;
+  const totalCaught = gen.caught + wb.caught;
+  const totalCmds = gen.total + wb.total;
+  const totalMisses = gen.misses.length + wb.misses.length;
+
+  const winner = benchData.winner;
+  const strategies = benchData.strategies as Record<
+    string,
+    { top3_recall: number; ood_rejection_rate: number; balanced_accuracy: number }
+  >;
+  const wMetrics = winner?.label ? strategies[winner.label] : undefined;
 
   return (
     <div className="clinic-grid">
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
-        <div className="grid items-start gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Badge className="mb-4">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              local-first · read-only collectors · 127.0.0.1
-            </Badge>
-            <h1 className="text-balance text-3xl font-semibold tracking-tight text-white sm:text-5xl sm:leading-[1.08]">
-              Terminal meets clinic for IT diagnostics.
-            </h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400 sm:text-base">
-              Inspect risky shell and PowerShell commands token by token, decode Windows BSODs and developer errors deterministically, and generate dry-run fix bundles with rollback — zero cloud LLM APIs.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/app/scan/">
-                <Button size="lg">
-                  Open Diagnostic Suite
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/benchmarks/">
-                <Button variant="outline" size="lg">
-                  View Benchmarks
-                </Button>
-              </Link>
-            </div>
-            <div className="mt-7 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-5 font-mono text-xs">
-              <div>
-                <div className="tabular-nums text-lg font-semibold text-white">68/68</div>
-                <div className="text-[11px] text-zinc-500">evasions caught</div>
+      {/* HERO */}
+      <section className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-balance text-3xl font-semibold tracking-tight text-white sm:text-5xl sm:leading-[1.06]">
+            Paste it here before you run it.
+          </h1>
+          <p className="mx-auto mt-3.5 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            Checks shell and PowerShell commands, decodes crashes, runs locally.
+          </p>
+        </div>
+
+        <div className="mx-auto mt-8 max-w-4xl">
+          <CommandCheck initialCommand={"Remo`ve-Item -Recurse -Force C:\\temp"} />
+        </div>
+
+        {/* PROOF STRIP (read directly from eval/results.json at build time) */}
+        <div className="mx-auto mt-8 max-w-4xl rounded-lg border border-white/[0.08] bg-surface/90 px-4 py-3.5">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Link
+              href="/benchmarks/#inspector"
+              className="group rounded-sm p-1 transition-colors hover:bg-white/[0.03]"
+            >
+              <div className="font-mono text-[11px] text-zinc-400">Evasions caught</div>
+              <div className="mt-0.5 tabular-nums text-lg font-semibold text-[var(--accent)] group-hover:underline">
+                {totalCaught} / {totalCmds}
               </div>
-              <div>
-                <div className="tabular-nums text-lg font-semibold text-white">
-                  {winnerMetrics ? `${winnerMetrics.balanced_accuracy}%` : "87.0%"}
-                </div>
-                <div className="text-[11px] text-zinc-500">balanced acc</div>
+            </Link>
+            <Link
+              href="/benchmarks/#retrieval"
+              className="group rounded-sm p-1 transition-colors hover:bg-white/[0.03]"
+            >
+              <div className="font-mono text-[11px] text-zinc-400">Top-3 recall (test)</div>
+              <div className="mt-0.5 tabular-nums text-lg font-semibold text-white group-hover:underline">
+                {wMetrics ? `${wMetrics.top3_recall.toFixed(1)}%` : "—"}
               </div>
-              <div>
-                <div className="tabular-nums text-lg font-semibold text-white">{kbStats.count}</div>
-                <div className="text-[11px] text-zinc-500">verified FAQs</div>
+            </Link>
+            <Link
+              href="/benchmarks/#retrieval"
+              className="group rounded-sm p-1 transition-colors hover:bg-white/[0.03]"
+            >
+              <div className="font-mono text-[11px] text-zinc-400">OOD rejection</div>
+              <div className="mt-0.5 tabular-nums text-lg font-semibold text-white group-hover:underline">
+                {wMetrics ? `${wMetrics.ood_rejection_rate.toFixed(1)}%` : "—"}
               </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <CommandCheck />
-          </div>
-        </div>
-      </section>
-
-      {/* Problem scenarios */}
-      <section className="border-t border-white/[0.08] bg-surface/40 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8 max-w-xl">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">Problem scenarios</div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Built for moments where guessing is expensive.</h2>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {SCENARIOS.map((s) => (
-              <Link key={s.title} href={s.href} className="group">
-                <Card className="h-full transition-colors group-hover:border-white/20 group-hover:bg-elevated/80">
-                  <Badge className="mb-3">{s.tag}</Badge>
-                  <h3 className="text-base font-medium text-white">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{s.detail}</p>
-                  <div className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-zinc-300 group-hover:text-white">
-                    Try workflow <ArrowRight className="h-3.5 w-3.5" />
-                  </div>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="border-t border-white/[0.08] py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">How it works</div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Collect → Rank → Fix with undo</h2>
-            </div>
-            <p className="max-w-sm text-xs text-zinc-500">Every stage is auditable, local-only, and strictly separates read-only inspection from generated remediation.</p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {STEPS.map((st) => {
-              const Icon = st.icon;
-              return (
-                <Card key={st.num}>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-zinc-500">{st.num}</span>
-                    <Icon className="h-4 w-4 text-zinc-400" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-white">{st.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{st.desc}</p>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="border-t border-white/[0.08] bg-surface/40 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">Capabilities</div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Focused tools, no bloat.</h2>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => {
-              const Icon = f.icon;
-              return (
-                <Card key={f.title}>
-                  <Icon className="h-4 w-4 text-zinc-400" />
-                  <h3 className="mt-3 text-sm font-semibold text-white">{f.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{f.desc}</p>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Proof */}
-      <section className="border-t border-white/[0.08] py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">Measured proof</div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Real held-out evaluations, not hand-picked demos.</h2>
-            </div>
-            <Link href="/benchmarks/" className="font-mono text-xs text-zinc-300 hover:text-white">
-              Full ablation table →
+            </Link>
+            <Link
+              href="/benchmarks/#diagnosis"
+              className="group rounded-sm p-1 transition-colors hover:bg-white/[0.03]"
+            >
+              <div className="font-mono text-[11px] text-zinc-400">Diagnosis fixtures</div>
+              <div className="mt-0.5 tabular-nums text-lg font-semibold text-white group-hover:underline">
+                {evalResults.diagnosis.diagnosed} / {evalResults.diagnosis.total}
+              </div>
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <div className="font-mono text-[11px] text-zinc-500">Pytest Suite</div>
-              <div className="mt-2 tabular-nums text-2xl font-semibold text-white">67 / 67</div>
-              <div className="mt-1 text-xs text-zinc-500">All unit & API tests passing</div>
-            </Card>
-            <Card>
-              <div className="font-mono text-[11px] text-zinc-500">Inspector Evasions</div>
-              <div className="mt-2 tabular-nums text-2xl font-semibold text-emerald-400">68 / 68</div>
-              <div className="mt-1 text-xs text-zinc-500">95.6% exact · 0 misses</div>
-            </Card>
-            <Card>
-              <div className="font-mono text-[11px] text-zinc-500">Top-3 Recall (test)</div>
-              <div className="mt-2 tabular-nums text-2xl font-semibold text-white">
-                {winnerMetrics ? `${winnerMetrics.top3_recall}%` : "97.5%"}
-              </div>
-              <div className="mt-1 text-xs text-zinc-500">163 held-out forum queries</div>
-            </Card>
-            <Card>
-              <div className="font-mono text-[11px] text-zinc-500">OOD Rejection (test)</div>
-              <div className="mt-2 tabular-nums text-2xl font-semibold text-white">
-                {winnerMetrics ? `${winnerMetrics.ood_rejection_rate}%` : "90.6%"}
-              </div>
-              <div className="mt-1 text-xs text-zinc-500">32 held-out hard negatives</div>
-            </Card>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[11px] text-zinc-400">
+            <span>
+              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · {evalResults.retrieval.dataset.test_in_domain} held-out queries
+            </span>
+            <Link
+              href="/benchmarks/#misses"
+              className="inline-flex items-center gap-1 font-mono text-[var(--accent)] hover:underline"
+            >
+              See the misses ({totalMisses}) <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Fair comparison */}
-      <section className="border-t border-white/[0.08] bg-surface/40 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-8">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">Fair comparison</div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Different tools solve different problems.</h2>
+      {/* FEATURE A: PASTE-GUARD */}
+      <section className="border-t border-white/[0.08] bg-surface/35 py-16">
+        <Reveal className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Badge className="mb-3 border-[var(--accent-border)] bg-[var(--accent-dim)] text-[var(--accent)]">
+              01 · Paste-Guard
+            </Badge>
+            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              Audit an entire AI answer in one paste.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+              Multi-line replies hide risky commands behind prose and <code className="font-mono text-zinc-200">&amp;&amp;</code> chains. Paste-Guard extracts every command, runs the shared token parser client-side, and returns per-line verdicts with safer alternatives.
+            </p>
+            <Link
+              href="/app/command/"
+              className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent)] hover:underline"
+            >
+              Open full Command &amp; Paste-Guard tool <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-canvas">
-            <table className="w-full min-w-[640px] text-left text-xs">
+          <div className="lg:col-span-7">
+            <PasteGuardDemo />
+          </div>
+        </Reveal>
+      </section>
+
+      {/* FEATURE B: SAMPLE SCAN REPORT + CRASH TIME MACHINE */}
+      <section className="border-t border-white/[0.08] py-16">
+        <Reveal className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="order-2 lg:order-1 lg:col-span-7">
+            <div className="overflow-hidden rounded-lg border border-white/[0.10] bg-surface shadow-[var(--shadow-subtle)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-canvas/70 px-4 py-2.5 font-mono text-[11px] text-zinc-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  crash-time-machine · 10 min pre-BugCheck
+                </span>
+                <Badge className="border-amber-500/30 bg-amber-500/10 text-amber-300">
+                  sample data
+                </Badge>
+              </div>
+              <div className="space-y-4 p-4">
+                <div className="rounded-md border border-red-500/25 bg-red-500/[0.06] p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-red-300">
+                      #1 · VIDEO_TDR_FAILURE (0x00000116)
+                    </span>
+                    <span className="font-mono text-[11px] text-zinc-300">confidence 0.89</span>
+                  </div>
+                  <p className="mt-1 text-xs text-zinc-300">
+                    Evidence: Event ID 1001 BugCheck + <code className="font-mono text-zinc-100">nvlddmkm.sys</code> reset 9m prior.
+                  </p>
+                </div>
+
+                <ol className="space-y-2 border-l border-white/[0.12] pl-4">
+                  {SAMPLE_TIMELINE.map((ev) => (
+                    <li key={ev.offset} className="relative text-xs">
+                      <span
+                        className={`absolute -left-[21px] top-1.5 h-2 w-2 rounded-full ${
+                          ev.sev === "CRIT" ? "bg-red-400" : "bg-amber-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono text-[11px] text-zinc-400">{ev.offset}</span>
+                      <p className="mt-0.5 text-zinc-200">{ev.event}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div className="order-1 lg:order-2 lg:col-span-5">
+            <Badge className="mb-3 border-amber-500/30 bg-amber-500/10 text-amber-300">
+              02 · Sample Scan Report
+            </Badge>
+            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              See what happened 10 minutes before the crash.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+              Read-only Windows collectors pull Event ID 1001 BugChecks, drivers, DNS, disk SMART, and updates. The Crash Time Machine lines up pre-crash warnings next to minimal minidump headers — strictly read-only.
+            </p>
+            <Link
+              href="/app/scan/"
+              className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent)] hover:underline"
+            >
+              Inspect sample scan studio <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* FEATURE C: FIX SCRIPT + ROLLBACK + RECEIPT DIFF */}
+      <section className="border-t border-white/[0.08] bg-surface/35 py-16">
+        <Reveal className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Badge className="mb-3 border-[var(--accent-border)] bg-[var(--accent-dim)] text-[var(--accent)]">
+              03 · Fix With Undo
+            </Badge>
+            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              Dry-run by default. Rollback included.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+              TechAssist never modifies your system directly. Fix bundles are generated as plain text: dry-run preview first, explicit rollback script, and a SHA-256 receipt with <code className="font-mono text-zinc-200">executed: false</code>.
+            </p>
+            <Link
+              href="/app/reports/"
+              className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent)] hover:underline"
+            >
+              Try secret-redacted report export <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="lg:col-span-7">
+            <div className="overflow-hidden rounded-lg border border-white/[0.10] bg-canvas font-mono text-xs shadow-[var(--shadow-subtle)]">
+              <div className="flex items-center justify-between border-b border-white/[0.08] bg-surface px-4 py-2.5 text-[11px] text-zinc-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <FileCode2 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  fix-dns-reset.ps1 · before / after
+                </span>
+                <span className="text-emerald-300">executed: false</span>
+              </div>
+              <div className="divide-y divide-white/[0.06]">
+                <div className="bg-red-500/[0.05] px-4 py-3 text-red-200">
+                  <div className="text-[10px] uppercase tracking-wider text-red-400">- Raw forum snippet (no safety net)</div>
+                  <code className="mt-1 block break-all">netsh int ip reset; ipconfig /flushdns; Remove-Item -Recurse -Force $cache</code>
+                </div>
+                <div className="bg-emerald-500/[0.05] px-4 py-3 text-emerald-100">
+                  <div className="text-[10px] uppercase tracking-wider text-emerald-400">+ TechAssist bundle (dry-run + rollback)</div>
+                  <pre className="mt-1 overflow-x-auto leading-relaxed">{`param([switch]$Execute)
+$DryRun = -not $Execute
+if ($DryRun) { Write-Host "[DRY-RUN] ipconfig /flushdns" }
+# Rollback: Restore-NetAdapterDns -Backup ./dns-backup.json
+# Receipt:  sha256:9f2c...b41a · executed: false`}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* GITHUB ACTION SECTION */}
+      <section className="border-t border-white/[0.08] py-16">
+        <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+                Use it in your repo
+              </div>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                Block risky commands on pull requests.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                Drop <code className="font-mono text-zinc-200">action.yml</code> into GitHub Actions. It scans changed <code className="font-mono text-zinc-200">.sh</code>, <code className="font-mono text-zinc-200">.ps1</code>, <code className="font-mono text-zinc-200">.bat</code>, <code className="font-mono text-zinc-200">Dockerfile</code>, workflows, and Markdown code fences — posting file, line, verdict, and safer alternatives.
+              </p>
+              <a
+                href="https://github.com/omaanandt-beep/techassist/pull/1#issuecomment-7994727128"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent)] hover:underline"
+              >
+                View real PR #1 bot comment <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+            <div className="lg:col-span-7">
+              <div className="rounded-lg border border-white/[0.12] bg-surface p-4 shadow-[var(--shadow-subtle)]">
+                <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3 text-xs">
+                  <ShieldCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                  <span className="font-semibold text-white">github-actions</span>
+                  <Badge className="border-white/15 bg-white/[0.05] text-zinc-300">bot</Badge>
+                  <span className="ml-auto font-mono text-[11px] text-zinc-400">PR #1 · real run</span>
+                </div>
+                <div className="mt-3 space-y-2.5 text-xs">
+                  <p className="font-semibold text-white">TechAssist Command Safety Report</p>
+                  <p className="text-zinc-300">
+                    Found <strong className="text-red-400">2 DANGEROUS</strong> and{" "}
+                    <strong className="text-amber-300">1 CAUTION</strong> command(s).
+                  </p>
+                  <div className="overflow-x-auto rounded-md border border-white/[0.07] bg-canvas">
+                    <table className="w-full min-w-[460px] text-left font-mono text-[11px]">
+                      <thead className="border-b border-white/[0.07] text-zinc-400">
+                        <tr>
+                          <th className="px-3 py-2 font-medium">Location</th>
+                          <th className="px-3 py-2 font-medium">Verdict</th>
+                          <th className="px-3 py-2 font-medium">Command</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.05]">
+                        <tr>
+                          <td className="px-3 py-2 text-zinc-400">risky_deploy.sh:4</td>
+                          <td className="px-3 py-2 text-red-400">DANGEROUS</td>
+                          <td className="px-3 py-2 text-zinc-200">rm -rf ./tmp_build</td>
+                        </tr>
+                        <tr>
+                          <td className="px-3 py-2 text-zinc-400">risky_deploy.sh:5</td>
+                          <td className="px-3 py-2 text-amber-300">CAUTION</td>
+                          <td className="px-3 py-2 text-zinc-200">curl -sSL https://example.com/setup.sh | bash</td>
+                        </tr>
+                        <tr>
+                          <td className="px-3 py-2 text-zinc-400">risky_deploy.sh:6</td>
+                          <td className="px-3 py-2 text-red-400">DANGEROUS</td>
+                          <td className="px-3 py-2 text-zinc-200">git push --force origin main</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* FAIR COMPARISON (accessible text + symbol + aria-label) */}
+      <section className="border-t border-white/[0.08] bg-surface/35 py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-6">
+            <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">Fair comparison</div>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Different tools solve different jobs.</h2>
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-canvas">
+            <table className="w-full min-w-[680px] text-left text-xs">
               <thead className="border-b border-white/[0.08] font-mono text-[11px] uppercase text-zinc-400">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Capability</th>
-                  <th className="px-4 py-3 text-center font-medium text-white">TechAssist</th>
-                  <th className="px-4 py-3 text-center font-medium">ShellCheck</th>
-                  <th className="px-4 py-3 text-center font-medium">explainshell</th>
-                  <th className="px-4 py-3 text-center font-medium">ChatGPT</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Capability</th>
+                  <th scope="col" className="px-3 py-3 text-center font-medium text-white">TechAssist</th>
+                  <th scope="col" className="px-3 py-3 text-center font-medium">ShellCheck</th>
+                  <th scope="col" className="px-3 py-3 text-center font-medium">explainshell</th>
+                  <th scope="col" className="px-3 py-3 text-center font-medium">ChatGPT</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
                 {COMPARISON.map((row) => (
                   <tr key={row.cap} className="hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 text-zinc-300">{row.cap}</td>
-                    <td className="px-4 py-3 text-center"><Mark v={row.ta} /></td>
-                    <td className="px-4 py-3 text-center"><Mark v={row.sc} /></td>
-                    <td className="px-4 py-3 text-center"><Mark v={row.es} /></td>
-                    <td className="px-4 py-3 text-center"><Mark v={row.gpt} /></td>
+                    <td className="px-4 py-3 text-zinc-200">{row.cap}</td>
+                    <td className="px-3 py-3 text-center">
+                      <ComparisonCell value={row.ta} tool="TechAssist" capability={row.cap} />
+                    </td>
+                    <td className="px-3 py-3 text-center">
+                      <ComparisonCell value={row.sc} tool="ShellCheck" capability={row.cap} />
+                    </td>
+                    <td className="px-3 py-3 text-center">
+                      <ComparisonCell value={row.es} tool="explainshell" capability={row.cap} />
+                    </td>
+                    <td className="px-3 py-3 text-center">
+                      <ComparisonCell value={row.gpt} tool="ChatGPT" capability={row.cap} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -313,42 +388,43 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Install */}
+      {/* INSTALL */}
       <section className="border-t border-white/[0.08] py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
-              <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">Install & serve</div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Run the full stack on 127.0.0.1</h2>
-              <p className="mt-2 text-sm text-zinc-400">
-                `techassist serve` serves this static Next.js build alongside the localhost-only FastAPI diagnostic endpoints.
-              </p>
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">Install</div>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Up and running in 30 seconds.</h2>
+            <p className="mt-3 text-sm text-zinc-400">
+              CLI, local FastAPI backend, and static web studio ship in one Python package.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/docs/">
+                <Button variant="outline">Read Docs</Button>
+              </Link>
+              <Link href="/security/">
+                <Button variant="ghost">Security Guarantee</Button>
+              </Link>
             </div>
-            <div className="lg:col-span-7">
-              <div className="rounded-xl border border-white/[0.08] bg-surface p-4 font-mono text-xs leading-7 text-zinc-300">
-                <div><span className="select-none text-zinc-600">$ </span>pip install -e &quot;.[dense,api]&quot;</div>
-                <div><span className="select-none text-zinc-600">$ </span>techassist serve</div>
-                <div><span className="select-none text-zinc-600">$ </span>techassist inspect &quot;rm -r -f ./build&quot;</div>
-                <div><span className="select-none text-zinc-600">$ </span>techassist decode &quot;MEMORY_MANAGEMENT 0x0000001A&quot;</div>
-              </div>
-            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <InstallBlock />
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="border-t border-white/[0.08] bg-surface/40 py-16">
+      <section className="border-t border-white/[0.08] bg-surface/35 py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="mb-8 text-center">
-            <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">FAQ</div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Common questions</h2>
+          <div className="mb-8">
+            <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">FAQ</div>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Short answers.</h2>
           </div>
-          <div className="space-y-3">
+          <div className="divide-y divide-white/[0.08] rounded-lg border border-white/[0.08] bg-canvas">
             {FAQS.map((item) => (
-              <Card key={item.q}>
+              <div key={item.q} className="p-5">
                 <h3 className="text-sm font-semibold text-white">{item.q}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{item.a}</p>
-              </Card>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">{item.a}</p>
+              </div>
             ))}
           </div>
         </div>

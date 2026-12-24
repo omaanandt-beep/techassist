@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "build": "next build",
+    "check:assets": "node scripts/check-assets.mjs",
     "start": "next start -H 127.0.0.1 -p 3000",
     "lint": "next lint"
   },

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 36" width="184" height="36" fill="none">
+  <rect x="2" y="2" width="32" height="32" rx="7" fill="#0B0F14" stroke="#222933" stroke-width="1"/>
+  <path d="M18 6L28 10V17.5C28 23.8 23.7 28.2 18 30C12.3 28.2 8 23.8 8 17.5V10L18 6Z" stroke="#E4E7EC" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="10.5" y1="18" x2="25.5" y2="18" stroke="#14D9B0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M14.5 21.2L17.4 23.4L14.5 25.6" stroke="#E4E7EC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="19.2" y1="25.2" x2="22.2" y2="25.2" stroke="#14D9B0" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="44" y="24" fill="#F2F4F7" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="600" letter-spacing="-0.025em">TechAssist</text>
+</svg>

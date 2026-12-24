@@ -9,14 +9,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#06070A",
-        surface: "#0C0F15",
-        elevated: "#121620",
-        hairline: "rgba(255,255,255,0.08)",
+        canvas: "var(--bg)",
+        surface: "var(--surface)",
+        elevated: "var(--elevated)",
+        panel: "var(--panel)",
+        accent: "var(--accent)",
+        hairline: "var(--border)",
         "severity-safe": "#10B981",
         "severity-admin": "#38BDF8",
         "severity-caution": "#F59E0B",
         "severity-dangerous": "#EF4444",
+      },
+      borderRadius: {
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
