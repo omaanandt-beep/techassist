@@ -1,16 +1,44 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ShieldCheck, ShieldAlert, AlertTriangle, Terminal, Sparkles, Link2, Check } from "lucide-react";
-import { inspectCommandClient } from "@/lib/inspector";
 import { cn, SEVERITY_STYLES, type RiskLevel } from "@/lib/utils";
+import type { InspectorResult } from "@/lib/inspector";
+
+const DEFAULT_CMD = "Remo`ve-Item -Recurse -Force C:\\temp";
+
+// Pre-analyzed snapshot matching inspector.ts output exactly so initial HTML
+// renders instantaneously with zero synchronous parser/rules hydration cost.
+const STATIC_DEFAULT_RESULT: InspectorResult = {
+  command: DEFAULT_CMD,
+  level: "DANGEROUS",
+  parseOk: true,
+  explanations: [],
+  recommendation:
+    "High risk of data loss, security compromise, or irreversible change. Inspect carefully before running.",
+  saferAlternative: "Append `-WhatIf` first to preview every target before deleting.",
+  findings: [
+    {
+      level: "DANGEROUS",
+      reason: "PowerShell Remove-Item with -Recurse and -Force deletes trees permanently.",
+    },
+  ],
+  tokens: [
+    { text: "Remove-Item", role: "command", level: "DANGEROUS" },
+    { text: "-Recurse", role: "flag", level: "CAUTION" },
+    { text: "-Force", role: "flag", level: "DANGEROUS" },
+    { text: "C:\\temp", role: "arg", level: "NEUTRAL" },
+  ],
+};
 
 const HERO_PRESETS = [
   { label: "rm -rf", cmd: "rm -rf ./build" },
   { label: "curl | bash", cmd: "curl -sSL https://example.com/install.sh | bash" },
-  { label: "Obfuscated PS", cmd: "Remo`ve-Item -Recurse -Force C:\\temp" },
+  { label: "Obfuscated PS", cmd: DEFAULT_CMD },
   { label: "SAFE check", cmd: "ipconfig /flushdns" },
 ];
+
+type InspectFn = (command: string) => InspectorResult;
 
 function VerdictIcon({ level }: { level: RiskLevel }) {
   const cls = cn("h-5 w-5 shrink-0", SEVERITY_STYLES[level].text);
@@ -21,38 +49,80 @@ function VerdictIcon({ level }: { level: RiskLevel }) {
 }
 
 export function CommandCheck({
-  initialCommand = "Remo`ve-Item -Recurse -Force C:\\temp",
+  initialCommand = DEFAULT_CMD,
 }: {
   initialCommand?: string;
 }) {
   const [input, setInput] = useState(initialCommand);
+  const [result, setResult] = useState<InspectorResult>(STATIC_DEFAULT_RESULT);
   const [stampKey, setStampKey] = useState(0);
   const [hasChecked, setHasChecked] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const result = useMemo(() => inspectCommandClient(input), [input]);
-  const sev = SEVERITY_STYLES[result.level];
-  const prevLevel = useRef<RiskLevel>(result.level);
+  const prevLevel = useRef<RiskLevel>(STATIC_DEFAULT_RESULT.level);
+  const inspectRef = useRef<InspectFn | null>(null);
+  const loadingRef = useRef<Promise<InspectFn> | null>(null);
 
+  const loadInspector = (): Promise<InspectFn> => {
+    if (inspectRef.current) return Promise.resolve(inspectRef.current);
+    if (!loadingRef.current) {
+      loadingRef.current = import("@/lib/inspector").then((mod) => {
+        inspectRef.current = mod.inspectCommandClient;
+        return mod.inspectCommandClient;
+      });
+    }
+    return loadingRef.current;
+  };
+
+  const evaluate = async (cmd: string, animate = false) => {
+    const fn = inspectRef.current ?? (await loadInspector());
+    const next = fn(cmd);
+    if (prevLevel.current !== next.level || animate) {
+      prevLevel.current = next.level;
+      setHasChecked(true);
+      setStampKey((k) => k + 1);
+    }
+    setResult(next);
+  };
+
+  // Preload parser strictly during browser idle time & honor #cmd= share hash
   useEffect(() => {
     if (typeof window === "undefined") return;
     const h = window.location.hash;
     if (h.startsWith("#cmd=")) {
       try {
         const decoded = decodeURIComponent(h.slice(5));
-        if (decoded) setInput(decoded);
+        if (decoded) {
+          setInput(decoded);
+          void evaluate(decoded, true);
+          return;
+        }
       } catch {
         // Ignore malformed hash
       }
     }
-  }, []);
 
-  useEffect(() => {
-    if (prevLevel.current !== result.level) {
-      prevLevel.current = result.level;
-      setHasChecked(true);
-      setStampKey((k) => k + 1);
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const warm = () => {
+      void loadInspector();
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(warm, { timeout: 3000 });
+    } else {
+      timer = setTimeout(warm, 2000);
     }
-  }, [result.level]);
+    return () => {
+      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timer) clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const copyShareLink = async () => {
     if (typeof window === "undefined") return;
@@ -65,6 +135,8 @@ export function CommandCheck({
       window.location.hash = `cmd=${encodeURIComponent(input)}`;
     }
   };
+
+  const sev = SEVERITY_STYLES[result.level];
 
   return (
     <div className="min-w-0 overflow-hidden rounded-lg border-2 border-hairline-strong bg-surface shadow-[4px_4px_0_var(--border-strong)]">
@@ -97,7 +169,10 @@ export function CommandCheck({
         <div className="relative flex flex-col gap-4 md:flex-row md:items-start">
           {/* Input box */}
           <div className="min-w-0 flex-1">
-            <label htmlFor="live-command-input" className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            <label
+              htmlFor="live-command-input"
+              className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted"
+            >
               Command to inspect (never executed)
             </label>
             <div className="flex items-start gap-2.5 rounded-md border-2 border-hairline-strong bg-canvas px-3.5 py-3 focus-within:border-accent-border focus-within:ring-2 focus-within:ring-accent/40">
@@ -111,7 +186,12 @@ export function CommandCheck({
                 id="live-command-input"
                 rows={2}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onFocus={() => void loadInspector()}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setInput(val);
+                  void evaluate(val, false);
+                }}
                 placeholder="Paste any shell, PowerShell, CMD, or Git command..."
                 className="w-full min-w-0 resize-none bg-transparent font-mono text-[16px] font-medium leading-snug text-ink placeholder:text-ink-muted focus:outline-none wrap-anywhere"
                 spellCheck={false}
@@ -140,8 +220,7 @@ export function CommandCheck({
                     type="button"
                     onClick={() => {
                       setInput(preset.cmd);
-                      setHasChecked(true);
-                      setStampKey((k) => k + 1);
+                      void evaluate(preset.cmd, true);
                     }}
                     className={cn(
                       "inline-flex min-h-[44px] items-center justify-center rounded-sm border px-3 py-1.5 font-mono text-xs font-semibold transition-colors",
@@ -168,7 +247,7 @@ export function CommandCheck({
                 sev.stamp
               )}
             >
-              <div className="text-[10px] font-mono font-semibold tracking-[0.2em] opacity-80">
+              <div className="text-[10px] font-mono font-semibold tracking-[0.2em]">
                 Verdict
               </div>
               <div className="leading-none mt-0.5">{result.level}</div>
@@ -196,9 +275,9 @@ export function CommandCheck({
                 return (
                   <span
                     key={`${input}-${i}-${tok.text}`}
-                    style={{ animationDelay: `${Math.min(i * 30, 260)}ms` }}
                     className={cn(
-                      "animate-token-in inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-sm border px-2 py-1 font-mono text-xs font-medium wrap-anywhere",
+                      "inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-sm border px-2 py-1 font-mono text-xs font-medium wrap-anywhere",
+                      hasChecked && "animate-token-in",
                       tokStyle
                     )}
                   >

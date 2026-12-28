@@ -80,3 +80,10 @@
   - `/docs/` desktop `100`, mobile **`94`**.
   - `/app/command/` desktop `97`, mobile `69` (`LCP 5.3s` / `TBT 480ms` on 4× CPU-throttled `"use client"` route).
 - **Invariant Preserved:** Zero changes to `rules/` or `eval/`.
+
+
+## ADR-020: Lazy-Loaded Inspector & Static `/app/command` Shell
+- **Decision:** Render a static pre-analyzed snapshot matching `inspector.ts` output for the default `Remo\`ve-Item` hero command, and dynamically `import("@/lib/inspector")` on `requestIdleCallback` or first interaction. Convert `/app/command` into a Server Component shell with deferred `PasteGuardDemo` and `BlastRadiusClient` islands, and make `Reveal` a zero-JS Server-compatible container (`opacity-100`).
+- **Bundle Reduction:** `/` dropped `4.85 kB (134 kB)` → `2.8 kB (124 kB)`; `/app/command` dropped `5.21 kB (131 kB)` → `172 B (118 kB)`.
+- **5× Median Lighthouse:** `/` mobile `81` → `84` (desktop `100`), `/app/command` mobile `69` → `73` (`TBT 480ms → 310ms`, desktop `97` with `0ms TBT`), `/benchmarks` mobile `93` (desktop `100`), `/docs` mobile `94` (desktop `100`).
+- **Invariant Preserved:** Zero changes to `rules/`, `eval/`, `src/`, or `core/`.

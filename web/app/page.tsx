@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink, Clock, FileCode2, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { CommandCheck } from "@/components/command-check";
 import { AgentGuardSection } from "@/components/agent-guard-section";
-import { PasteGuardDemo } from "@/components/paste-guard-demo";
+import { DeferredPasteGuard } from "@/components/command-extras";
 import { InstallBlock } from "@/components/install-block";
 import { ComparisonCell } from "@/components/comparison-cell";
 import { Reveal } from "@/components/reveal";
@@ -257,7 +257,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="min-w-0 lg:col-span-7">
-            <PasteGuardDemo />
+            <DeferredPasteGuard heading={false} />
           </div>
         </Reveal>
       </section>
