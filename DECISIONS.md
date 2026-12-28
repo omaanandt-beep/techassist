@@ -70,3 +70,13 @@
 - **Decision:** Replace the dark-only layout with a light-first editorial safety palette (`#FAF8F3` warm paper, `#141210` ink black, `#FACC15` hazard yellow) plus a dedicated warm-obsidian dark mode toggle (respects `prefers-color-scheme` on first visit, persists in `localStorage`). Add Space Grotesk display typography, rotated Verdict Stamp animation (`prefers-reduced-motion` safe), the "Protect your AI coding agent" MCP section, and the "Why not just ask an AI?" section.
 - **Overflow Fix:** Baseline unmasked Playwright verification caught 4 mobile failures on `/` (`+295px` at 360px, `+280px` at 375px, `+265px` at 390px, `+243px` at 412px) caused by missing `min-w-0` on grid children containing `<pre>` in Feature 03 and masked by `overflow-x: hidden`. Added `min-w-0`, wrapping `<textarea>` inputs (`16px` mobile font-size to prevent iOS zoom), `overflow-wrap: anywhere`, stacked mobile cards for all tables (comparison, PR bot comment, holdout history, retrieval ablation, known misses, severity rubric), 5-item nav with hamburger, and 44px tap targets. Post-fix: 0 overflow failures across 364 checks (52 routes × 7 viewports).
 - **Invariant Preserved:** Zero changes to `rules/inspector_rules.json`, `eval/results.json`, or any reported metric.
+
+
+## ADR-019: Median Lighthouse Optimization & Hero Obfuscation Caption
+- **Decision:** Add a single-line caption under the pre-analyzed `Remo\`ve-Item` hero command explaining the backtick is deliberate PowerShell obfuscation that TechAssist normalizes and catches. Replace the duplicate mobile/desktop 158-row misses markup on `/benchmarks` with a single responsive, collapsed-by-default `MissesList` component loading 25 rows initially. Defer `PasteGuardDemo` via `next/dynamic` + `IntersectionObserver` on `/app/command`, defer the `127.0.0.1:8000/health` probe to `requestIdleCallback` with reserved banner height, and replace Framer Motion in `Reveal` with a zero-dependency `IntersectionObserver` fade.
+- **Measured Result (5× runs per route/preset, median):**
+  - `/` desktop `100`, mobile `81` (`TBT 700ms` from eager hydration of `CommandCheck` + `PasteGuardDemo` + `AgentGuardSection` with shared JSON rules).
+  - `/benchmarks/` desktop `100`, mobile **`93`** (up from `81`).
+  - `/docs/` desktop `100`, mobile **`94`**.
+  - `/app/command/` desktop `97`, mobile `69` (`LCP 5.3s` / `TBT 480ms` on 4× CPU-throttled `"use client"` route).
+- **Invariant Preserved:** Zero changes to `rules/` or `eval/`.

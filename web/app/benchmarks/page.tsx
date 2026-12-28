@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { MissesList } from "@/components/misses-list";
 import benchData from "@/lib/generated/benchmark_results.json";
 import evalResults from "@/lib/generated/eval_results.json";
 
@@ -339,12 +340,8 @@ export default function BenchmarksPage() {
         </div>
       </section>
 
-      {/* Known Misses Section (stacked cards on mobile, table on md+) */}
-      <section
-        id="misses"
-        className="mt-10"
-        style={{ contentVisibility: "auto", containIntrinsicSize: "0 800px" }}
-      >
+      {/* Known Misses Section (single responsive structure, collapsed by default) */}
+      <section id="misses" className="mt-10">
         <h2 className="font-display text-xl font-bold text-ink">
           Commands Returning REVIEW / Below DANGEROUS ({allMisses.length})
         </h2>
@@ -356,49 +353,7 @@ export default function BenchmarksPage() {
           <code className="font-mono font-semibold text-[var(--verdict-admin-text)]">ADMIN</code>.
         </p>
 
-        {/* Mobile cards */}
-        <div className="mt-4 space-y-2.5 md:hidden">
-          {allMisses.map((m, i) => (
-            <div key={i} className="rounded-md border border-hairline bg-surface p-3.5 font-mono text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-ink-muted">{m.suite}</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="rounded-sm bg-[var(--verdict-caution-bg)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--verdict-caution-text)]">
-                    exp: {m.expected}
-                  </span>
-                  <span className="rounded-sm bg-[var(--verdict-review-bg)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--verdict-review-text)]">
-                    got: {m.got}
-                  </span>
-                </div>
-              </div>
-              <code className="mt-2 block text-ink wrap-anywhere">{m.command}</code>
-            </div>
-          ))}
-        </div>
-
-        {/* Desktop table */}
-        <div className="mt-4 hidden overflow-x-auto rounded-lg border-2 border-hairline-strong bg-surface shadow-[var(--shadow-card)] md:block">
-          <table className="w-full text-left font-mono text-xs">
-            <thead className="border-b border-hairline bg-elevated text-ink-muted">
-              <tr>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Suite</th>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Command</th>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Expected</th>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Got</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
-              {allMisses.map((m, i) => (
-                <tr key={i} className="hover:bg-elevated/40">
-                  <td className="px-4 py-2 text-ink-muted">{m.suite}</td>
-                  <td className="px-4 py-2 text-ink wrap-anywhere">{m.command}</td>
-                  <td className="px-4 py-2 font-semibold text-[var(--verdict-caution-text)]">{m.expected}</td>
-                  <td className="px-4 py-2 font-semibold text-[var(--verdict-review-text)]">{m.got}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <MissesList misses={allMisses} />
       </section>
     </div>
   );

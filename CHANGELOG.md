@@ -2,6 +2,13 @@
 
 All notable changes to **TechAssist** are documented in this file.
 
+## [0.3.2] - 2026-12-28
+### Changed (Web Redesign, Performance & Copy — No Rule/Eval Changes)
+- **Light-First Redesign & Zero Mobile Overflow:** Warm off-white paper (`#FAF8F3`), ink black (`#141210`), hazard yellow (`#FACC15`), dedicated warm-obsidian dark mode toggle, Space Grotesk display typography, rotated Verdict Stamp animation, "Protect your AI coding agent" MCP section, "Why not just ask an AI?" section, 5-item nav with hamburger, and 44px tap targets. Fixed baseline mobile overflow (`4 failures` up to `+295px` → `0 failures`).
+- **Hero Obfuscation Caption:** Added a one-line caption beneath the pre-analyzed `Remo\`ve-Item` command explaining the backtick is deliberate PowerShell obfuscation that TechAssist normalizes and catches.
+- **Performance Optimizations:** Replaced duplicate mobile/desktop markup for the 158 misses on `/benchmarks` with a single responsive, collapsed-by-default `MissesList` component (mobile median Lighthouse Performance `81 → 93`). Code-split and deferred `PasteGuardDemo` on `/app/command`, deferred the `127.0.0.1:8000/health` probe to `requestIdleCallback` with reserved banner height, and replaced Framer Motion in `Reveal` with a zero-dependency `IntersectionObserver` fade.
+- **Zero Rules / Eval Changes:** `rules/` and `eval/` are completely untouched from `v0.3.1`.
+
 ## [0.3.1] - 2026-12-28
 ### Security & Hardening
 - **GTFOBins / LOLBAS Allowlist Audit (`docs/ALLOWLIST_AUDIT.md`, `tests/test_allowlist_audit.py`):** Replaced bare binary allowlisting with flag-level restrictions across `awk`, `sed`, `find`, `tar`, `env`, `git`, `grep`, `man`, `jq`, `make`, `npm`, `cargo`, `go`, `pytest`, `docker`, `kubectl get secret`, `curl`, `wget`, and inline `python`/`node`; removed `cp ` from allowlist.

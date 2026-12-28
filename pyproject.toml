@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "techassist"
-version = "0.3.1"
+version = "0.3.2"
 description = "Local-first PC doctor and command safety layer (CLI, FastAPI, GitHub Action, and static web studio)."
 readme = "README.md"
 license = "MIT"

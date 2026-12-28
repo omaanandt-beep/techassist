@@ -121,6 +121,12 @@ export function CommandCheck({
               />
             </div>
 
+            {input.includes("Remo`ve-Item") && (
+              <p className="mt-2 text-xs text-ink-muted wrap-anywhere">
+                The backtick inside <code className="font-mono font-semibold text-ink">Remo`ve-Item</code> is deliberate PowerShell obfuscation — TechAssist normalizes it and still catches it.
+              </p>
+            )}
+
             {/* 4 thumb-friendly presets */}
             <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <span className="col-span-2 font-mono text-xs font-medium text-ink-muted sm:mr-1">

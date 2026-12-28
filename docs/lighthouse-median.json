@@ -1,0 +1,90 @@
+[
+  {
+    "route": "/",
+    "preset": "mobile",
+    "runs": 5,
+    "performance": 81,
+    "performanceRuns": [
+      81,
+      83,
+      78,
+      90,
+      80
+    ],
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "sampleMetrics": {
+      "fcp": "1.8 s",
+      "lcp": "1.8 s",
+      "tbt": "700 ms",
+      "cls": "0.019"
+    }
+  },
+  {
+    "route": "/",
+    "preset": "desktop",
+    "runs": 5,
+    "performance": 100,
+    "performanceRuns": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "sampleMetrics": {
+      "fcp": "0.4 s",
+      "lcp": "0.4 s",
+      "tbt": "30 ms",
+      "cls": "0.003"
+    }
+  },
+  {
+    "route": "/app/command/",
+    "preset": "mobile",
+    "runs": 5,
+    "performance": 69,
+    "performanceRuns": [
+      67,
+      69,
+      73,
+      74,
+      62
+    ],
+    "accessibility": 100,
+    "bestPractices": 96,
+    "seo": 100,
+    "sampleMetrics": {
+      "fcp": "3.0 s",
+      "lcp": "5.3 s",
+      "tbt": "480 ms",
+      "cls": "0.019"
+    }
+  },
+  {
+    "route": "/app/command/",
+    "preset": "desktop",
+    "runs": 5,
+    "performance": 97,
+    "performanceRuns": [
+      97,
+      97,
+      97,
+      97,
+      97
+    ],
+    "accessibility": 100,
+    "bestPractices": 96,
+    "seo": 100,
+    "sampleMetrics": {
+      "fcp": "0.3 s",
+      "lcp": "1.3 s",
+      "tbt": "20 ms",
+      "cls": "0"
+    }
+  }
+]

@@ -28,7 +28,7 @@ export function SiteFooter() {
             Rule-based command safety linter, MCP guard for AI coding agents, and read-only PC diagnostics. Runs locally.
           </p>
           <p className="font-mono text-xs text-ink-muted">
-            MIT License · v0.3.1 · Never executes scanned commands
+            MIT License · v0.3.2 · Never executes scanned commands
           </p>
         </div>
 

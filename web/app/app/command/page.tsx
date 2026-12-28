@@ -1,13 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { CommandCheck } from "@/components/command-check";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { inspectCommandClient } from "@/lib/inspector";
-import { SEVERITY_STYLES } from "@/lib/utils";
 import { postLocalApi } from "@/lib/api";
+
+const LazyPasteGuard = dynamic(
+  () => import("@/components/paste-guard-demo").then((m) => m.PasteGuardDemo),
+  {
+    ssr: false,
+    loading: () => (
+      <Card className="animate-pulse">
+        <div className="h-4 w-48 rounded bg-elevated" />
+        <div className="mt-3 h-24 w-full rounded bg-elevated" />
+      </Card>
+    ),
+  }
+);
 
 interface BlastResult {
   is_estimate: boolean;
@@ -19,21 +31,32 @@ interface BlastResult {
 }
 
 export default function CommandPage() {
-  const [blob, setBlob] = useState(
-    "# Pasted forum snippet\nipconfig /flushdns\ngit push --force origin main\ncurl -sSL https://example.com/a.sh | bash\nrm -r -f ./dist"
-  );
+  const [pasteVisible, setPasteVisible] = useState(false);
+  const pasteSentinelRef = useRef<HTMLDivElement | null>(null);
   const [globPat, setGlobPat] = useState("core/*.py");
   const [blast, setBlast] = useState<BlastResult | null>(null);
   const [blastErr, setBlastErr] = useState<string | null>(null);
   const [blastLoading, setBlastLoading] = useState(false);
 
-  const pasteItems = useMemo(() => {
-    return blob
-      .split(/\r?\n/)
-      .map((l) => l.trim().replace(/^(?:\$\s+|>\s+)/, ""))
-      .filter((l) => l && !l.startsWith("#"))
-      .map((cmd, idx) => ({ idx: idx + 1, cmd, res: inspectCommandClient(cmd) }));
-  }, [blob]);
+  useEffect(() => {
+    const el = pasteSentinelRef.current;
+    if (!el || pasteVisible) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setPasteVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setPasteVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "120px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [pasteVisible]);
 
   async function runBlast() {
     setBlastLoading(true);
@@ -60,44 +83,23 @@ export default function CommandPage() {
 
       <CommandCheck />
 
-      {/* Paste-Guard */}
-      <section className="min-w-0">
-        <h2 className="font-display text-xl font-bold text-ink">Paste-Guard (multi-command blob)</h2>
-        <label htmlFor="cmd-page-paste-blob" className="sr-only">
-          Paste multiple commands to inspect
-        </label>
-        <textarea
-          id="cmd-page-paste-blob"
-          value={blob}
-          onChange={(e) => setBlob(e.target.value)}
-          rows={5}
-          spellCheck={false}
-          className="mt-3 w-full min-w-0 rounded-md border-2 border-hairline-strong bg-surface p-4 font-mono text-[16px] text-ink focus:border-accent-border focus:outline-none sm:text-xs"
-        />
-        <div className="mt-4 space-y-2">
-          {pasteItems.length === 0 ? (
-            <Card className="text-sm text-ink-muted">Paste one or more commands above.</Card>
-          ) : (
-            pasteItems.map(({ idx, cmd, res }) => (
-              <div
-                key={idx}
-                className="flex min-w-0 flex-col gap-2 rounded-md border border-hairline bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="font-mono text-xs font-medium text-ink wrap-anywhere">{cmd}</div>
-                  {res.saferAlternative && (
-                    <div className="mt-1 text-xs text-[var(--verdict-safe-text)] wrap-anywhere">
-                      Safer: {res.saferAlternative}
-                    </div>
-                  )}
-                </div>
-                <Badge className={`shrink-0 self-start sm:self-center ${SEVERITY_STYLES[res.level].badge}`}>
-                  {res.level}
-                </Badge>
-              </div>
-            ))
-          )}
-        </div>
+      {/* Paste-Guard (deferred until scrolled into view & code-split) */}
+      <section ref={pasteSentinelRef} className="min-w-0">
+        <h2 className="mb-3 font-display text-xl font-bold text-ink">
+          Paste-Guard (multi-command blob)
+        </h2>
+        {pasteVisible ? (
+          <LazyPasteGuard />
+        ) : (
+          <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-secondary">
+              Scroll down or click to load the multi-command Paste-Guard analyzer.
+            </p>
+            <Button variant="outline" onClick={() => setPasteVisible(true)}>
+              Load Paste-Guard
+            </Button>
+          </Card>
+        )}
       </section>
 
       {/* Blast Radius */}

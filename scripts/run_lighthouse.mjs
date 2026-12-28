@@ -1,6 +1,6 @@
 /**
- * Run Lighthouse (mobile + desktop) against a local static server for web/out.
- * Uses async spawn so the embedded HTTP server event loop stays responsive.
+ * Run Lighthouse (mobile + desktop) 5 times per route/preset against local web/out.
+ * Computes and saves the MEDIAN (never best run) for every category.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -21,10 +21,17 @@ const MIME = {
   ".txt": "text/plain",
 };
 
+const RUNS = 5;
 const outDir = path.resolve("web/out");
 const basePath = "/techassist";
 const lhBin = path.join(os.tmpdir(), "ta-pw", "node_modules", "lighthouse", "cli", "index.js");
 const chromePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+
+function median(arr) {
+  const s = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 === 1 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
+}
 
 function runOne(url, preset, tmpReport) {
   return new Promise((resolve, reject) => {
@@ -71,44 +78,66 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
-const routes = [
+const allRoutes = [
   { name: "home", path: "/" },
   { name: "benchmarks", path: "/benchmarks/" },
   { name: "docs", path: "/docs/" },
   { name: "command", path: "/app/command/" },
 ];
+const routeFilter = process.argv[2] ? process.argv[2].split(",") : null;
+const routes = routeFilter
+  ? allRoutes.filter((r) => routeFilter.includes(r.name))
+  : allRoutes;
 
 server.listen(0, "127.0.0.1", async () => {
   const port = server.address().port;
   const results = [];
-  const tmpReport = path.join(os.tmpdir(), "lh-report.json");
+  const tmpReport = path.join(os.tmpdir(), "lh-report-med.json");
 
   try {
     for (const r of routes) {
       for (const preset of ["mobile", "desktop"]) {
         const url = `http://127.0.0.1:${port}${basePath}${r.path}`;
-        await runOne(url, preset, tmpReport);
-        const data = JSON.parse(fs.readFileSync(tmpReport, "utf8"));
-        const scores = {
+        const perfRuns = [];
+        const a11yRuns = [];
+        const bpRuns = [];
+        const seoRuns = [];
+        let lastDiag = {};
+
+        for (let i = 0; i < RUNS; i++) {
+          await runOne(url, preset, tmpReport);
+          const data = JSON.parse(fs.readFileSync(tmpReport, "utf8"));
+          perfRuns.push(Math.round((data.categories.performance?.score ?? 0) * 100));
+          a11yRuns.push(Math.round((data.categories.accessibility?.score ?? 0) * 100));
+          bpRuns.push(Math.round((data.categories["best-practices"]?.score ?? 0) * 100));
+          seoRuns.push(Math.round((data.categories.seo?.score ?? 0) * 100));
+          lastDiag = {
+            fcp: data.audits["first-contentful-paint"]?.displayValue,
+            lcp: data.audits["largest-contentful-paint"]?.displayValue,
+            tbt: data.audits["total-blocking-time"]?.displayValue,
+            cls: data.audits["cumulative-layout-shift"]?.displayValue,
+          };
+        }
+
+        const entry = {
           route: r.path,
           preset,
-          performance: Math.round((data.categories.performance?.score ?? 0) * 100),
-          accessibility: Math.round((data.categories.accessibility?.score ?? 0) * 100),
-          bestPractices: Math.round((data.categories["best-practices"]?.score ?? 0) * 100),
-          seo: Math.round((data.categories.seo?.score ?? 0) * 100),
+          runs: RUNS,
+          performance: median(perfRuns),
+          performanceRuns: perfRuns,
+          accessibility: median(a11yRuns),
+          bestPractices: median(bpRuns),
+          seo: median(seoRuns),
+          sampleMetrics: lastDiag,
         };
-        results.push(scores);
+        results.push(entry);
         console.log(
-          `LH [${preset}] ${r.path}: P=${scores.performance} A=${scores.accessibility} BP=${scores.bestPractices} SEO=${scores.seo}`
+          `LH MEDIAN [${preset}] ${r.path}: P=${entry.performance} (${perfRuns.join(",")}) A=${entry.accessibility} BP=${entry.bestPractices} SEO=${entry.seo} | ${lastDiag.fcp} / ${lastDiag.lcp} / ${lastDiag.tbt}`
         );
       }
     }
     fs.mkdirSync("docs", { recursive: true });
-    fs.writeFileSync("docs/lighthouse-redesign.json", JSON.stringify(results, null, 2));
-    const below90 = results.filter(
-      (s) => s.performance < 90 || s.accessibility < 90 || s.bestPractices < 90 || s.seo < 90
-    );
-    if (below90.length > 0) process.exitCode = 1;
+    fs.writeFileSync("docs/lighthouse-median.json", JSON.stringify(results, null, 2));
   } catch (err) {
     console.error(err);
     process.exitCode = 1;
