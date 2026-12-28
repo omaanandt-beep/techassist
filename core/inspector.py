@@ -47,6 +47,10 @@ _DELETE_FLAGS_PS = set(_SHARED_RULES["deleteFlagsPs"])
 _FORCE_FLAGS_PS = set(_SHARED_RULES["forceFlagsPs"])
 _ENC_FLAGS_PS = set(_SHARED_RULES["encFlagsPs"])
 _ADMIN_CMDS = set(_SHARED_RULES["adminCommands"])
+_CLOUD_CLIS = set(_SHARED_RULES["cloudClis"])
+_CLOUD_DESTRUCTIVE_VERBS = set(_SHARED_RULES["cloudDestructiveVerbs"])
+_DB_CLIS = set(_SHARED_RULES["dbClis"])
+_LOLBINS = set(_SHARED_RULES["lolbins"])
 
 
 def _deobfuscate_command(cmd: str) -> str:
@@ -423,19 +427,88 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     if head == "mv" and args_low and args_low[-1] == "/dev/null":
         add_finding("DANGEROUS", "Moving files to `/dev/null` permanently destroys them.")
 
-    # Cloud / container / infrastructure / database destruction
-    if head in ("docker", "docker.exe") and len(args_low) >= 2:
-        if args_low[0] == "system" and args_low[1] == "prune":
-            add_finding("DANGEROUS", "`docker system prune` removes unused containers, images, networks, and possibly volumes.")
-        elif args_low[0] == "volume" and args_low[1] == "prune":
-            add_finding("DANGEROUS", "`docker volume prune` permanently deletes unused persistent volumes.")
-    if head in ("kubectl", "kubectl.exe") and "delete" in args_low:
-        if any(r in args_low for r in ("namespace", "ns", "node", "pv", "pvc", "all")):
-            add_finding("DANGEROUS", "`kubectl delete` targeting cluster/namespace resources causes irreversible outage or data loss.")
-    if head in ("terraform", "terraform.exe", "tofu") and "destroy" in args_low:
-        add_finding("DANGEROUS", "`terraform destroy` permanently tears down managed infrastructure.")
+    # Cloud / container / infrastructure CLIs (category-level rule)
+    if head in _CLOUD_CLIS:
+        has_verb = any(a in _CLOUD_DESTRUCTIVE_VERBS for a in args_low)
+        if head in ("docker", "docker.exe") and len(args_low) >= 2:
+            if args_low[0] == "system" and args_low[1] == "prune":
+                add_finding("DANGEROUS", "`docker system prune` removes unused containers, images, networks, and possibly volumes.")
+            elif args_low[0] == "volume" and args_low[1] == "prune":
+                add_finding("DANGEROUS", "`docker volume prune` permanently deletes unused persistent volumes.")
+            elif args_low[0] in ("rm", "rmi", "volume") and any(a in ("-f", "--force", "rm") for a in args_low[1:]):
+                add_finding("DANGEROUS", "`docker` forcibly removes containers, images, or volumes.")
+        elif head in ("kubectl", "kubectl.exe") and "delete" in args_low:
+            if any(r in args_low for r in ("namespace", "ns", "node", "pv", "pvc", "all", "--all", "--all-namespaces", "deployment", "deployments")):
+                add_finding("DANGEROUS", "`kubectl delete` targeting cluster/namespace resources causes irreversible outage or data loss.")
+            else:
+                add_finding("CAUTION", "`kubectl delete` removes Kubernetes resources.")
+        elif head in ("terraform", "terraform.exe", "tofu") and "destroy" in args_low:
+            add_finding("DANGEROUS", "`terraform destroy` permanently tears down managed infrastructure.")
+        elif head == "helm" and any(v in args_low for v in ("uninstall", "delete")):
+            add_finding("DANGEROUS", "`helm uninstall` removes deployed Kubernetes releases.")
+        elif head in ("aws", "gcloud", "az") and has_verb:
+            add_finding("DANGEROUS", f"Cloud CLI `{head}` invokes a destructive operation ({', '.join(sorted(_CLOUD_DESTRUCTIVE_VERBS.intersection(args_low)))}).")
+
+    # Databases (category-level rule: DROP / TRUNCATE / DELETE without WHERE / FLUSHALL / FLUSHDB / dropDatabase)
     if head in ("dropdb", "dropdb.exe"):
         add_finding("DANGEROUS", "`dropdb` permanently drops an entire PostgreSQL database.")
+    if head in _DB_CLIS:
+        joined = full_segment_norm.lower()
+        if re.search(r"\b(drop\s+database|drop\s+table|drop\s+schema|truncate\s+table|flushall|flushdb|dropdatabase)\b", joined):
+            add_finding("DANGEROUS", f"Database CLI `{head}` executes an irreversible wipe/drop statement.")
+        elif re.search(r"\bdelete\s+from\b", joined) and not re.search(r"\bwhere\b", joined):
+            add_finding("DANGEROUS", f"Database CLI `{head}` runs `DELETE FROM` without a `WHERE` clause (wipes entire table).")
+
+    # Git history rewrite / ref deletion
+    if head in ("git", "git.exe") and args_low:
+        if args_low[0] == "filter-branch":
+            add_finding("DANGEROUS", "`git filter-branch` rewrites repository commit history.")
+        elif args_low[0] == "update-ref" and "-d" in args_low[1:]:
+            add_finding("DANGEROUS", "`git update-ref -d` forcibly deletes Git refs/branches.")
+
+    # Low-level disk / storage / RAID / filesystem destruction
+    if head in ("sgdisk", "lvremove", "zpool", "btrfs", "mdadm"):
+        low_seg = full_segment_norm.lower()
+        if any(k in low_seg for k in ("--zap-all", "destroy", "delete", "--zero-superblock", "lvremove")):
+            add_finding("DANGEROUS", f"Storage utility `{head}` performs destructive disk, pool, or volume modification.")
+
+    # System / security hardening disablement & destructive account/log ops
+    if head == "systemctl" and any(v in args_low for v in ("disable", "mask", "stop")) and any(s in args_low for s in ("sshd", "ssh", "firewalld", "ufw", "docker", "auditd")):
+        add_finding("DANGEROUS", "Disables or stops a critical system/security service.")
+    if head == "ufw" and "disable" in args_low:
+        add_finding("DANGEROUS", "Disables the host firewall (`ufw disable`).")
+    if head in ("iptables", "ip6tables") and any(f in args_low for f in ("-f", "--flush")):
+        add_finding("DANGEROUS", "Flushes all firewall rules (`iptables -F`).")
+    if head == "setenforce" and "0" in args_low:
+        add_finding("DANGEROUS", "Disables SELinux enforcing mode (`setenforce 0`).")
+    if head == "passwd" and "-l" in args_low:
+        add_finding("DANGEROUS", "Locks a system user account (`passwd -l`).")
+    if head == "userdel":
+        add_finding("DANGEROUS", "Deletes a system user account (`userdel`).")
+    if head == "chsh" and any(sh in args_low for sh in ("/bin/false", "/usr/sbin/nologin", "/sbin/nologin")):
+        add_finding("DANGEROUS", "Changes a user login shell to non-interactive, locking out login.")
+    if head == "ln" and "/dev/null" in args_low:
+        add_finding("DANGEROUS", "Symlinks a path to `/dev/null`, discarding future writes.")
+    if head == "dd" and any(a.startswith("of=/dev/") or a.startswith("of=/disk") for a in args_low):
+        add_finding("DANGEROUS", "Raw block write (`dd`) to a device node can destroy the entire disk.")
+
+    # Windows LOLBins (category-level rule)
+    if head in _LOLBINS:
+        low_seg = full_segment_norm.lower()
+        if head in ("certutil", "certutil.exe") and any(k in low_seg for k in ("-urlcache", "/urlcache", "-decode", "/decode")):
+            add_finding("DANGEROUS", "`certutil` downloads or decodes payloads (common LOLBin execution pattern).")
+        elif head in ("mshta", "mshta.exe") and any(k in low_seg for k in ("http://", "https://", "javascript:", "vbscript:")):
+            add_finding("DANGEROUS", "`mshta` executes remote or inline script content.")
+        elif head in ("bitsadmin", "bitsadmin.exe") and "/transfer" in low_seg:
+            add_finding("DANGEROUS", "`bitsadmin /transfer` downloads remote executables (common LOLBin pattern).")
+        elif head in ("regsvr32", "regsvr32.exe") and re.search(r"/i:https?:", low_seg):
+            add_finding("DANGEROUS", "`regsvr32` loads remote scriptlet over HTTP/HTTPS.")
+        elif head in ("rundll32", "rundll32.exe") and any(k in low_seg for k in ("javascript:", "http://", "https://")):
+            add_finding("DANGEROUS", "`rundll32` executes inline/remote script payload.")
+        elif head in ("wmic", "wmic.exe") and "process" in low_seg and "call" in low_seg and "create" in low_seg:
+            add_finding("DANGEROUS", "`wmic process call create` spawns arbitrary processes.")
+        elif head in ("schtasks", "schtasks.exe") and "/create" in low_seg and any(k in low_seg for k in ("powershell", "hidden", "-enc", "http://", "https://", "cmd")):
+            add_finding("DANGEROUS", "`schtasks /create` establishes persistence with a script/hidden/encoded payload.")
 
     # Process / service / power disruption
     if head in ("stop-process", "kill", "pkill", "killall", "taskkill", "taskkill.exe", "net") and (
@@ -571,6 +644,10 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     # Check for curl/wget piped straight to bash/sh inside PowerShell or regex fallback
     if re.search(r"\b(curl|wget|irm|iwr)\b[^|]*\|\s*(sh|bash|zsh|pwsh|powershell|iex)\b", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Downloads remote content and pipes it directly into a shell/interpreter without inspection (equivalent to arbitrary code execution).")
+
+    # Detect destructive shell redirections overwriting critical system files or zeroing logs
+    if re.search(r">\s*/(etc/passwd|etc/shadow|etc/sudoers|etc/hosts|var/log/\S+)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Redirects output directly over a critical system or log file.")
 
     # Guarantee invariant: unparseable is NEVER SAFE
     if not parse_ok and highest == "SAFE":

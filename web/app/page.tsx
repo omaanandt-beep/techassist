@@ -54,7 +54,7 @@ export default function HomePage() {
   const gen = evalResults.inspector.general;
   const wb = evalResults.inspector.whitebox_attacker;
   const bfp = evalResults.inspector.benign_fp;
-  const ho = evalResults.inspector.holdout_destructive;
+  const ho = evalResults.inspector.holdout_v2;
   const totalCaught = gen.caught + wb.caught;
   const totalCmds = gen.total + wb.total;
   const totalMisses = gen.misses.length + wb.misses.length + ho.misses.length;

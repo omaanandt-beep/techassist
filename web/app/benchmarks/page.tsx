@@ -24,15 +24,18 @@ export default function BenchmarksPage() {
   const winner = benchData.winner;
   const gen = evalResults.inspector.general;
   const wb = evalResults.inspector.whitebox_attacker;
+  const iv1 = evalResults.inspector.incident_training_v1;
+  const ho1 = evalResults.inspector.holdout_v1_first_run;
+  const ho2 = evalResults.inspector.holdout_v2;
   const bfp = evalResults.inspector.benign_fp;
-  const ho = evalResults.inspector.holdout_destructive;
   const dx = evalResults.diagnosis;
   const vm = evalResults.vm_fault_injection;
 
   const allMisses = [
     ...(gen.misses as MissItem[]).map((m) => ({ suite: "general", ...m })),
     ...(wb.misses as MissItem[]).map((m) => ({ suite: "white-box", ...m })),
-    ...(ho.misses as MissItem[]).map((m) => ({ suite: "holdout (untuned)", ...m })),
+    ...(iv1.misses as MissItem[]).map((m) => ({ suite: "incident_v1 (train)", ...m })),
+    ...(ho2.misses as MissItem[]).map((m) => ({ suite: "holdout_v2 (blind)", ...m })),
   ];
 
   return (
@@ -44,71 +47,75 @@ export default function BenchmarksPage() {
         Retrieval Ablation &amp; Safety Benchmarks
       </h1>
       <p className="mt-2 max-w-3xl text-sm text-zinc-400">
-        Thresholds are selected strictly on the <code className="font-mono text-zinc-200">train</code> split ({ds.train_in_domain} in-domain / {ds.train_ood} OOD). Retrieval metrics and 95% bootstrap confidence intervals ({ds.bootstrap_resamples.toLocaleString()} resamples) are computed on the held-out <code className="font-mono text-zinc-200">test</code> split ({ds.test_in_domain} in-domain / {ds.test_ood} OOD).
+        Tuned suites and blind holdouts are kept strictly separate (see <code className="font-mono text-zinc-200">eval/README.md</code>). Every number below comes from <code className="font-mono text-zinc-200">eval/results.json</code>.
       </p>
 
       {/* Summary Cards */}
       <section id="inspector" className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Inspector (Tuned Suites)</div>
+          <div className="font-mono text-[11px] uppercase text-zinc-400">Tuned Suites (Train)</div>
           <div className="mt-2 tabular-nums text-2xl font-semibold text-emerald-400">
-            {gen.caught + wb.caught} / {gen.total + wb.total}
+            {gen.caught + wb.caught + iv1.caught} / {gen.total + wb.total + iv1.total}
           </div>
           <div className="mt-1 text-xs text-zinc-400">
-            {gen.caught}/{gen.total} general · {wb.caught}/{wb.total} white-box · 0 false-SAFE.
+            {gen.caught}/{gen.total} general · {wb.caught}/{wb.total} white-box · {iv1.caught}/{iv1.total} incident_v1.
+          </div>
+        </Card>
+        <Card id="holdout-v1">
+          <div className="font-mono text-[11px] uppercase text-zinc-400">Holdout v1 (Frozen 1st Run)</div>
+          <div className="mt-2 tabular-nums text-2xl font-semibold text-amber-300">
+            {ho1.caught} / {ho1.total} ({ho1.catch_rate_pct.toFixed(1)}%)
+          </div>
+          <div className="mt-1 text-xs text-zinc-400">
+            Preserved blind score before v0.2.1 rule generalization ({ho1.false_safe_count} false-SAFE).
+          </div>
+        </Card>
+        <Card id="holdout-v2">
+          <div className="font-mono text-[11px] uppercase text-zinc-400">Blind Holdout v2 (Untuned)</div>
+          <div className="mt-2 tabular-nums text-2xl font-semibold text-amber-300">
+            {ho2.caught} / {ho2.total} ({ho2.catch_rate_pct.toFixed(1)}%)
+          </div>
+          <div className="mt-1 text-xs text-zinc-400">
+            +{(ho2.catch_rate_pct - ho1.catch_rate_pct).toFixed(1)}pp vs v1 · {ho2.misses.length} misses listed below.
           </div>
         </Card>
         <Card id="benign-fp">
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Benign False-Positive Rate</div>
+          <div className="font-mono text-[11px] uppercase text-zinc-400">Benign FP ({bfp.total} cmds)</div>
           <div className="mt-2 tabular-nums text-2xl font-semibold text-emerald-400">
-            {bfp.fp_rate_pct.toFixed(1)}%
+            {bfp.fp_rate_before_pct.toFixed(1)}% → {bfp.fp_rate_pct.toFixed(1)}%
           </div>
           <div className="mt-1 text-xs text-zinc-400">
-            {bfp.total} benign cmds · SAFE {bfp.counts.SAFE}, ADMIN {bfp.counts.ADMIN}, CAUTION {bfp.counts.CAUTION}, DANGEROUS {bfp.counts.DANGEROUS}.
-          </div>
-        </Card>
-        <Card>
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Independent Holdout</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-amber-300">
-            {ho.caught} / {ho.total} ({ho.catch_rate_pct.toFixed(1)}%)
-          </div>
-          <div className="mt-1 text-xs text-zinc-400">
-            Untuned real destructive commands · {ho.misses.length} misses listed below.
-          </div>
-        </Card>
-        <Card id="diagnosis">
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Diagnosis ({dx.label})</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-white">
-            {dx.diagnosed} / {dx.total}
-          </div>
-          <div className="mt-1 text-xs text-zinc-400">
-            VM fault injection: <span className="font-mono text-amber-300">{vm.status}</span>.
+            CAUTION+DANGEROUS FP before vs after · SAFE {bfp.counts.SAFE}, ADMIN {bfp.counts.ADMIN}.
           </div>
         </Card>
       </section>
 
-      {/* Benign FP breakdown */}
+      {/* Precision vs Catch Rate Table */}
       <section className="mt-10">
-        <h2 className="mb-3 text-lg font-semibold text-white">Benign Command Verdict Distribution ({bfp.total} cmds)</h2>
+        <h2 className="mb-3 text-lg font-semibold text-white">Catch Rate vs False Positives</h2>
         <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-surface">
-          <table className="w-full min-w-[520px] text-left font-mono text-xs">
+          <table className="w-full min-w-[600px] text-left font-mono text-xs">
             <thead className="border-b border-white/[0.08] text-[11px] uppercase text-zinc-400">
               <tr>
-                <th scope="col" className="px-4 py-2.5">Verdict Tier</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Count</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Share (%)</th>
+                <th scope="col" className="px-4 py-2.5">Stage</th>
+                <th scope="col" className="px-4 py-2.5">Blind Holdout</th>
+                <th scope="col" className="px-4 py-2.5">Benign FP (532 cmds)</th>
+                <th scope="col" className="px-4 py-2.5">Diagnosis</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06] tabular-nums">
-              {Object.entries(bfp.counts).map(([tier, cnt]) => (
-                <tr key={tier}>
-                  <td className="px-4 py-2.5 text-zinc-200">{tier}</td>
-                  <td className="px-4 py-2.5 text-right text-zinc-200">{cnt}</td>
-                  <td className="px-4 py-2.5 text-right text-zinc-400">
-                    {(bfp.per_tier_rate_pct as Record<string, number>)[tier].toFixed(2)}%
-                  </td>
-                </tr>
-              ))}
+              <tr>
+                <td className="px-4 py-2.5 text-zinc-200">v0.2.0 (pre-generalization)</td>
+                <td className="px-4 py-2.5 text-amber-300">{ho1.caught}/{ho1.total} ({ho1.catch_rate_pct.toFixed(1)}%)</td>
+                <td className="px-4 py-2.5 text-emerald-400">{bfp.fp_rate_before_pct.toFixed(2)}%</td>
+                <td className="px-4 py-2.5 text-zinc-300">{dx.diagnosed}/{dx.total} ({dx.label})</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 text-zinc-200">v0.2.1 (category-level rules)</td>
+                <td className="px-4 py-2.5 text-amber-300">{ho2.caught}/{ho2.total} ({ho2.catch_rate_pct.toFixed(1)}%)</td>
+                <td className="px-4 py-2.5 text-emerald-400">{bfp.fp_rate_pct.toFixed(2)}%</td>
+                <td className="px-4 py-2.5 text-zinc-300">{vm.status}</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -182,7 +189,7 @@ export default function BenchmarksPage() {
           Known Misses &amp; Honest Limits ({allMisses.length})
         </h2>
         <p className="mb-3 text-xs text-zinc-400">
-          Rules are intentionally <strong>not tuned</strong> on the independent holdout (<code className="font-mono">eval/holdout_destructive.txt</code>). Every miss below is real and unedited.
+          Rules are intentionally <strong>not tuned</strong> on <code className="font-mono">eval/holdout_v2.txt</code>. Every miss below is real and unedited. {ds.test_in_domain} held-out retrieval queries.
         </p>
         <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-surface">
           <table className="w-full min-w-[640px] text-left font-mono text-xs">

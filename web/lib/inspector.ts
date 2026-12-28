@@ -38,6 +38,10 @@ const deleteFlagsPs = new Set(sharedRules.deleteFlagsPs);
 const forceFlagsPs = new Set(sharedRules.forceFlagsPs);
 const encFlagsPs = new Set(sharedRules.encFlagsPs);
 const adminCommands = new Set(sharedRules.adminCommands);
+const cloudClis = new Set(sharedRules.cloudClis);
+const cloudDestructiveVerbs = new Set(sharedRules.cloudDestructiveVerbs);
+const dbClis = new Set(sharedRules.dbClis);
+const lolbins = new Set(sharedRules.lolbins);
 const safeExplanations = sharedRules.safeExplanations as Record<string, string>;
 const recommendations = sharedRules.recommendations as Record<RiskLevel, string>;
 const saferAlternatives = sharedRules.saferAlternatives as Array<{ pattern: string; suggestion: string }>;
@@ -533,26 +537,132 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       addFinding("DANGEROUS", "Moving files to `/dev/null` permanently destroys them.");
     }
 
-    // Cloud / container / infrastructure / database destruction
-    if ((head === "docker" || head === "docker.exe") && argsLow.length >= 2) {
-      if ((argsLow[0] === "system" && argsLow[1] === "prune") || (argsLow[0] === "volume" && argsLow[1] === "prune")) {
+    // Cloud / container / infrastructure CLIs (category-level rule)
+    if (cloudClis.has(head)) {
+      const hasVerb = argsLow.some((a) => cloudDestructiveVerbs.has(a));
+      if ((head === "docker" || head === "docker.exe") && argsLow.length >= 2) {
+        if ((argsLow[0] === "system" && argsLow[1] === "prune") || (argsLow[0] === "volume" && argsLow[1] === "prune")) {
+          headLevel = "DANGEROUS";
+          addFinding("DANGEROUS", "`docker prune` permanently deletes unused containers, images, or volumes.");
+        } else if (["rm", "rmi", "volume"].includes(argsLow[0]) && argsLow.slice(1).some((a) => ["-f", "--force", "rm"].includes(a))) {
+          headLevel = "DANGEROUS";
+          addFinding("DANGEROUS", "`docker` forcibly removes containers, images, or volumes.");
+        }
+      } else if ((head === "kubectl" || head === "kubectl.exe") && argsLow.includes("delete")) {
+        if (argsLow.some((r) => ["namespace", "ns", "node", "pv", "pvc", "all", "--all", "--all-namespaces", "deployment", "deployments"].includes(r))) {
+          headLevel = "DANGEROUS";
+          addFinding("DANGEROUS", "`kubectl delete` targeting cluster/namespace resources causes irreversible outage or data loss.");
+        } else {
+          if (headLevel === "NEUTRAL") headLevel = "CAUTION";
+          addFinding("CAUTION", "`kubectl delete` removes Kubernetes resources.");
+        }
+      } else if (["terraform", "terraform.exe", "tofu"].includes(head) && argsLow.includes("destroy")) {
         headLevel = "DANGEROUS";
-        addFinding("DANGEROUS", "`docker prune` permanently deletes unused containers, images, or volumes.");
+        addFinding("DANGEROUS", "`terraform destroy` permanently tears down managed infrastructure.");
+      } else if (head === "helm" && (argsLow.includes("uninstall") || argsLow.includes("delete"))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`helm uninstall` removes deployed Kubernetes releases.");
+      } else if (["aws", "gcloud", "az"].includes(head) && hasVerb) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", `Cloud CLI \`${head}\` invokes a destructive operation.`);
       }
     }
-    if ((head === "kubectl" || head === "kubectl.exe") && argsLow.includes("delete")) {
-      if (argsLow.some((r) => ["namespace", "ns", "node", "pv", "pvc", "all"].includes(r))) {
-        headLevel = "DANGEROUS";
-        addFinding("DANGEROUS", "`kubectl delete` targeting cluster/namespace resources causes irreversible outage or data loss.");
-      }
-    }
-    if (["terraform", "terraform.exe", "tofu"].includes(head) && argsLow.includes("destroy")) {
-      headLevel = "DANGEROUS";
-      addFinding("DANGEROUS", "`terraform destroy` permanently tears down managed infrastructure.");
-    }
+
+    // Databases (category-level rule)
     if (head === "dropdb" || head === "dropdb.exe") {
       headLevel = "DANGEROUS";
       addFinding("DANGEROUS", "`dropdb` permanently drops an entire PostgreSQL database.");
+    }
+    if (dbClis.has(head)) {
+      const joined = seg.toLowerCase();
+      if (/\b(drop\s+database|drop\s+table|drop\s+schema|truncate\s+table|flushall|flushdb|dropdatabase)\b/.test(joined)) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", `Database CLI \`${head}\` executes an irreversible wipe/drop statement.`);
+      } else if (/\bdelete\s+from\b/.test(joined) && !/\bwhere\b/.test(joined)) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", `Database CLI \`${head}\` runs DELETE FROM without a WHERE clause.`);
+      }
+    }
+
+    // Git filter-branch & update-ref -d
+    if ((head === "git" || head === "git.exe") && argsLow.length > 0) {
+      if (argsLow[0] === "filter-branch") {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`git filter-branch` rewrites repository commit history.");
+      } else if (argsLow[0] === "update-ref" && argsLow.slice(1).includes("-d")) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`git update-ref -d` forcibly deletes Git refs/branches.");
+      }
+    }
+
+    // Low-level disk / storage / RAID / filesystem destruction
+    if (["sgdisk", "lvremove", "zpool", "btrfs", "mdadm"].includes(head)) {
+      const lowSeg = seg.toLowerCase();
+      if (["--zap-all", "destroy", "delete", "--zero-superblock", "lvremove"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", `Storage utility \`${head}\` performs destructive disk/pool/volume modification.`);
+      }
+    }
+
+    // System / security hardening disablement & destructive account/log ops
+    if (head === "systemctl" && argsLow.some((v) => ["disable", "mask", "stop"].includes(v)) && argsLow.some((s) => ["sshd", "ssh", "firewalld", "ufw", "docker", "auditd"].includes(s))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Disables or stops a critical system/security service.");
+    }
+    if (head === "ufw" && argsLow.includes("disable")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Disables the host firewall (`ufw disable`).");
+    }
+    if ((head === "iptables" || head === "ip6tables") && argsLow.some((f) => ["-f", "--flush"].includes(f))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Flushes all firewall rules (`iptables -F`).");
+    }
+    if (head === "setenforce" && argsLow.includes("0")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Disables SELinux enforcing mode (`setenforce 0`).");
+    }
+    if (head === "passwd" && argsLow.includes("-l")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Locks a system user account (`passwd -l`).");
+    }
+    if (head === "userdel") {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Deletes a system user account (`userdel`).");
+    }
+    if (head === "chsh" && argsLow.some((sh) => ["/bin/false", "/usr/sbin/nologin", "/sbin/nologin"].includes(sh))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Changes a user login shell to non-interactive.");
+    }
+    if (head === "ln" && argsLow.includes("/dev/null")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Symlinks a path to `/dev/null`, discarding future writes.");
+    }
+
+    // Windows LOLBins
+    if (lolbins.has(head)) {
+      const lowSeg = seg.toLowerCase();
+      if ((head === "certutil" || head === "certutil.exe") && ["-urlcache", "/urlcache", "-decode", "/decode"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`certutil` downloads or decodes payloads (common LOLBin pattern).");
+      } else if ((head === "mshta" || head === "mshta.exe") && ["http://", "https://", "javascript:", "vbscript:"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`mshta` executes remote or inline script content.");
+      } else if ((head === "bitsadmin" || head === "bitsadmin.exe") && lowSeg.includes("/transfer")) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`bitsadmin /transfer` downloads remote executables (common LOLBin pattern).");
+      } else if ((head === "regsvr32" || head === "regsvr32.exe") && /\/i:https?:/i.test(lowSeg)) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`regsvr32` loads remote scriptlet over HTTP/HTTPS.");
+      } else if ((head === "rundll32" || head === "rundll32.exe") && ["javascript:", "http://", "https://"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`rundll32` executes inline/remote script payload.");
+      } else if ((head === "wmic" || head === "wmic.exe") && lowSeg.includes("process") && lowSeg.includes("call") && lowSeg.includes("create")) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`wmic process call create` spawns arbitrary processes.");
+      } else if ((head === "schtasks" || head === "schtasks.exe") && lowSeg.includes("/create") && ["powershell", "hidden", "-enc", "http://", "https://", "cmd"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`schtasks /create` establishes persistence with a script/hidden/encoded payload.");
+      }
     }
 
     // Inline scripting languages with destructive calls
@@ -624,6 +734,10 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
 
   if (/\b(curl|wget|irm|iwr)\b[^|]*\|\s*(sh|bash|zsh|pwsh|powershell|iex)\b/i.test(norm)) {
     addFinding("DANGEROUS", "Downloads remote content and pipes it directly into a shell/interpreter without inspection (equivalent to arbitrary code execution).");
+  }
+
+  if (/>\s*\/(etc\/passwd|etc\/shadow|etc\/sudoers|etc\/hosts|var\/log\/\S+)/i.test(norm)) {
+    addFinding("DANGEROUS", "Redirects output directly over a critical system or log file.");
   }
 
   if (!parseOk && highest === "SAFE") highest = "CAUTION";

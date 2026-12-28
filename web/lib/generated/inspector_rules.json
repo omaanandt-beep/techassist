@@ -23,6 +23,10 @@
     "sfc", "sfc.exe", "dism", "dism.exe", "chkdsk", "chkdsk.exe",
     "netsh", "netsh.exe", "mdsched", "mdsched.exe", "set-executionpolicy"
   ],
+  "cloudClis": ["aws", "gcloud", "az", "kubectl", "kubectl.exe", "terraform", "terraform.exe", "tofu", "docker", "docker.exe", "helm"],
+  "cloudDestructiveVerbs": ["delete", "delete-db-instance", "destroy", "terminate-instances", "terminate", "uninstall", "rm", "rmi", "prune", "purge", "filter-branch"],
+  "dbClis": ["psql", "mysql", "mariadb", "mongo", "mongosh", "redis-cli", "sqlite3"],
+  "lolbins": ["certutil", "certutil.exe", "mshta", "mshta.exe", "bitsadmin", "bitsadmin.exe", "regsvr32", "regsvr32.exe", "rundll32", "rundll32.exe", "wmic", "wmic.exe", "schtasks", "schtasks.exe"],
   "safeExplanations": {
     "ipconfig": "Reads or refreshes your network adapter IP and DNS cache.",
     "ping": "Tests network reachability and latency (read-only).",

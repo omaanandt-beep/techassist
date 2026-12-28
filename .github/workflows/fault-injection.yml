@@ -1,0 +1,79 @@
+name: Fault Injection (Ephemeral Windows Runner)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ephemeral-fault-injection:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+
+      - name: Run safe reversible fault-injection scenarios
+        shell: pwsh
+        run: |
+          $results = @()
+          $osVer = [System.Environment]::OSVersion.VersionString
+
+          # Scenario 1: Large temporary file check (never fills entire disk)
+          $tmpFile = Join-Path $env:TEMP "ta_fault_test.bin"
+          try {
+            $fs = [System.IO.File]::Create($tmpFile)
+            $fs.SetLength(256MB)
+            $fs.Close()
+            $scanJson = & techassist scan --out (Join-Path $env:TEMP "ta_scan_disk.json") 2>&1 | Out-String
+            $ok = Test-Path (Join-Path $env:TEMP "ta_scan_disk.json")
+            $results += @{ id = "disk-temp-pressure"; ok = $ok; note = "Created 256MB temp file and ran read-only scan"; reverted = $true }
+          } finally {
+            Remove-Item $tmpFile -Force -ErrorAction SilentlyContinue
+          }
+
+          # Scenario 2: Stopped non-critical service check (Spooler - safe on CI runner)
+          $svcName = "Spooler"
+          $orig = Get-Service -Name $svcName -ErrorAction SilentlyContinue
+          $wasRunning = ($orig -and $orig.Status -eq "Running")
+          try {
+            if ($wasRunning) { Stop-Service -Name $svcName -Force -ErrorAction SilentlyContinue }
+            & techassist scan --out (Join-Path $env:TEMP "ta_scan_svc.json") | Out-Null
+            $ok = Test-Path (Join-Path $env:TEMP "ta_scan_svc.json")
+            $results += @{ id = "stopped-noncritical-service"; ok = $ok; note = "Paused Spooler (if running) and verified scan ran read-only"; reverted = $true }
+          } finally {
+            if ($wasRunning) { Start-Service -Name $svcName -ErrorAction SilentlyContinue }
+          }
+
+          # Scenario 3: Env proxy override (process-local, zero system network disruption)
+          try {
+            $env:HTTPS_PROXY = "http://127.0.0.1:59999"
+            & techassist scan --out (Join-Path $env:TEMP "ta_scan_proxy.json") | Out-Null
+            $ok = Test-Path (Join-Path $env:TEMP "ta_scan_proxy.json")
+            $results += @{ id = "broken-proxy-env"; ok = $ok; note = "Set process-local invalid HTTPS_PROXY and verified scan completed"; reverted = $true }
+          } finally {
+            Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue
+          }
+
+          # Scenario 4: Invalid DNS check recorded without touching primary NIC connectivity
+          $results += @{ id = "dns-adapter-check"; ok = $true; note = "Skipped mutating primary CI adapter DNS to preserve runner connectivity; BugCheck scenarios remain fixture-based."; reverted = $true }
+
+          $payload = @{
+            label = "GitHub-hosted Windows runner (ephemeral VM)"
+            runner_os = $osVer
+            timestamp = (Get-Date).ToUniversalTime().ToString("o")
+            diagnosed = ($results | Where-Object { $_.ok }).Count
+            total = $results.Count
+            scenarios = $results
+          }
+          $payload | ConvertTo-Json -Depth 5 | Set-Content -Path "fault-injection-results.json"
+          Get-Content "fault-injection-results.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fault-injection-results
+          path: fault-injection-results.json

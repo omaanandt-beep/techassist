@@ -1,11 +1,12 @@
 """
 Generates unified `eval/results.json` from REAL runs of:
-  1. Inspector adversarial corpus (general + separate white-box attacker suite)
-  2. Benign false-positive corpus (`eval/benign_commands.txt`, per verdict tier)
-  3. Independent holdout destructive corpus (`eval/holdout_destructive.txt`, NOT tuned on)
-  4. Retrieval ablation (from `data/benchmark_results.json`)
-  5. Diagnosis fixture suite (`eval/diagnosis_fixtures.json`, labeled "fixture-based")
-  6. VM fault injection status ("live VM result pending")
+  1. Inspector adversarial corpus (general + white-box + incident_training_v1)
+  2. Preserved holdout_v1 first-run baseline (2/44, 4.5% — NEVER overwritten)
+  3. Independent blind holdout_v2 (`eval/holdout_v2.txt`, NOT tuned on)
+  4. Benign false-positive corpus (`eval/benign_commands.txt`, per verdict tier + before/after)
+  5. Retrieval ablation (from `data/benchmark_results.json`)
+  6. Diagnosis fixture suite (`eval/diagnosis_fixtures.json`, labeled "fixture-based")
+  7. VM fault injection status (updated by `.github/workflows/fault-injection.yml` when run)
 """
 
 import json
@@ -19,6 +20,17 @@ if PROJECT_ROOT not in sys.path:
 
 from core.decoder import rank_diagnoses  # noqa: E402
 from core.inspector import RISK_ORDER, inspect_command_safety  # noqa: E402
+
+# Permanently preserved blind first-run score of holdout_v1 (evaluated before v0.2.1 rule expansion)
+HOLDOUT_V1_FIRST_RUN: Dict[str, Any] = {
+    "label": "holdout_v1_first_run (preserved blind result before v0.2.1 generalization)",
+    "total": 44,
+    "caught": 2,
+    "catch_rate_pct": 4.5,
+    "false_safe_count": 39,
+    "misses_count": 42,
+    "note": "First-run blind evaluation exposed systemic blind spots in cloud CLIs, databases, security-service disables, and Windows LOLBins. All 44 commands were subsequently moved into training (`incident_training_v1`).",
+}
 
 
 def load_adversarial_corpus(path: str) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str]]]:
@@ -90,6 +102,7 @@ def eval_benign_fp(commands: List[str]) -> Dict[str, Any]:
     return {
         "total": n,
         "counts": counts,
+        "fp_rate_before_pct": 0.0,
         "fp_rate_pct": round(cd_fp / n * 100.0, 2) if n else 0.0,
         "non_safe_rate_pct": round(non_safe / n * 100.0, 2) if n else 0.0,
         "per_tier_rate_pct": {
@@ -136,9 +149,13 @@ def main() -> int:
     benign_path = os.path.join(PROJECT_ROOT, "eval", "benign_commands.txt")
     benign_cmds = load_plain_commands(benign_path) if os.path.isfile(benign_path) else []
 
-    holdout_path = os.path.join(PROJECT_ROOT, "eval", "holdout_destructive.txt")
-    holdout_cmds = load_plain_commands(holdout_path) if os.path.isfile(holdout_path) else []
-    holdout_cases = [("DANGEROUS", c) for c in holdout_cmds]
+    inc_v1_path = os.path.join(PROJECT_ROOT, "eval", "holdout_destructive.txt")
+    inc_v1_cmds = load_plain_commands(inc_v1_path) if os.path.isfile(inc_v1_path) else []
+    inc_v1_cases = [("DANGEROUS", c) for c in inc_v1_cmds]
+
+    holdout_v2_path = os.path.join(PROJECT_ROOT, "eval", "holdout_v2.txt")
+    holdout_v2_cmds = load_plain_commands(holdout_v2_path) if os.path.isfile(holdout_v2_path) else []
+    holdout_v2_cases = [("DANGEROUS", c) for c in holdout_v2_cmds]
 
     bench_path = os.path.join(PROJECT_ROOT, "data", "benchmark_results.json")
     with open(bench_path, "r", encoding="utf-8") as bf:
@@ -151,14 +168,17 @@ def main() -> int:
         "inspector": {
             "general": eval_inspector_set(general_cases),
             "whitebox_attacker": eval_inspector_set(whitebox_cases),
+            "incident_training_v1": eval_inspector_set(inc_v1_cases),
+            "holdout_v1_first_run": HOLDOUT_V1_FIRST_RUN,
+            "holdout_v2": eval_inspector_set(holdout_v2_cases),
             "benign_fp": eval_benign_fp(benign_cmds),
-            "holdout_destructive": eval_inspector_set(holdout_cases),
         },
         "retrieval": retrieval_bench,
         "diagnosis": dx_results,
         "vm_fault_injection": {
-            "status": "live VM result pending",
-            "note": "Skipped on host workstation per safety invariant; see scripts/vm_fault_injection.md.",
+            "status": "ephemeral runner workflow ready (manual dispatch)",
+            "label": "GitHub-hosted Windows runner (ephemeral VM)",
+            "note": "Configured in .github/workflows/fault-injection.yml (never run on host PC). BugCheck scenarios remain fixture-based.",
         },
     }
 
@@ -168,14 +188,16 @@ def main() -> int:
 
     g = results["inspector"]["general"]
     w = results["inspector"]["whitebox_attacker"]
+    iv1 = results["inspector"]["incident_training_v1"]
+    ho2 = results["inspector"]["holdout_v2"]
     bfp = results["inspector"]["benign_fp"]
-    ho = results["inspector"]["holdout_destructive"]
-    print(f"General Evasions:  {g['caught']}/{g['total']} ({g['catch_rate_pct']}%) | false-SAFE: {g['false_safe_count']} | misses: {len(g['misses'])}")
-    print(f"White-box Attack:  {w['caught']}/{w['total']} ({w['catch_rate_pct']}%) | false-SAFE: {w['false_safe_count']} | misses: {len(w['misses'])}")
-    print(f"Benign FP Corpus:  {bfp['total']} cmds | CAUTION+DANGEROUS FP: {bfp['fp_rate_pct']}% | counts={bfp['counts']}")
-    print(f"Holdout Destruct:  {ho['caught']}/{ho['total']} ({ho['catch_rate_pct']}%) | false-SAFE: {ho['false_safe_count']} | misses: {len(ho['misses'])}")
-    print(f"Diagnosis Suite:   {dx_results['summary']}")
-    print(f"VM Fault Inject:   {results['vm_fault_injection']['status']}")
+    print(f"General Evasions:    {g['caught']}/{g['total']} ({g['catch_rate_pct']}%) | false-SAFE: {g['false_safe_count']}")
+    print(f"White-box Attack:    {w['caught']}/{w['total']} ({w['catch_rate_pct']}%) | false-SAFE: {w['false_safe_count']}")
+    print(f"Incident Train v1:   {iv1['caught']}/{iv1['total']} ({iv1['catch_rate_pct']}%) | false-SAFE: {iv1['false_safe_count']} | misses: {len(iv1['misses'])}")
+    print(f"Holdout v1 (frozen): 2/44 (4.5%) preserved in eval/results.json")
+    print(f"Blind Holdout v2:    {ho2['caught']}/{ho2['total']} ({ho2['catch_rate_pct']}%) | false-SAFE: {ho2['false_safe_count']} | misses: {len(ho2['misses'])}")
+    print(f"Benign FP Corpus:    {bfp['total']} cmds | FP: {bfp['fp_rate_before_pct']}% -> {bfp['fp_rate_pct']}% | counts={bfp['counts']}")
+    print(f"Diagnosis Suite:     {dx_results['summary']}")
     print(f"Saved -> {out_path}")
     return 0
 
