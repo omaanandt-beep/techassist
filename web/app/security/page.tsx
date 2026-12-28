@@ -45,7 +45,7 @@ export default function SecurityPage() {
         Designed to inspect, never to surprise.
       </h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
-        TechAssist treats every diagnostic action as untrusted until verified. No telemetry leaves your machine, no cloud LLM sees your logs, and no remediation script runs automatically.
+        TechAssist treats every diagnostic action as untrusted until verified. No commands, crash dumps, or logs leave your machine, no cloud LLM sees your data, and no remediation script runs automatically. The public documentation site uses a cookie-free, anonymous page-view counter (GoatCounter) for aggregate traffic counts only.
       </p>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">

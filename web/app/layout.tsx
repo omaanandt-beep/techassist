@@ -91,6 +91,11 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          data-goatcounter="https://techassist.goatcounter.com/count"
+          async
+          src="https://gc.zgo.at/count.js"
+        />
       </head>
       <body className="min-h-screen overflow-x-clip bg-canvas font-sans text-ink antialiased">
         <a
