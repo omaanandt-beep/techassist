@@ -101,7 +101,7 @@ export default function BenchmarksPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <Badge className="mb-3 border-hairline-strong bg-accent text-accent-ink">
-        Reproducible Evaluation · v0.3.1 GTFOBins Allowlist Audit
+        Reproducible Evaluation · v0.3.2 (Audit: v0.3.1)
       </Badge>
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Retrieval Ablation &amp; Safety Benchmarks
@@ -115,28 +115,28 @@ export default function BenchmarksPage() {
         <code className="font-mono font-semibold text-ink">v1–v5</code>).
       </p>
 
-      {/* Summary Cards */}
+      {/* Summary Cards (First-Run Blind vs After-Tuning strictly separated) */}
       <section id="inspector" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <div className="font-mono text-[11px] font-semibold uppercase text-ink-muted">
-            Holdout False-SAFE (v1–v5)
+            First-Run (Blind) False-SAFE
           </div>
-          <div className="mt-2 tabular-nums font-display text-2xl font-bold text-[var(--verdict-safe-text)]">
-            {cmp.first_run_total_false_safe_v1_to_v5} → {totalFalseSafe}
+          <div className="mt-2 tabular-nums font-display text-2xl font-bold text-[var(--verdict-caution-text)]">
+            {cmp.first_run_total_false_safe_v1_to_v5} / {totalHoldoutCmds}
           </div>
           <div className="mt-1 text-xs text-ink-secondary">
-            First-run blind total vs v0.3.1 flag-hardened allowlist.
+            Un-tuned pre-audit baseline across holdouts v1–v5.
           </div>
         </Card>
         <Card>
           <div className="font-mono text-[11px] font-semibold uppercase text-ink-muted">
-            Flagged as Not-SAFE
+            After-Tuning False-SAFE
           </div>
-          <div className="mt-2 tabular-nums font-display text-2xl font-bold text-ink">
-            {totalNotSafe} / {totalHoldoutCmds}
+          <div className="mt-2 tabular-nums font-display text-2xl font-bold text-[var(--verdict-safe-text)]">
+            {totalFalseSafe} / {totalHoldoutCmds}
           </div>
           <div className="mt-1 text-xs text-ink-secondary">
-            100.0% across holdouts v1–v5 (0 falsely marked SAFE).
+            {totalNotSafe}/{totalHoldoutCmds} flagged not-SAFE (includes REVIEW).
           </div>
         </Card>
         <Card id="benign-fp">

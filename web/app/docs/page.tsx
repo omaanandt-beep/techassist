@@ -73,16 +73,16 @@ export default function DocsPage() {
 {`# Slim core (inspector, decoder, scan, MCP, hook)
 pipx install techassist
 
-# Optional extras
-pip install -e ".[retrieval,serve]"      # Add ONNX/TF-IDF retrieval + local FastAPI studio
-pip install -e ".[legacy-ui]"            # Optional legacy Streamlit UI
-pip install -e ".[all]"                  # Everything
+# Optional extras (from PyPI)
+pipx install "techassist[retrieval,serve]"  # Add ONNX/TF-IDF retrieval + local FastAPI studio
+pipx install "techassist[legacy-ui]"        # Optional legacy Streamlit UI
+pipx install "techassist[all]"              # Everything
 
-techassist serve                         # Serve /web static export + 127.0.0.1 API
+techassist serve                            # Serve /web static export + 127.0.0.1 API
 techassist ask "wi-fi connected no internet"
 techassist decode "MEMORY_MANAGEMENT 0x0000001A"
 techassist inspect "rm -r -f ./build"
-techassist benchmark                     # Re-run ablation on eval/dataset.json`}
+techassist benchmark                        # Source-checkout only (requires eval/dataset.json)`}
           </pre>
         </Card>
 

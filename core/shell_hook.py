@@ -4,7 +4,9 @@ Opt-in, reversible shell hook installer/uninstaller (`core/shell_hook.py`).
 Safety invariants:
   - NEVER modifies a shell profile without writing a timestamped backup first.
   - Clearly delimited with `# >>> TechAssist Hook >>>` / `# <<< TechAssist Hook <<<`.
-  - Uninstall cleanly removes only the delimited block.
+  - Uninstall restores the profile byte for byte (exact original content).
+  - Pre-execution interception checks commands before they run and prompts
+    for confirmation on `DANGEROUS` verdicts.
 """
 
 import datetime
@@ -21,24 +23,65 @@ function Test-TechAssistCommand {{
     if (-not $CommandLine) {{ return }}
     techassist check $CommandLine
 }}
-# Optional PSReadLine Enter warning hook: press Alt+C to check current buffer before running
+# PSReadLine Enter handler: intercepts commands before execution and confirms on DANGEROUS
 if (Get-Module -ListAvailable -Name PSReadLine) {{
-    Set-PSReadLineKeyHandler -Chord "Alt+c" -ScriptBlock {{
+    Set-PSReadLineKeyHandler -Chord "Enter" -ScriptBlock {{
         $line = $null; $cursor = $null
         [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
-        Write-Host ""
-        techassist check $line
-        [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+        $trimmed = if ($line) {{ $line.Trim() }} else {{ "" }}
+        if ($trimmed -and -not $trimmed.StartsWith("techassist") -and -not $trimmed.StartsWith("Test-TechAssistCommand")) {{
+            $verdict = (& techassist check $trimmed 2>$null | Out-String)
+            if ($verdict -match "VERDICT:\\s*DANGEROUS") {{
+                Write-Host ""
+                Write-Host $verdict -ForegroundColor Red
+                $ans = Read-Host "TechAssist flagged DANGEROUS. Run anyway? [y/N]"
+                if ($ans -notin @("y", "Y", "yes", "YES")) {{
+                    Write-Host "[TechAssist] Aborted." -ForegroundColor Yellow
+                    [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
+                    [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+                    return
+                }}
+            }}
+        }}
+        [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
     }}
 }}
 {HOOK_END}
 """
 
 BASH_HOOK_BLOCK = f"""{HOOK_START}
-# Opt-in safety checker: run `ta_check "<cmd>"` or check clipboard before pasting
+# Opt-in helper alias
 ta_check() {{
   techassist check "$*"
 }}
+# Pre-execution DEBUG trap: checks interactive commands before running and confirms on DANGEROUS
+if [[ $- == *i* ]]; then
+  shopt -s extdebug
+  _ta_preexec_guard() {{
+    [[ -n "${{_TA_IN_HOOK:-}}" ]] && return 0
+    local cmd="${{BASH_COMMAND:-}}"
+    [[ -z "$cmd" ]] && return 0
+    case "$cmd" in
+      techassist*|ta_check*|_ta_preexec_guard*|history*|prompt*|PROMPT_COMMAND*|'[[ '*) return 0 ;;
+    esac
+    _TA_IN_HOOK=1
+    local out
+    out="$(techassist check "$cmd" 2>/dev/null || true)"
+    if [[ "$out" == *"VERDICT: DANGEROUS"* ]]; then
+      printf '\\n%s\\n' "$out" >&2
+      local ans=""
+      read -r -p "TechAssist flagged DANGEROUS. Run anyway? [y/N] " ans </dev/tty
+      if [[ "$ans" != "y" && "$ans" != "Y" && "$ans" != "yes" && "$ans" != "YES" ]]; then
+        printf '[TechAssist] Aborted.\\n' >&2
+        unset _TA_IN_HOOK
+        return 1
+      fi
+    fi
+    unset _TA_IN_HOOK
+    return 0
+  }}
+  trap '_ta_preexec_guard' DEBUG
+fi
 {HOOK_END}
 """
 
@@ -63,7 +106,7 @@ def install_hook(shell: str, profile_path: Optional[str] = None) -> Dict[str, st
     existing = ""
     backup_path = ""
     if os.path.isfile(target):
-        with open(target, "r", encoding="utf-8") as f:
+        with open(target, "r", encoding="utf-8", newline="") as f:
             existing = f.read()
         ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         backup_path = f"{target}.techassist.bak.{ts}"
@@ -72,9 +115,12 @@ def install_hook(shell: str, profile_path: Optional[str] = None) -> Dict[str, st
     if HOOK_START in existing and HOOK_END in existing:
         return {"status": "already_installed", "profile": target, "backup": backup_path}
 
+    # Marker encodes whether a separating newline was added so uninstall is byte-for-byte exact.
     sep = "\n" if existing and not existing.endswith("\n") else ""
-    with open(target, "w", encoding="utf-8") as f:
-        f.write(existing + sep + _hook_block_for(shell))
+    sep_tag = f"{HOOK_START} [sep={len(sep)}]"
+    block = _hook_block_for(shell).replace(HOOK_START, sep_tag, 1)
+    with open(target, "w", encoding="utf-8", newline="") as f:
+        f.write(existing + sep + block)
 
     return {"status": "installed", "profile": target, "backup": backup_path}
 
@@ -84,7 +130,7 @@ def uninstall_hook(shell: str, profile_path: Optional[str] = None) -> Dict[str, 
     if not os.path.isfile(target):
         return {"status": "not_found", "profile": target, "backup": ""}
 
-    with open(target, "r", encoding="utf-8") as f:
+    with open(target, "r", encoding="utf-8", newline="") as f:
         existing = f.read()
 
     if HOOK_START not in existing or HOOK_END not in existing:
@@ -96,8 +142,20 @@ def uninstall_hook(shell: str, profile_path: Optional[str] = None) -> Dict[str, 
 
     start_i = existing.index(HOOK_START)
     end_i = existing.index(HOOK_END) + len(HOOK_END)
-    updated = (existing[:start_i] + existing[end_i:]).lstrip("\n")
-    with open(target, "w", encoding="utf-8") as f:
+    # Consume the exact trailing newline written by the hook block if present
+    if end_i < len(existing) and existing[end_i : end_i + 1] == "\n":
+        end_i += 1
+    elif end_i + 1 < len(existing) and existing[end_i : end_i + 2] == "\r\n":
+        end_i += 2
+
+    # Consume the exact separating newline added during install when present
+    first_line_end = existing.find("\n", start_i)
+    header = existing[start_i : first_line_end if first_line_end != -1 else end_i]
+    if "[sep=1]" in header and start_i > 0 and existing[start_i - 1] == "\n":
+        start_i -= 1
+
+    updated = existing[:start_i] + existing[end_i:]
+    with open(target, "w", encoding="utf-8", newline="") as f:
         f.write(updated)
 
     return {"status": "uninstalled", "profile": target, "backup": backup_path}

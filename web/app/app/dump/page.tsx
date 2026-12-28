@@ -39,7 +39,7 @@ export default function DumpPage() {
         Client-Side Only · Zero Upload
       </Badge>
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
-        Drop a Crash Dump (.dmp)
+        Inspect a Crash Dump (.dmp)
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-ink-secondary">
         Inspect Windows <code className="font-mono font-semibold text-ink">MDMP</code> or <code className="font-mono font-semibold text-ink">PAGEDU64</code> minidump headers locally in your browser to extract the bugcheck code and module list.
@@ -48,7 +48,7 @@ export default function DumpPage() {
       <div className="mt-4 flex items-start gap-2.5 rounded-md border border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] px-4 py-3 text-sm text-[var(--verdict-safe-text)]">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="wrap-anywhere">
-          <strong>Privacy guarantee:</strong> Your dump file never leaves your device. Only the first 16 MB are read in browser memory via <code className="font-mono font-semibold">File.arrayBuffer()</code>.
+          <strong>Privacy guarantee:</strong> Your dump file never leaves your device. Only the first 16 MB are read in browser memory via <code className="font-mono font-semibold">File.arrayBuffer()</code>. The status banner probe checks <code className="font-mono font-semibold">127.0.0.1:8000/health</code> strictly on your own machine and never uploads any file.
         </span>
       </div>
 

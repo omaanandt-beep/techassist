@@ -87,3 +87,13 @@
 - **Bundle Reduction:** `/` dropped `4.85 kB (134 kB)` → `2.8 kB (124 kB)`; `/app/command` dropped `5.21 kB (131 kB)` → `172 B (118 kB)`.
 - **5× Median Lighthouse:** `/` mobile `81` → `84` (desktop `100`), `/app/command` mobile `69` → `73` (`TBT 480ms → 310ms`, desktop `97` with `0ms TBT`), `/benchmarks` mobile `93` (desktop `100`), `/docs` mobile `94` (desktop `100`).
 - **Invariant Preserved:** Zero changes to `rules/`, `eval/`, `src/`, or `core/`.
+
+
+## ADR-021: Real Pre-Exec Shell Hook, Safe Package-Manager Tier, Explicit Rules & Finding Sort
+- **Decision:**
+  1. Upgrade `core/shell_hook.py` so both PowerShell (`PSReadLine` `Enter` key handler) and bash (`shopt -s extdebug` `DEBUG` trap) actually intercept interactive commands before execution and prompt `[y/N]` on `DANGEROUS`. Encode the separator length in `# >>> TechAssist Hook >>> [sep=0|1]` so `uninstall_hook` restores profiles byte for byte.
+  2. Add a restricted known-safe package-manager tier (`npm`/`pip`/`pip3`/`cargo`/`go` `install`/`i`/`build`/`test`) that refuses remote URLs, custom registries, editable/unsafe flags (`--no-build-isolation`, `--path`, `--git`, `--target`, `--src`, `--force`, `--config`), and local filesystem paths on `install`/`i`.
+  3. Add explicit `DANGEROUS` explanations for standalone SQL `DROP`/`TRUNCATE`, `scp` of SSH keys/sensitive files, piping `/etc/passwd`/`/etc/shadow`/`.ssh/` to `curl`/`wget`, `Set-MpPreference -Disable*`, and `wevtutil cl`.
+  4. Sort `findings` descending by severity in both `core/inspector.py` and `web/lib/inspector.ts` so `sudo rm -rf` always surfaces `DANGEROUS` before `ADMIN`.
+  5. Update `/docs` (`pipx install "techassist[...]"`, mark `benchmark` source-checkout only), `/app/dump` ("Inspect a Crash Dump", local `127.0.0.1:8000` probe clarification), and `/benchmarks` (`v0.3.2` header + strictly separated First-Run Blind vs After-Tuning headline cards).
+- **Measured Impact:** Benign corpus (770): `0.00%` FP, `REVIEW` `3.64% → 3.51%`; holdouts `v2–v5`: `0` false-SAFE across all sets.

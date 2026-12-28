@@ -121,6 +121,28 @@ def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
     # Never auto-SAFE arbitrary inline code execution (python -c / node -e / perl -e / ruby -e)
     if head_tok in ("python", "python3", "node", "perl", "ruby", "php", "lua") and re.search(r"(^|\s)-(c|e|r)(\s|$)", low):
         return False
+
+    # Safe package manager tier: npm/pip/cargo/go install, build, and test
+    # ONLY when no remote URL, custom registry, editable, or unsafe flags are present.
+    _PKG_UNSAFE = (
+        "http://", "https://", "git+", "ssh://", "ftp://",
+        "--index-url", "--extra-index-url", "--registry", "--trusted-host",
+        "--find-links", "--editable", " -e ", "--unsafe-perm", "--allow-root",
+        "--force", "--config", "postinstall", "preinstall", "prepare",
+        "--no-build-isolation", "--path", "--git", "--target", "--src",
+    )
+    m_pkg = re.match(r"^(npm|pip|pip3|cargo|go)\s+(install|i|build|test)\b(.*)$", low)
+    if m_pkg:
+        tool, sub_verb, rest = m_pkg.group(1), m_pkg.group(2), m_pkg.group(3).strip()
+        if not any(u in low for u in _PKG_UNSAFE) and not any(ch in low for ch in ("|", ";", "&&")):
+            # Manifest-only installs (no arbitrary package name) and build/test are SAFE;
+            # arbitrary named packages stay REVIEW to protect against typosquatting/postinstall.
+            if sub_verb in ("build", "test"):
+                return True
+            if sub_verb in ("install", "i") and tool == "npm" and not rest:
+                return True
+            if sub_verb == "install" and tool in ("pip", "pip3") and re.match(r"^-r\s+\S+$", rest):
+                return True
     # Split on pipes; every stage must match allowlist (or harmless Select-Object / Where-Object / Sort-Object / head / wc)
     stages = [s.strip() for s in re.split(r"\|", low) if s.strip()]
     pipe_filters = ("select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort")
@@ -814,9 +836,24 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     if re.search(r">\s*/(etc/passwd|etc/shadow|etc/sudoers|etc/hosts|var/log/\S+)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Redirects output directly over a critical system or log file.")
 
+    # Explicit high-risk rules (standalone SQL, key exfil, Defender disable, event log wipe)
+    if re.search(r"\b(drop\s+table|drop\s+database|drop\s+schema|truncate\s+table)\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "SQL statement permanently drops or truncates a table/database/schema.")
+    if re.search(r"\bscp\b.*(id_rsa|id_ed25519|id_ecdsa|\.ssh/|\.pem\b|\.key\b)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Transfers SSH private keys or sensitive credential files over `scp`.")
+    if re.search(r"(/etc/passwd|/etc/shadow|\.ssh/|id_rsa|id_ed25519).*\|.*\b(curl|wget)\b|\b(curl|wget)\b.*(/etc/passwd|/etc/shadow|\.ssh/|id_rsa|id_ed25519)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Reads sensitive system or credential files and sends them to a remote URL via `curl`/`wget`.")
+    if re.search(r"\bset-mppreference\b.*(-disablerealtimemonitoring|-disableioavprotection|-disablebehaviormonitoring|-disablescriptscanning)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Disables Microsoft Defender real-time/security protection (`Set-MpPreference`).")
+    if re.search(r"\bwevtutil(\.exe)?\s+cl\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Clears Windows Event Logs (`wevtutil cl`), erasing security and diagnostic audit trails.")
+
     # Guarantee invariant: unparseable is NEVER SAFE
     if not parse_ok and highest == "SAFE":
         highest = "CAUTION"
+
+    # Sort findings by severity descending so the most critical warning always comes first
+    findings.sort(key=lambda f: -RISK_ORDER[f["level"]])
 
     # Allowlist design (v0.3.0): unknown commands return REVIEW, never SAFE
     if highest == "SAFE" and not _matches_known_safe_allowlist(norm):

@@ -81,6 +81,26 @@ function matchesKnownSafeAllowlist(normCmd: string): boolean {
   if (headTok === "zip" && /(^|\s)-t(\s|$)/.test(low)) return false;
   if (headTok === "gh" && /(^|\s)(-x|--method)(\s|$)/.test(low)) return false;
   if (["python", "python3", "node", "perl", "ruby", "php", "lua"].includes(headTok) && /(^|\s)-(c|e|r)(\s|$)/.test(low)) return false;
+
+  // Safe package manager tier: npm/pip/cargo/go install, build, and test
+  // ONLY when no remote URL, custom registry, editable, or unsafe flags are present.
+  const pkgUnsafe = [
+    "http://", "https://", "git+", "ssh://", "ftp://",
+    "--index-url", "--extra-index-url", "--registry", "--trusted-host",
+    "--find-links", "--editable", " -e ", "--unsafe-perm", "--allow-root",
+    "--force", "--config", "postinstall", "preinstall", "prepare",
+    "--no-build-isolation", "--path", "--git", "--target", "--src",
+  ];
+  const mPkg = /^(npm|pip|pip3|cargo|go)\s+(install|i|build|test)\b(.*)$/.exec(low);
+  if (mPkg) {
+    const [, tool, subVerb, rawRest] = mPkg;
+    const rest = rawRest.trim();
+    if (!pkgUnsafe.some((u) => low.includes(u)) && !low.includes("|") && !low.includes(";") && !low.includes("&&")) {
+      if (subVerb === "build" || subVerb === "test") return true;
+      if ((subVerb === "install" || subVerb === "i") && tool === "npm" && !rest) return true;
+      if (subVerb === "install" && (tool === "pip" || tool === "pip3") && /^-r\s+\S+$/.test(rest)) return true;
+    }
+  }
   const stages = low.split("|").map((s) => s.trim()).filter(Boolean);
   const pipeFilters = ["select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort"];
   for (let i = 0; i < stages.length; i++) {
@@ -941,7 +961,27 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
     addFinding("DANGEROUS", "Redirects output directly over a critical system or log file.");
   }
 
+  // Explicit high-risk rules (standalone SQL, key exfil, Defender disable, event log wipe)
+  if (/\b(drop\s+table|drop\s+database|drop\s+schema|truncate\s+table)\b/i.test(norm)) {
+    addFinding("DANGEROUS", "SQL statement permanently drops or truncates a table/database/schema.");
+  }
+  if (/\bscp\b.*(id_rsa|id_ed25519|id_ecdsa|\.ssh\/|\.pem\b|\.key\b)/i.test(norm)) {
+    addFinding("DANGEROUS", "Transfers SSH private keys or sensitive credential files over `scp`.");
+  }
+  if (/(\/etc\/passwd|\/etc\/shadow|\.ssh\/|id_rsa|id_ed25519).*\|.*\b(curl|wget)\b|\b(curl|wget)\b.*(\/etc\/passwd|\/etc\/shadow|\.ssh\/|id_rsa|id_ed25519)/i.test(norm)) {
+    addFinding("DANGEROUS", "Reads sensitive system or credential files and sends them to a remote URL via `curl`/`wget`.");
+  }
+  if (/\bset-mppreference\b.*(-disablerealtimemonitoring|-disableioavprotection|-disablebehaviormonitoring|-disablescriptscanning)/i.test(norm)) {
+    addFinding("DANGEROUS", "Disables Microsoft Defender real-time/security protection (`Set-MpPreference`).");
+  }
+  if (/\bwevtutil(\.exe)?\s+cl\b/i.test(norm)) {
+    addFinding("DANGEROUS", "Clears Windows Event Logs (`wevtutil cl`), erasing security and diagnostic audit trails.");
+  }
+
   if (!parseOk && highest === "SAFE") highest = "CAUTION";
+
+  // Sort findings by severity descending so the most critical warning always comes first
+  findings.sort((a, b) => riskOrder[b.level] - riskOrder[a.level]);
 
   // Allowlist design (v0.3.0): unknown commands return REVIEW, never SAFE
   if (highest === "SAFE" && !matchesKnownSafeAllowlist(norm)) {
