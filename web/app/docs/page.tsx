@@ -61,8 +61,15 @@ export default function DocsPage() {
 
       <div className="mt-8 space-y-6">
         <Card>
-          <h2 className="font-display text-lg font-bold text-ink">CLI Commands</h2>
-          <pre className="mt-3 overflow-x-auto rounded-md border border-hairline bg-canvas p-4 font-mono text-xs leading-6 text-ink">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold text-ink">CLI Commands</h2>
+            <span className="font-mono text-[11px] text-ink-muted md:hidden">Scroll →</span>
+          </div>
+          <pre
+            tabIndex={0}
+            aria-label="TechAssist CLI commands"
+            className="mt-3 overflow-x-auto rounded-md border border-hairline bg-canvas p-4 font-mono text-xs leading-6 text-ink"
+          >
 {`# Slim core (inspector, decoder, scan, MCP, hook)
 pipx install techassist
 
@@ -141,8 +148,15 @@ techassist benchmark                     # Re-run ablation on eval/dataset.json`
         </Card>
 
         <Card>
-          <h2 className="font-display text-lg font-bold text-ink">MCP Server &amp; Shell Hook</h2>
-          <pre className="mt-3 overflow-x-auto rounded-md border border-hairline bg-canvas p-4 font-mono text-xs leading-6 text-ink">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold text-ink">MCP Server &amp; Shell Hook</h2>
+            <span className="font-mono text-[11px] text-ink-muted md:hidden">Scroll →</span>
+          </div>
+          <pre
+            tabIndex={0}
+            aria-label="MCP server and shell hook configuration"
+            className="mt-3 overflow-x-auto rounded-md border border-hairline bg-canvas p-4 font-mono text-xs leading-6 text-ink"
+          >
 {`// Claude Code / Cursor / Antigravity MCP config
 {
   "mcpServers": {

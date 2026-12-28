@@ -13,7 +13,7 @@ function clientRedact(text: string): { out: string; count: number } {
     [/\b(ghp|gho|github_pat)_[A-Za-z0-9_]{20,}\b/g, "[REDACTED_GITHUB_TOKEN]"],
     [/\bAKIA[0-9A-Z]{16}\b/g, "[REDACTED_AWS_KEY]"],
     [/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "[REDACTED_EMAIL]"],
-    [/(password|token|secret|api_key)\s*([=:])\s*['"]?[^\s'",;&]+['"]?/gi, "$1$2[REDACTED]"],
+    [/(password|token|secret|api_key)\s*([=:])\s*['"]?(?!\[REDACTED)[^\s'",;&]+['"]?/gi, "$1$2[REDACTED]"],
     [/(C:\\Users\\)([^\\/\r\n"]+)/gi, "$1[USER]"],
   ];
   let out = text;

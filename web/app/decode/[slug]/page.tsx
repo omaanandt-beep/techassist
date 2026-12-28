@@ -33,6 +33,16 @@ export function generateMetadata({ params }: { params: Promise<{ slug: string }>
   });
 }
 
+function sigSeverityBadge(severity: string) {
+  if (severity === "Critical")
+    return "border-[var(--verdict-dangerous-border)] bg-[var(--verdict-dangerous-bg)] text-[var(--verdict-dangerous-text)]";
+  if (severity === "High")
+    return "border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]";
+  if (severity === "Medium")
+    return "border-[var(--verdict-admin-border)] bg-[var(--verdict-admin-bg)] text-[var(--verdict-admin-text)]";
+  return "border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]";
+}
+
 export default async function SignaturePage({
   params,
 }: {
@@ -69,12 +79,12 @@ export default async function SignaturePage({
         <Badge className="border-hairline-strong bg-accent text-accent-ink">
           {sig.category}
         </Badge>
-        <Badge className="border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]">
+        <Badge className={sigSeverityBadge(sig.severity)}>
           {sig.severity}
         </Badge>
       </div>
 
-      <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl wrap-anywhere">
+      <h1 className="mt-3 break-words font-display text-2xl font-bold tracking-tight text-ink sm:text-4xl">
         {sig.name}
       </h1>
 

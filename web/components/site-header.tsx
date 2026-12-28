@@ -73,11 +73,11 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           {insideApp && (
             <span
-              className="hidden items-center gap-1.5 rounded-full border border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--verdict-safe-text)] sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-full border border-hairline bg-elevated px-3 py-1 font-mono text-[11px] font-semibold text-ink-secondary sm:inline-flex"
               title="Runs locally in your browser or on 127.0.0.1 — zero cloud LLM calls"
             >
               <WifiOff className="h-3 w-3" aria-hidden="true" />
-              Local
+              Zero cloud
             </span>
           )}
 

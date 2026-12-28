@@ -55,7 +55,7 @@ export default function AskPage() {
           id="ask-query-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="e.g. Wi-Fi connected but no internet, git merge conflict..."
+          placeholder="e.g. Wi-Fi has no internet"
           className="min-h-[44px] flex-1 rounded-sm border-2 border-hairline-strong bg-surface px-4 py-2.5 text-[16px] text-ink placeholder:text-ink-muted focus:border-accent-border focus:outline-none sm:text-sm"
         />
         <Button type="submit" disabled={loading || !query.trim()} className="shrink-0">
