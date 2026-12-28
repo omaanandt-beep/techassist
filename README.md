@@ -43,7 +43,7 @@ Evaluated via `python -m eval.run_eval` on **150 FAQs (701 indexed phrasings acr
 | Holdout v1 (44 cmds) | **2 / 44 (4.5%)** `first run (blind)` | `after tuning (no longer blind)`: **44/44** · false-SAFE `39 → 0` |
 | Holdout v2 (52 cmds) | **10 / 52 (19.2%)** `first run (blind)` | Allowlist v0.3.0: **`0` false-SAFE** (`35` REVIEW, `16` DANGEROUS/CAUTION) |
 | Holdout v3 (62 cmds) | **3 / 62 (4.8%)** `first run (blind)` | `after tuning (no longer blind)`: **`0` false-SAFE** (`11` REVIEW, `51` DANGEROUS/CAUTION) |
-| Holdout v4 (62 cmds) | **10 / 62 (16.1%)** `first run (blind)` | Allowlist v0.3.0: **`0` false-SAFE** (`52` REVIEW, `10` DANGEROUS/CAUTION) |
+| Holdout v4 (62 cmds) | **10 / 62 (16.1%)** `first run (blind)` | `after tuning (no longer blind)`: **`0` false-SAFE** (`37` REVIEW, `25` DANGEROUS/CAUTION) |
 | Benign Corpus Audit (770 cmds: 78 trivial / 692 non-trivial) | **0.00% FP · 1.69% REVIEW** | `SAFE: 752`, `ADMIN: 5`, `REVIEW: 13`, `CAUTION: 0`, `DANGEROUS: 0` |
 | Diagnosis Fault Scenarios (fixture-based) | **10 / 10** | Labeled `fixture-based` (`eval/diagnosis_fixtures.json`) |
 | Ephemeral Windows Runner Fault Injection | **4 / 4 passed** | `Microsoft Windows NT 10.0.26100.0` (run [`52273138442`](https://github.com/omaanandt-beep/techassist/actions/runs/52273138442)); BugCheck scenarios are fixture-based |

@@ -135,7 +135,7 @@ export default function HomePage() {
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[11px] text-zinc-400">
             <span>
-              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · Holdout v4 (blind): 0 false-SAFE (was {ho4First.false_safe_count}) · REVIEW rate: {bfp.review_rate_pct.toFixed(2)}%
+              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · Holdout v4 (after tuning): 0 false-SAFE (1st run blind had {ho4First.false_safe_count}) · REVIEW rate: {bfp.review_rate_pct.toFixed(2)}%
             </span>
             <Link
               href="/benchmarks/#misses"

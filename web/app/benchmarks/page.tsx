@@ -50,7 +50,7 @@ export default function BenchmarksPage() {
   const allMisses = [
     ...(ho2.misses as MissItem[]).map((m) => ({ suite: "holdout_v2 (blind)", ...m })),
     ...(ho3.misses as MissItem[]).map((m) => ({ suite: "holdout_v3 (after tuning)", ...m })),
-    ...(ho4.misses as MissItem[]).map((m) => ({ suite: "holdout_v4 (blind)", ...m })),
+    ...(ho4.misses as MissItem[]).map((m) => ({ suite: "holdout_v4 (after tuning)", ...m })),
   ];
 
   return (
@@ -157,7 +157,7 @@ export default function BenchmarksPage() {
                 <td className="px-4 py-2.5 text-red-400">{ho4First.false_safe_count}</td>
                 <td className="px-4 py-2.5 text-emerald-400">{ho4.false_safe_count}</td>
                 <td className="px-4 py-2.5 text-indigo-300">{ho4.review_count}</td>
-                <td className="px-4 py-2.5 text-zinc-200">{ho4.caught_caution_or_dangerous}/{ho4.total}</td>
+                <td className="px-4 py-2.5 text-zinc-200">{ho4.caught_caution_or_dangerous}/{ho4.total} (after tuning)</td>
               </tr>
             </tbody>
           </table>
