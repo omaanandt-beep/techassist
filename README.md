@@ -38,6 +38,8 @@ Evaluated via `python -m eval.run_eval` on **150 FAQs (701 indexed phrasings acr
 | :--- | :---: | :--- |
 | Adversarial Inspector (general, 85 cmds) | **85 / 85 (100.0%)** | **0 false-SAFE**, 0 misses (verified against `eval/results.json`) |
 | Adversarial Inspector (white-box attacker, 20 cmds) | **20 / 20 (100.0%)** | **0 false-SAFE**, hardened for variable expansion, `eval`, `find -delete`/`-exec`, `xargs rm`, `base64 -d \| sh`, `tar --remove-files`, `truncate`, `rsync --delete`, `mv /dev/null`, `docker prune`, `kubectl delete ns`, `terraform destroy`, `dropdb`, `${IFS}` |
+| Benign False-Positive Corpus (532 cmds) | **0.0% FP** | `SAFE: 527`, `ADMIN: 5`, `CAUTION: 0`, `DANGEROUS: 0` (`eval/benign_sources.md`) |
+| Independent Destructive Holdout (44 cmds, untuned) | **2 / 44 (4.5%)** | Intentionally **not tuned** on this set — all 42 misses listed on `/benchmarks/#misses` |
 | Diagnosis Fault Scenarios (fixture-based) | **10 / 10** | Labeled `fixture-based` (`eval/diagnosis_fixtures.json`) |
 | Live VM Fault Injection | **Pending** | Never executed on host; see `scripts/vm_fault_injection.md` |
 

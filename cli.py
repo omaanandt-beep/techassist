@@ -185,6 +185,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_cf = sub.add_parser("check-file", help="Scan a script, Dockerfile, workflow, or Markdown file")
     p_cf.add_argument("path", help="File path to scan")
     p_cf.add_argument("--fail-on-dangerous", action="store_true", help="Exit 1 if any DANGEROUS finding is present")
+    p_cf.add_argument("--sarif", action="store_true", help="Output findings in SARIF 2.1.0 JSON format")
+    p_cf.add_argument("--policy", default=None, help="Optional .techassist.yml policy file")
+
+    sub.add_parser("mcp", help="Run stdio MCP server (check_command, check_blob, decode_error)")
+
+    p_hook = sub.add_parser("hook", help="Opt-in, reversible shell safety hook (backs up profile first)")
+    p_hook.add_argument("action", choices=["install", "uninstall"], help="Install or uninstall hook")
+    p_hook.add_argument("--shell", choices=["powershell", "bash", "zsh"], default="powershell", help="Target shell")
+    p_hook.add_argument("--profile", default=None, help="Optional explicit profile path")
 
     p_ask = sub.add_parser("ask", help="Search the FAQ knowledge base or decode an error")
     p_ask.add_argument("query", nargs="+", help="Question or error text")
@@ -207,7 +216,27 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.subcommand in ("check", "inspect"):
         return cmd_check(" ".join(args.command))
     if args.subcommand == "check-file":
+        if args.sarif or args.policy:
+            from core.policy import apply_policy, load_policy
+            from core.sarif import findings_to_sarif
+            findings = scan_file(args.path)
+            if args.policy:
+                pol = load_policy(args.policy)
+                for item in findings:
+                    item["level"] = apply_policy(item.get("command", ""), item.get("level", "SAFE"), pol)
+            if args.sarif:
+                print(json.dumps(findings_to_sarif(findings), indent=2))
+                return 1 if args.fail_on_dangerous and any(f["level"] == "DANGEROUS" for f in findings) else 0
+            return 1 if args.fail_on_dangerous and any(f["level"] == "DANGEROUS" for f in findings) else 0
         return cmd_check_file(args.path, fail_on_dangerous=args.fail_on_dangerous)
+    if args.subcommand == "mcp":
+        from core.mcp_server import serve_stdio
+        return serve_stdio()
+    if args.subcommand == "hook":
+        from core.shell_hook import install_hook, uninstall_hook
+        res = install_hook(args.shell, profile_path=args.profile) if args.action == "install" else uninstall_hook(args.shell, profile_path=args.profile)
+        print(json.dumps(res, indent=2))
+        return 0
     if args.subcommand == "ask":
         return cmd_ask(" ".join(args.query))
     if args.subcommand == "decode":

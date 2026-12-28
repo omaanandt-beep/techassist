@@ -560,7 +560,7 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     # Check if any earlier pipeline stage is a downloader feeding a later interpreter
     for i, sh in enumerate(stage_heads):
         if sh in _DOWNLOADERS and any(later in _SHELL_INTERPRETERS for later in stage_heads[i + 1 :]):
-            add_finding("CAUTION", "Downloads remote content and pipes it directly into a shell/interpreter without inspection.")
+            add_finding("DANGEROUS", "Downloads remote content and pipes it directly into a shell/interpreter without inspection (equivalent to arbitrary code execution).")
         if sh == "base64" and any(later in _SHELL_INTERPRETERS for later in stage_heads[i + 1 :]):
             add_finding("DANGEROUS", "Decodes base64 payload and pipes it straight into a shell interpreter.")
 
@@ -570,7 +570,7 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
 
     # Check for curl/wget piped straight to bash/sh inside PowerShell or regex fallback
     if re.search(r"\b(curl|wget|irm|iwr)\b[^|]*\|\s*(sh|bash|zsh|pwsh|powershell|iex)\b", norm, flags=re.IGNORECASE):
-        add_finding("CAUTION", "Downloads remote content and pipes it directly into a shell/interpreter without inspection.")
+        add_finding("DANGEROUS", "Downloads remote content and pipes it directly into a shell/interpreter without inspection (equivalent to arbitrary code execution).")
 
     # Guarantee invariant: unparseable is NEVER SAFE
     if not parse_ok and highest == "SAFE":

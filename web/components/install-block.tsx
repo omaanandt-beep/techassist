@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 const COMMANDS = [
-  { label: "Install package", cmd: "pip install -e ." },
+  { label: "Install CLI (recommended)", cmd: "pipx install techassist" },
   { label: "Check a command before running", cmd: 'techassist check "rm -rf ./tmp_build"' },
   { label: "Launch local studio on 127.0.0.1:8000", cmd: "techassist serve" },
 ];

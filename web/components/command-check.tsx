@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ShieldCheck, ShieldAlert, AlertTriangle, Terminal, Sparkles } from "lucide-react";
+import { ShieldCheck, ShieldAlert, AlertTriangle, Terminal, Sparkles, Link2, Check } from "lucide-react";
 import { inspectCommandClient } from "@/lib/inspector";
 import { cn, SEVERITY_STYLES, type RiskLevel } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -27,9 +27,35 @@ export function CommandCheck({
 }) {
   const [input, setInput] = useState(initialCommand);
   const [pulse, setPulse] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const result = useMemo(() => inspectCommandClient(input), [input]);
   const sev = SEVERITY_STYLES[result.level];
   const prevLevel = useRef<RiskLevel>(result.level);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const h = window.location.hash;
+    if (h.startsWith("#cmd=")) {
+      try {
+        const decoded = decodeURIComponent(h.slice(5));
+        if (decoded) setInput(decoded);
+      } catch {
+        // Ignore malformed hash
+      }
+    }
+  }, []);
+
+  const copyShareLink = async () => {
+    if (typeof window === "undefined") return;
+    const url = `${window.location.origin}${window.location.pathname}#cmd=${encodeURIComponent(input)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1600);
+    } catch {
+      window.location.hash = `cmd=${encodeURIComponent(input)}`;
+    }
+  };
 
   useEffect(() => {
     if (prevLevel.current !== result.level) {
@@ -50,13 +76,24 @@ export function CommandCheck({
           <span className="h-2 w-2 rounded-full bg-zinc-700" aria-hidden="true" />
           <span className="ml-2">techassist check</span>
         </div>
-        <Badge
-          className={cn(sev.badge, pulse && "animate-badge-pulse")}
-          aria-live="polite"
-        >
-          <span className={cn("h-1.5 w-1.5 rounded-full", sev.dot)} aria-hidden="true" />
-          {result.level}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={copyShareLink}
+            aria-label="Copy shareable verdict link (stored in URL hash only)"
+            className="inline-flex items-center gap-1 rounded-sm border border-white/[0.10] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300 transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+          >
+            {copiedLink ? <Check className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" /> : <Link2 className="h-3 w-3" aria-hidden="true" />}
+            {copiedLink ? "Copied link" : "Share"}
+          </button>
+          <Badge
+            className={cn(sev.badge, pulse && "animate-badge-pulse")}
+            aria-live="polite"
+          >
+            <span className={cn("h-1.5 w-1.5 rounded-full", sev.dot)} aria-hidden="true" />
+            {result.level}
+          </Badge>
+        </div>
       </div>
 
       {/* Input */}

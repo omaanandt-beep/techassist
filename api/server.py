@@ -8,7 +8,8 @@ read-only Windows collectors, and Crash Time Machine.
 
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from collectors.windows import collect_system_snapshot
@@ -24,9 +25,31 @@ from core.wizards import DIAGNOSTIC_TREES
 
 app = FastAPI(
     title="TechAssist Local Diagnostic API",
-    version="2.0.0",
+    version="0.2.0",
     description="Localhost-only (127.0.0.1) IT diagnostics, safety inspection, and redacted reporting API.",
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://omaanandt-beep.github.io",
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3000",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+
+@app.middleware("http")
+async def add_pna_header(request: Request, call_next) -> Response:
+    response = await call_next(request)
+    if request.headers.get("Access-Control-Request-Private-Network") == "true":
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
 
 _bot: Optional[FAQChatbot] = None
 

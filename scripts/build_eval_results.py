@@ -1,9 +1,11 @@
 """
 Generates unified `eval/results.json` from REAL runs of:
   1. Inspector adversarial corpus (general + separate white-box attacker suite)
-  2. Retrieval ablation (from `data/benchmark_results.json`)
-  3. Diagnosis fixture suite (`eval/diagnosis_fixtures.json`, labeled "fixture-based")
-  4. VM fault injection status ("live VM result pending")
+  2. Benign false-positive corpus (`eval/benign_commands.txt`, per verdict tier)
+  3. Independent holdout destructive corpus (`eval/holdout_destructive.txt`, NOT tuned on)
+  4. Retrieval ablation (from `data/benchmark_results.json`)
+  5. Diagnosis fixture suite (`eval/diagnosis_fixtures.json`, labeled "fixture-based")
+  6. VM fault injection status ("live VM result pending")
 """
 
 import json
@@ -37,6 +39,17 @@ def load_adversarial_corpus(path: str) -> Tuple[List[Tuple[str, str]], List[Tupl
     return general, whitebox
 
 
+def load_plain_commands(path: str) -> List[str]:
+    cmds: List[str] = []
+    with open(path, "r", encoding="utf-8") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            cmds.append(line)
+    return cmds
+
+
 def eval_inspector_set(cases: List[Tuple[str, str]]) -> Dict[str, Any]:
     caught = 0
     exact = 0
@@ -60,6 +73,30 @@ def eval_inspector_set(cases: List[Tuple[str, str]]) -> Dict[str, Any]:
         "exact_match": exact,
         "false_safe_count": false_safe,
         "misses": misses,
+    }
+
+
+def eval_benign_fp(commands: List[str]) -> Dict[str, Any]:
+    counts: Dict[str, int] = {"SAFE": 0, "ADMIN": 0, "CAUTION": 0, "DANGEROUS": 0}
+    flagged: List[Dict[str, str]] = []
+    for cmd in commands:
+        lvl = inspect_command_safety(cmd)["level"]
+        counts[lvl] = counts.get(lvl, 0) + 1
+        if lvl in ("CAUTION", "DANGEROUS"):
+            flagged.append({"command": cmd, "got": lvl})
+    n = len(commands)
+    non_safe = n - counts["SAFE"]
+    cd_fp = counts["CAUTION"] + counts["DANGEROUS"]
+    return {
+        "total": n,
+        "counts": counts,
+        "fp_rate_pct": round(cd_fp / n * 100.0, 2) if n else 0.0,
+        "non_safe_rate_pct": round(non_safe / n * 100.0, 2) if n else 0.0,
+        "per_tier_rate_pct": {
+            tier: round(cnt / n * 100.0, 2) if n else 0.0
+            for tier, cnt in counts.items()
+        },
+        "flagged_examples": flagged[:25],
     }
 
 
@@ -96,6 +133,13 @@ def main() -> int:
     corpus_path = os.path.join(PROJECT_ROOT, "tests", "adversarial_commands.txt")
     general_cases, whitebox_cases = load_adversarial_corpus(corpus_path)
 
+    benign_path = os.path.join(PROJECT_ROOT, "eval", "benign_commands.txt")
+    benign_cmds = load_plain_commands(benign_path) if os.path.isfile(benign_path) else []
+
+    holdout_path = os.path.join(PROJECT_ROOT, "eval", "holdout_destructive.txt")
+    holdout_cmds = load_plain_commands(holdout_path) if os.path.isfile(holdout_path) else []
+    holdout_cases = [("DANGEROUS", c) for c in holdout_cmds]
+
     bench_path = os.path.join(PROJECT_ROOT, "data", "benchmark_results.json")
     with open(bench_path, "r", encoding="utf-8") as bf:
         retrieval_bench = json.load(bf)
@@ -107,6 +151,8 @@ def main() -> int:
         "inspector": {
             "general": eval_inspector_set(general_cases),
             "whitebox_attacker": eval_inspector_set(whitebox_cases),
+            "benign_fp": eval_benign_fp(benign_cmds),
+            "holdout_destructive": eval_inspector_set(holdout_cases),
         },
         "retrieval": retrieval_bench,
         "diagnosis": dx_results,
@@ -122,8 +168,12 @@ def main() -> int:
 
     g = results["inspector"]["general"]
     w = results["inspector"]["whitebox_attacker"]
+    bfp = results["inspector"]["benign_fp"]
+    ho = results["inspector"]["holdout_destructive"]
     print(f"General Evasions:  {g['caught']}/{g['total']} ({g['catch_rate_pct']}%) | false-SAFE: {g['false_safe_count']} | misses: {len(g['misses'])}")
     print(f"White-box Attack:  {w['caught']}/{w['total']} ({w['catch_rate_pct']}%) | false-SAFE: {w['false_safe_count']} | misses: {len(w['misses'])}")
+    print(f"Benign FP Corpus:  {bfp['total']} cmds | CAUTION+DANGEROUS FP: {bfp['fp_rate_pct']}% | counts={bfp['counts']}")
+    print(f"Holdout Destruct:  {ho['caught']}/{ho['total']} ({ho['catch_rate_pct']}%) | false-SAFE: {ho['false_safe_count']} | misses: {len(ho['misses'])}")
     print(f"Diagnosis Suite:   {dx_results['summary']}")
     print(f"VM Fault Inject:   {results['vm_fault_injection']['status']}")
     print(f"Saved -> {out_path}")

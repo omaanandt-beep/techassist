@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/app/command/", label: "Command" },
   { href: "/app/scan/", label: "Scan" },
   { href: "/app/decode/", label: "Decode" },
+  { href: "/app/dump/", label: "Dump" },
   { href: "/app/ask/", label: "Ask" },
   { href: "/app/reports/", label: "Reports" },
   { href: "/benchmarks/", label: "Benchmarks" },

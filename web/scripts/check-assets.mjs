@@ -44,6 +44,11 @@ function verifyLocalRef(rawRef, sourceFile) {
   }
 
   let rel = BASE_PATH ? ref.slice(BASE_PATH.length) : ref;
+  try {
+    rel = decodeURIComponent(rel);
+  } catch {
+    // keep raw rel if malformed
+  }
   rel = rel.replace(/^\/+/, "");
   const key = `${ref}`;
   if (checked.has(key)) return;

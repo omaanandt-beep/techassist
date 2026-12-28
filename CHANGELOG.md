@@ -2,6 +2,19 @@
 
 All notable changes to **TechAssist** are documented in this file.
 
+## [0.2.0] - 2026-12-28
+### Added
+- **Credibility Evaluations (`eval/`):** 532-command benign false-positive corpus (`eval/benign_sources.md`, `0.0%` CAUTION+DANGEROUS FP rate) and 44-command independent holdout destructive corpus (`eval/holdout_destructive.txt`, NOT tuned on — reported honestly at `2/44` with all 42 misses listed on `/benchmarks/#misses`).
+- **Severity Rubric Consistency:** Upgraded remote downloader-to-shell pipes (`curl | bash`, `wget | sh`, `irm | iex`, `iwr | Invoke-Expression`) from `CAUTION` to `DANGEROUS` in both Python and TypeScript, documented the rubric on `/docs`, and added `tests/test_severity_rubric.py`.
+- **Site & Template Audit:** Replaced invented `Restore-NetAdapterDns` example with real `Set-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -ResetServerAddresses` and labeled example SHA-256 hashes explicitly.
+- **Distribution CI (`.github/workflows/release.yml`):** Automated Python wheel/sdist build, single-file PyInstaller Windows executable with `.sha256`, GitHub Release upload, and opt-in PyPI trusted publishing (confirmed `techassist` is free on PyPI).
+- **MCP Server (`core/mcp_server.py`, `techassist mcp`):** Stdio JSON-RPC 2.0 server exposing `check_command`, `check_blob`, and `decode_error` (never executes commands), plus config snippets and pre-exec hook example in `docs/MCP.md`.
+- **Shell Hook (`core/shell_hook.py`, `techassist hook install/uninstall`):** Opt-in, reversible hook for PowerShell (`PSReadLine`) and bash/zsh that always creates a timestamped backup first.
+- **SARIF 2.1.0 & `.techassist.yml` Policy (`core/sarif.py`, `core/policy.py`):** Schema-validated allow/deny/severity-override policies and SARIF output for `techassist check-file --sarif`.
+- **Client-Side Crash Dump Parser (`/app/dump/`):** Browser-only `MDMP`/`PAGEDU64` header reader (zero upload, first 16 MB in memory).
+- **Static Error Signature Pages (`/decode/[slug]`), `sitemap.xml`, `robots.txt`:** Generated from `signatures.json` with `TechArticle` JSON-LD.
+- **Shareable Verdict Links & Backend Auto-Detection:** Hash-only `#cmd=...` links in `CommandCheck` (never sent to any server) and `LocalBackendBanner` with CORS + Private Network Access headers on `127.0.0.1:8000`.
+
 ## [0.1.0] - 2026-12-23
 ### Added
 - **Package & CLI (`techassist`):** `pyproject.toml` with console script supporting `scan`, `scan --diff`, `check`, `check-file`, `decode`, `inspect`, `ask`, `benchmark`, and `serve`.

@@ -53,9 +53,11 @@ const SAMPLE_TIMELINE = [
 export default function HomePage() {
   const gen = evalResults.inspector.general;
   const wb = evalResults.inspector.whitebox_attacker;
+  const bfp = evalResults.inspector.benign_fp;
+  const ho = evalResults.inspector.holdout_destructive;
   const totalCaught = gen.caught + wb.caught;
   const totalCmds = gen.total + wb.total;
-  const totalMisses = gen.misses.length + wb.misses.length;
+  const totalMisses = gen.misses.length + wb.misses.length + ho.misses.length;
 
   const winner = benchData.winner;
   const strategies = benchData.strategies as Record<
@@ -94,6 +96,15 @@ export default function HomePage() {
               </div>
             </Link>
             <Link
+              href="/benchmarks/#benign-fp"
+              className="group rounded-sm p-1 transition-colors hover:bg-white/[0.03]"
+            >
+              <div className="font-mono text-[11px] text-zinc-400">Benign FP ({bfp.total})</div>
+              <div className="mt-0.5 tabular-nums text-lg font-semibold text-white group-hover:underline">
+                {bfp.fp_rate_pct.toFixed(1)}%
+              </div>
+            </Link>
+            <Link
               href="/benchmarks/#retrieval"
               className="group rounded-sm p-1 transition-colors hover:bg-white/[0.03]"
             >
@@ -111,19 +122,10 @@ export default function HomePage() {
                 {wMetrics ? `${wMetrics.ood_rejection_rate.toFixed(1)}%` : "—"}
               </div>
             </Link>
-            <Link
-              href="/benchmarks/#diagnosis"
-              className="group rounded-sm p-1 transition-colors hover:bg-white/[0.03]"
-            >
-              <div className="font-mono text-[11px] text-zinc-400">Diagnosis fixtures</div>
-              <div className="mt-0.5 tabular-nums text-lg font-semibold text-white group-hover:underline">
-                {evalResults.diagnosis.diagnosed} / {evalResults.diagnosis.total}
-              </div>
-            </Link>
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[11px] text-zinc-400">
             <span>
-              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · {evalResults.retrieval.dataset.test_in_domain} held-out queries
+              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · Holdout (untuned): {ho.caught}/{ho.total}
             </span>
             <Link
               href="/benchmarks/#misses"
@@ -264,9 +266,9 @@ export default function HomePage() {
                   <div className="text-[10px] uppercase tracking-wider text-emerald-400">+ TechAssist bundle (dry-run + rollback)</div>
                   <pre className="mt-1 overflow-x-auto leading-relaxed">{`param([switch]$Execute)
 $DryRun = -not $Execute
-if ($DryRun) { Write-Host "[DRY-RUN] ipconfig /flushdns" }
-# Rollback: Restore-NetAdapterDns -Backup ./dns-backup.json
-# Receipt:  sha256:9f2c...b41a · executed: false`}</pre>
+if ($DryRun) { Write-Host "[DRY-RUN] Clear-DnsClientCache" }
+# Rollback: Set-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -ResetServerAddresses
+# Receipt:  sha256:9f2c...b41a (example hash) · executed: false`}</pre>
                 </div>
               </div>
             </div>

@@ -15,8 +15,8 @@ def test_paste_guard_blob_analysis():
     res = analyze_paste_blob(blob)
     assert res["total_commands"] == 4
     assert res["overall_level"] == "DANGEROUS"
-    assert res["dangerous_count"] == 2
-    assert res["caution_count"] == 1
+    assert res["dangerous_count"] == 3
+    assert res["caution_count"] == 0
     assert res["safe_count"] == 1
     assert any(item["safer_alternative"] and "force-with-lease" in item["safer_alternative"] for item in res["items"])
 

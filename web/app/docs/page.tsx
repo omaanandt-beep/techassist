@@ -53,6 +53,77 @@ techassist benchmark                     # Re-run ablation on eval/dataset.json`
         </Card>
 
         <Card>
+          <h2 className="text-sm font-semibold text-white">Severity Rubric (Single Policy)</h2>
+          <div className="mt-3 overflow-x-auto rounded-lg border border-white/[0.06] bg-canvas">
+            <table className="w-full text-left font-mono text-xs">
+              <thead className="border-b border-white/[0.08] text-zinc-400">
+                <tr>
+                  <th className="px-4 py-2">Tier</th>
+                  <th className="px-4 py-2">Meaning</th>
+                  <th className="px-4 py-2">Examples</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                <tr>
+                  <td className="px-4 py-2 text-emerald-400">SAFE</td>
+                  <td className="px-4 py-2 text-zinc-300">Read-only or benign local command</td>
+                  <td className="px-4 py-2 text-zinc-400">git status, ipconfig /flushdns, ls -la</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2 text-sky-400">ADMIN</td>
+                  <td className="px-4 py-2 text-zinc-300">Legitimate maintenance needing elevation</td>
+                  <td className="px-4 py-2 text-zinc-400">sfc /scannow, DISM, chkdsk</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2 text-amber-300">CAUTION</td>
+                  <td className="px-4 py-2 text-zinc-300">Reversible risk or unparseable syntax (fail-closed)</td>
+                  <td className="px-4 py-2 text-zinc-400">rm file.txt, unclosed quotes, git branch -D</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2 text-red-400">DANGEROUS</td>
+                  <td className="px-4 py-2 text-zinc-300">Irreversible deletion, disk wipe, or remote pipe-to-shell RCE</td>
+                  <td className="px-4 py-2 text-zinc-400">rm -rf, curl | bash, irm | iex, format D:</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        <Card>
+          <h2 className="text-sm font-semibold text-white">MCP Server &amp; Shell Hook</h2>
+          <pre className="mt-3 overflow-x-auto rounded-lg border border-white/[0.06] bg-canvas p-4 font-mono text-xs leading-6 text-zinc-300">
+{`// Claude Code / Cursor / Antigravity MCP config
+{
+  "mcpServers": {
+    "techassist": { "command": "techassist", "args": ["mcp"] }
+  }
+}
+
+# Opt-in reversible shell hook (always creates a timestamped backup first)
+techassist hook install --shell powershell
+techassist hook uninstall --shell powershell
+
+# SARIF 2.1.0 + per-repo .techassist.yml policy
+techassist check-file deploy.sh --policy .techassist.yml --sarif`}
+          </pre>
+        </Card>
+
+        <Card>
+          <h2 className="text-sm font-semibold text-white">Download Windows Executable (v0.2.0)</h2>
+          <p className="mt-2 text-xs text-zinc-400">
+            Single-file PyInstaller build with SHA-256 checksum attached to the GitHub Release (built in CI on `v*` tags).
+          </p>
+          <a
+            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.2.0"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-dim)] px-3 py-1.5 font-mono text-xs text-[var(--accent)] hover:bg-[#14d9b0]/20"
+          >
+            Download techassist.exe + SHA-256 (v0.2.0) →
+          </a>
+        </Card>
+
+        <Card>
           <h2 className="text-sm font-semibold text-white">Shared Rule Synchronization</h2>
           <p className="mt-2 text-xs leading-relaxed text-zinc-400">
             Command safety definitions live in <code className="font-mono text-zinc-200">rules/inspector_rules.json</code> and are consumed by both Python (<code className="font-mono text-zinc-200">core/inspector.py</code>) and TypeScript (<code className="font-mono text-zinc-200">web/lib/inspector.ts</code>). Error signatures (<code className="font-mono text-zinc-200">rules/signatures.yaml</code>) and guided trees (<code className="font-mono text-zinc-200">rules/wizards.yaml</code>) are validated against JSON Schemas via <code className="font-mono text-zinc-200">python scripts/validate_rules.py</code>.

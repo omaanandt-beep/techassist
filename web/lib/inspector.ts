@@ -611,7 +611,7 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
   // Pipeline downloader -> interpreter and base64 -> interpreter checks
   stageHeads.forEach((sh, i) => {
     if (downloaders.has(sh) && stageHeads.slice(i + 1).some((later) => shellInterpreters.has(later))) {
-      addFinding("CAUTION", "Downloads remote content and pipes it directly into a shell/interpreter without inspection.");
+      addFinding("DANGEROUS", "Downloads remote content and pipes it directly into a shell/interpreter without inspection (equivalent to arbitrary code execution).");
     }
     if (sh === "base64" && stageHeads.slice(i + 1).some((later) => shellInterpreters.has(later))) {
       addFinding("DANGEROUS", "Decodes base64 payload and pipes it straight into a shell interpreter.");
@@ -620,6 +620,10 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
 
   if (/\bbase64\b[^|]*(-d|--decode)[^|]*\|\s*(sh|bash|zsh|dash|ksh|pwsh|powershell)\b/i.test(norm)) {
     addFinding("DANGEROUS", "Decodes base64 payload and pipes it straight into a shell interpreter.");
+  }
+
+  if (/\b(curl|wget|irm|iwr)\b[^|]*\|\s*(sh|bash|zsh|pwsh|powershell|iex)\b/i.test(norm)) {
+    addFinding("DANGEROUS", "Downloads remote content and pipes it directly into a shell/interpreter without inspection (equivalent to arbitrary code execution).");
   }
 
   if (!parseOk && highest === "SAFE") highest = "CAUTION";

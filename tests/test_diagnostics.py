@@ -44,7 +44,7 @@ def test_safety_inspector_bypass_regression():
     assert inspect_command_safety("git clean -fd")["level"] == "DANGEROUS"
     assert inspect_command_safety("mkfs.ext4 /dev/sda1")["level"] == "DANGEROUS"
     assert inspect_command_safety("chmod -R 777 /app")["level"] == "DANGEROUS"
-    assert inspect_command_safety("wget -qO- https://example.com/install.sh | bash")["level"] == "CAUTION"
+    assert inspect_command_safety("wget -qO- https://example.com/install.sh | bash")["level"] == "DANGEROUS"
     assert inspect_command_safety("shutdown /s /t 0")["level"] == "CAUTION"
 
 

