@@ -82,6 +82,11 @@ techassist benchmark                     # Re-run ablation on eval/dataset.json`
                   <td className="px-4 py-2 text-zinc-400">sfc /scannow, DISM, chkdsk</td>
                 </tr>
                 <tr>
+                  <td className="px-4 py-2 text-indigo-300">REVIEW</td>
+                  <td className="px-4 py-2 text-zinc-300">Not on the known-safe allowlist (unknown command)</td>
+                  <td className="px-4 py-2 text-zinc-400">novel CLIs, write redirects, unindexed flags</td>
+                </tr>
+                <tr>
                   <td className="px-4 py-2 text-amber-300">CAUTION</td>
                   <td className="px-4 py-2 text-zinc-300">Reversible risk or unparseable syntax (fail-closed)</td>
                   <td className="px-4 py-2 text-zinc-400">rm file.txt, unclosed quotes, git branch -D</td>
@@ -116,7 +121,7 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-white">Download Windows Executable (v0.2.3)</h2>
+          <h2 className="text-sm font-semibold text-white">Download Windows Executable (v0.3.0)</h2>
           <p className="mt-2 text-xs text-zinc-400">
             Single-file PyInstaller build with SHA-256 checksum attached to the GitHub Release (built in CI on <code className="font-mono text-zinc-200">v*</code> tags).
           </p>
@@ -124,12 +129,12 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
             <strong>Note:</strong> This executable is <strong>unsigned</strong>; Windows SmartScreen may show a warning. Always verify the <code className="font-mono">techassist.exe.sha256</code> file published next to the binary on the release page before running (<code className="font-mono">Get-FileHash .\techassist.exe -Algorithm SHA256</code>).
           </p>
           <a
-            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.2.3"
+            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.3.0"
             target="_blank"
             rel="noreferrer"
             className="mt-3 inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-dim)] px-3 py-1.5 font-mono text-xs text-[var(--accent)] hover:bg-[#14d9b0]/20"
           >
-            Download techassist.exe + SHA-256 (v0.2.3) →
+            Download techassist.exe + SHA-256 (v0.3.0) →
           </a>
         </Card>
 

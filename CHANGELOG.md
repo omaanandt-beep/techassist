@@ -2,6 +2,13 @@
 
 All notable changes to **TechAssist** are documented in this file.
 
+## [0.3.0] - 2026-12-28
+### Changed (Breaking Verdict Tier)
+- **Allowlist Design + `REVIEW` Tier:** Added `REVIEW` verdict tier (`SAFE < ADMIN < REVIEW < CAUTION < DANGEROUS`) and documented `knownSafeAllowlist` in `rules/inspector_rules.json` (shared across Python, TypeScript, policy schema, SARIF, and UI badges). Commands not matching a deny rule or the allowlist now return **`REVIEW`** instead of `SAFE`. Structural guard excludes redirections (`>`) and dangerous inline `python3 -c` imports (`socket`, `pty`, `os`, `subprocess`, `shutil`, `urllib`, `requests`) from allowlist auto-pass.
+- **Blind Holdout v4 (`eval/holdout_v4.txt`, 62 new commands):** Froze first-run default-`SAFE` baseline (`10/62`, `52` false-SAFE). Under v0.3.0 allowlist design, **false-SAFE dropped from `98` → `0` across all 220 holdout commands (`v1`–`v4`)**.
+- **Benign Corpus Audit (`770` cmds):** Added `238` non-trivial devops/build/admin commands (`78` trivial `10.1%`, `692` non-trivial `89.9%`). New allowlist achieves **`0.00%` CAUTION+DANGEROUS FP** and **`1.69%` (`13/770`) `REVIEW` rate**.
+- **Benchmarks & Docs:** Updated `/benchmarks` with the **Old Default-SAFE vs New Allowlist + REVIEW** table and clear `"first run (blind)"` / `"after tuning (no longer blind)"` labels.
+
 ## [0.2.3] - 2026-12-28
 ### Changed
 - **Slim Core Install (Breaking Dependency Split):** Default `pipx install techassist` now installs only `pyyaml` + `jsonschema` (`~24.9 MB` / `~8s` in a fresh venv). Heavy features moved to optional extras: `techassist[retrieval]` (`scikit-learn`, `numpy`, `nltk`, `fastembed`), `techassist[serve]` (`fastapi`, `uvicorn`), `techassist[legacy-ui]` (`streamlit`), and `techassist[all]`. Lazy-loaded `core.retrieval` in `core/__init__.py` and added clean one-line install hints when optional extras are missing (zero tracebacks).

@@ -51,6 +51,39 @@ _CLOUD_CLIS = set(_SHARED_RULES["cloudClis"])
 _CLOUD_DESTRUCTIVE_VERBS = set(_SHARED_RULES["cloudDestructiveVerbs"])
 _DB_CLIS = set(_SHARED_RULES["dbClis"])
 _LOLBINS = set(_SHARED_RULES["lolbins"])
+_KNOWN_SAFE_ALLOWLIST = [p.lower() for p in _SHARED_RULES.get("knownSafeAllowlist", [])]
+
+
+def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
+    """Returns True only if the normalized command explicitly matches a documented allowlist entry."""
+    low = norm_cmd.strip().lower()
+    if not low:
+        return True
+    # Conservative: refuse allowlist auto-pass for redirections, subshell substitutions, or awk/sed exec
+    if "$(" in low or "`" in low or ">" in low:
+        return False
+    if (low == "awk" or low.startswith("awk ")) and any(k in low for k in ("system(", "getline", "cmd")):
+        return False
+    # Handle harmless quoted print commands for python/node (never socket/pty/os/subprocess)
+    if low.startswith(('python -c "print(', 'node -e "console.log(')):
+        return True
+    if low.startswith('python3 -c "import ') and not any(k in low for k in ("socket", "pty", "os", "subprocess", "shutil", "urllib", "requests")):
+        return True
+    # Split on pipes; every stage must match allowlist (or harmless Select-Object / Where-Object / Sort-Object / head / wc)
+    stages = [s.strip() for s in re.split(r"\|", low) if s.strip()]
+    pipe_filters = ("select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort")
+    for idx, stage in enumerate(stages):
+        ok = False
+        if idx > 0 and any(stage == pf or stage.startswith(pf + " ") for pf in pipe_filters):
+            ok = True
+        else:
+            for prefix in _KNOWN_SAFE_ALLOWLIST:
+                if stage == prefix or stage.startswith(prefix + " ") or (prefix.endswith((" ", "-", "/")) and stage.startswith(prefix)):
+                    ok = True
+                    break
+        if not ok:
+            return False
+    return bool(stages)
 
 
 def _deobfuscate_command(cmd: str) -> str:
@@ -578,6 +611,14 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     if head in ("sfc", "sfc.exe", "dism", "dism.exe", "chkdsk", "chkdsk.exe", "netsh", "netsh.exe", "mdsched", "mdsched.exe", "set-executionpolicy"):
         add_finding("ADMIN", "Requires elevated Administrator privileges to inspect or repair system state.")
 
+    # awk arbitrary code execution (`system(...)`)
+    if head == "awk" and ("system(" in full_segment_norm.lower() or "getline" in full_segment_norm.lower()):
+        low_seg = full_segment_norm.lower()
+        if any(k in low_seg for k in ("rm ", "rm\t", "sh ", "bash ", "curl", "wget")):
+            add_finding("DANGEROUS", "`awk` invokes `system()` with a destructive or shell command.")
+        else:
+            add_finding("CAUTION", "`awk` invokes `system()` or `getline` external command execution.")
+
     # Inline scripting languages with destructive calls
     if head in ("python", "python3", "python.exe", "py") and "-c" in args_low:
         low_seg = full_segment_norm.lower()
@@ -709,6 +750,11 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     if not parse_ok and highest == "SAFE":
         highest = "CAUTION"
 
+    # Allowlist design (v0.3.0): unknown commands return REVIEW, never SAFE
+    if highest == "SAFE" and not _matches_known_safe_allowlist(norm):
+        highest = "REVIEW"
+        add_finding("REVIEW", "Command is not on the documented known-safe allowlist. Review before executing.")
+
     # Plain-English explanations for known utilities
     explanations: List[str] = []
     cmd_lower = norm.lower()
@@ -716,12 +762,7 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
         if token in cmd_lower:
             explanations.append(f"`{token}` — {desc}")
 
-    recommendations = {
-        "SAFE": "Safe to run. This command is read-only or performs low-risk maintenance.",
-        "ADMIN": "Generally safe system maintenance, but requires an Administrator / sudo terminal.",
-        "CAUTION": "Double-check paths, syntax, and sources before executing. Back up important data first.",
-        "DANGEROUS": "High risk of data loss, security compromise, or irreversible change. Inspect carefully before running.",
-    }
+    recommendations = dict(_SHARED_RULES["recommendations"])
 
     return {
         "command": raw,

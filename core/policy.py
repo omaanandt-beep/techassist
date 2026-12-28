@@ -21,9 +21,9 @@ POLICY_SCHEMA: Dict[str, Any] = {
         "deny": {"type": "array", "items": {"type": "string"}},
         "severity_overrides": {
             "type": "object",
-            "additionalProperties": {"type": "string", "enum": ["SAFE", "ADMIN", "CAUTION", "DANGEROUS"]},
+            "additionalProperties": {"type": "string", "enum": ["SAFE", "ADMIN", "REVIEW", "CAUTION", "DANGEROUS"]},
         },
-        "fail_on": {"type": "string", "enum": ["DANGEROUS", "CAUTION", "ADMIN", "NONE"]},
+        "fail_on": {"type": "string", "enum": ["DANGEROUS", "CAUTION", "REVIEW", "ADMIN", "NONE"]},
     },
 }
 

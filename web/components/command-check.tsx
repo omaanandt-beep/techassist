@@ -16,6 +16,7 @@ const HERO_PRESETS = [
 function VerdictIcon({ level }: { level: RiskLevel }) {
   if (level === "DANGEROUS") return <ShieldAlert className="h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />;
   if (level === "CAUTION") return <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />;
+  if (level === "REVIEW") return <AlertTriangle className="h-4 w-4 shrink-0 text-indigo-300" aria-hidden="true" />;
   if (level === "ADMIN") return <Terminal className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />;
   return <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />;
 }

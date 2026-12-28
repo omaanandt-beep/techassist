@@ -5,6 +5,7 @@ from typing import Any, Dict, List
 _LEVEL_MAP = {
     "DANGEROUS": "error",
     "CAUTION": "warning",
+    "REVIEW": "note",
     "ADMIN": "note",
     "SAFE": "none",
 }

@@ -82,7 +82,7 @@ const ts = require({json.dumps(ts_pkg)});
 const rules = JSON.parse(fs.readFileSync({json.dumps(rules_json)}, "utf8"));
 const src = fs.readFileSync({json.dumps(inspector_ts)}, "utf8")
   .replace('import sharedRules from "@/lib/generated/inspector_rules.json";', 'const sharedRules = globalThis.__TECHASSIST_RULES__;')
-  .replace('import type {{ RiskLevel }} from "@/lib/utils";', 'type RiskLevel = "SAFE" | "ADMIN" | "CAUTION" | "DANGEROUS";');
+  .replace('import type {{ RiskLevel }} from "@/lib/utils";', 'type RiskLevel = "SAFE" | "ADMIN" | "REVIEW" | "CAUTION" | "DANGEROUS";');
 
 globalThis.__TECHASSIST_RULES__ = rules;
 const out = ts.transpileModule(src, {{

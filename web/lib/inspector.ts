@@ -42,6 +42,47 @@ const cloudClis = new Set(sharedRules.cloudClis);
 const cloudDestructiveVerbs = new Set(sharedRules.cloudDestructiveVerbs);
 const dbClis = new Set(sharedRules.dbClis);
 const lolbins = new Set(sharedRules.lolbins);
+const knownSafeAllowlist = (sharedRules.knownSafeAllowlist || []).map((p) => p.toLowerCase());
+
+function matchesKnownSafeAllowlist(normCmd: string): boolean {
+  const low = normCmd.trim().toLowerCase();
+  if (!low) return true;
+  if (low.includes("$(") || low.includes("`") || low.includes(">")) return false;
+  if ((low === "awk" || low.startsWith("awk ")) && ["system(", "getline", "cmd"].some((k) => low.includes(k))) {
+    return false;
+  }
+  if (low.startsWith('python -c "print(') || low.startsWith('node -e "console.log(')) {
+    return true;
+  }
+  if (
+    low.startsWith('python3 -c "import ') &&
+    !["socket", "pty", "os", "subprocess", "shutil", "urllib", "requests"].some((k) => low.includes(k))
+  ) {
+    return true;
+  }
+  const stages = low.split("|").map((s) => s.trim()).filter(Boolean);
+  const pipeFilters = ["select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort"];
+  for (let i = 0; i < stages.length; i++) {
+    const stage = stages[i];
+    let ok = false;
+    if (i > 0 && pipeFilters.some((pf) => stage === pf || stage.startsWith(`${pf} `))) {
+      ok = true;
+    } else {
+      for (const prefix of knownSafeAllowlist) {
+        if (
+          stage === prefix ||
+          stage.startsWith(`${prefix} `) ||
+          ((prefix.endsWith(" ") || prefix.endsWith("-") || prefix.endsWith("/")) && stage.startsWith(prefix))
+        ) {
+          ok = true;
+          break;
+        }
+      }
+    }
+    if (!ok) return false;
+  }
+  return stages.length > 0;
+}
 const safeExplanations = sharedRules.safeExplanations as Record<string, string>;
 const recommendations = sharedRules.recommendations as Record<RiskLevel, string>;
 const saferAlternatives = sharedRules.saferAlternatives as Array<{ pattern: string; suggestion: string }>;
@@ -764,6 +805,18 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       }
     }
 
+    // awk arbitrary code execution (`system(...)`)
+    if (head === "awk" && (seg.toLowerCase().includes("system(") || seg.toLowerCase().includes("getline"))) {
+      const lowSeg = seg.toLowerCase();
+      if (["rm ", "rm\t", "sh ", "bash ", "curl", "wget"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "`awk` invokes `system()` with a destructive or shell command.");
+      } else {
+        if (headLevel === "NEUTRAL") headLevel = "CAUTION";
+        addFinding("CAUTION", "`awk` invokes `system()` or `getline` external command execution.");
+      }
+    }
+
     // Inline scripting languages with destructive calls
     if (["python", "python3", "python.exe", "py"].includes(head) && argsLow.includes("-c")) {
       const lowSeg = seg.toLowerCase();
@@ -840,6 +893,12 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
   }
 
   if (!parseOk && highest === "SAFE") highest = "CAUTION";
+
+  // Allowlist design (v0.3.0): unknown commands return REVIEW, never SAFE
+  if (highest === "SAFE" && !matchesKnownSafeAllowlist(norm)) {
+    highest = "REVIEW";
+    addFinding("REVIEW", "Command is not on the documented known-safe allowlist. Review before executing.");
+  }
 
   const explanations: string[] = [];
   const normLow = norm.toLowerCase();

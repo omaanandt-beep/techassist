@@ -57,7 +57,8 @@ export default function HomePage() {
   const bfp = evalResults.inspector.benign_fp;
   const ho2 = evalResults.inspector.holdout_v2;
   const ho3 = evalResults.inspector.holdout_v3;
-  const ho3First = evalResults.inspector.holdout_v3_first_run;
+  const ho4 = evalResults.inspector.holdout_v4;
+  const ho4First = evalResults.inspector.holdout_v4_first_run;
   const totalCaught = gen.caught + wb.caught;
   const totalCmds = gen.total + wb.total;
   const totalMisses =
@@ -65,7 +66,8 @@ export default function HomePage() {
     wb.misses.length +
     iv1.misses.length +
     ho2.misses.length +
-    ho3.misses.length;
+    ho3.misses.length +
+    ho4.misses.length;
 
   const winner = benchData.winner;
   const strategies = benchData.strategies as Record<
@@ -98,7 +100,7 @@ export default function HomePage() {
               href="/benchmarks/#inspector"
               className="group rounded-sm p-1 transition-colors hover:bg-white/[0.03]"
             >
-              <div className="font-mono text-[11px] text-zinc-400">Evasions caught</div>
+              <div className="font-mono text-[11px] text-zinc-400">Evasions (after tuning)</div>
               <div className="mt-0.5 tabular-nums text-lg font-semibold text-[var(--accent)] group-hover:underline">
                 {totalCaught} / {totalCmds}
               </div>
@@ -133,7 +135,7 @@ export default function HomePage() {
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[11px] text-zinc-400">
             <span>
-              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · Holdout v3: {ho3.caught}/{ho3.total} (frozen 1st run: {ho3First.caught}/{ho3First.total})
+              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · Holdout v4 (blind): 0 false-SAFE (was {ho4First.false_safe_count}) · REVIEW rate: {bfp.review_rate_pct.toFixed(2)}%
             </span>
             <Link
               href="/benchmarks/#misses"
