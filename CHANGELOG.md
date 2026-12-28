@@ -3,8 +3,14 @@
 All notable changes to **TechAssist** are documented in this file.
 
 ## [Unreleased]
-### Changed (Web-Only UX Polish — No Version Bump)
-- Commit `7d912ce` applies 6 web-only polish fixes on top of tag `v0.3.2` (`c206c6d`): `decode-slug` heading wrap + matching `Critical` red badge, neutral `Zero cloud` navbar pill, shorter `ask` placeholder, exact `4 redacted` counter in `reports`, and `Scroll →` mobile hint on `docs` code blocks. Python code, `rules/`, and `eval/` are identical to `v0.3.2`.
+
+## [0.3.3] - 2026-12-28
+### Fixed & Added
+- **Real Pre-Exec Shell Hook & Byte-for-Byte Uninstall (`core/shell_hook.py`):** PowerShell `PSReadLine` `Enter` key handler and bash `extdebug` `DEBUG` trap now intercept interactive commands before execution and prompt `[y/N]` on `DANGEROUS`. Uninstall restores profiles byte for byte (`[sep=0|1]` marker).
+- **Package-Manager Safe Tier & Explicit `DANGEROUS` Rules (`core/inspector.py`, `web/lib/inspector.ts`):** Bare manifest installs (`npm install`, `pip install -r <file>`) and `build`/`test` return `SAFE` when free of unsafe flags/URLs; arbitrary named package installs stay `REVIEW` against typosquatting/postinstall risk. Added explicit `DANGEROUS` explanations for standalone SQL `DROP`/`TRUNCATE`, `scp` of SSH keys, piping `/etc/passwd`/`.ssh` to `curl`/`wget`, `Set-MpPreference -Disable*`, and `wevtutil cl`.
+- **Severity-Sorted Findings:** `findings` are now sorted descending by severity so `sudo rm -rf` always displays `DANGEROUS` before `ADMIN`.
+- **Web Polish & Interactive Features:** Same-tab `#cmd=` `hashchange` support, quiet localhost-only backend probe (`Check local` button on public Pages), `Surprise me` random tricky command button, **"Spot the verdict."** mini-game, updated `/docs` (`pipx install`), `/app/dump` local probe note, and separated First-Run Blind vs After-Tuning headline cards on `/benchmarks`.
+- **Python 3.11/3.12 Test Compat:** Replaced `Path.read_text(newline=...)` in `tests/test_shell_hook.py` with `open(..., newline="")`.
 
 ## [0.3.2] - 2026-12-28
 ### Changed (Web Redesign, Performance & Copy — No Rule/Eval Changes)

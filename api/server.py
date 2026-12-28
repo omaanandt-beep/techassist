@@ -25,7 +25,7 @@ from core.wizards import DIAGNOSTIC_TREES
 
 app = FastAPI(
     title="TechAssist Local Diagnostic API",
-    version="0.3.2",
+    version="0.3.3",
     description="Localhost-only (127.0.0.1) IT diagnostics, safety inspection, and redacted reporting API.",
 )
 
