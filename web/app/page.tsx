@@ -5,6 +5,7 @@ import { AgentGuardSection } from "@/components/agent-guard-section";
 import { DeferredPasteGuard } from "@/components/command-extras";
 import { InstallBlock } from "@/components/install-block";
 import { ComparisonCell } from "@/components/comparison-cell";
+import { DangerQuiz } from "@/components/danger-quiz";
 import { Reveal } from "@/components/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -560,6 +561,9 @@ if ($DryRun) { Write-Host "[DRY-RUN] Clear-DnsClientCache" }
           </div>
         </div>
       </section>
+
+      {/* MINI GAME: SPOT THE VERDICT */}
+      <DangerQuiz />
 
       {/* INSTALL */}
       <section className="border-t border-hairline py-14 sm:py-20">

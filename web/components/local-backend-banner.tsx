@@ -1,57 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Server, WifiOff } from "lucide-react";
+import { Server, WifiOff, RefreshCw } from "lucide-react";
 
 const LOCAL_HEALTH = "http://127.0.0.1:8000/health";
 
 export function LocalBackendBanner() {
-  const [status, setStatus] = useState<"checking" | "online" | "offline">("checking");
+  const [status, setStatus] = useState<"idle" | "checking" | "online" | "offline">("idle");
 
+  const runProbe = () => {
+    setStatus("checking");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 1200);
+    fetch(LOCAL_HEALTH, { signal: ctrl.signal })
+      .then((res) => setStatus(res.ok ? "online" : "offline"))
+      .catch(() => setStatus("offline"))
+      .finally(() => clearTimeout(timer));
+  };
+
+  // Auto-probe only when running on localhost (avoids ERR_CONNECTION_REFUSED console noise on public Pages)
   useEffect(() => {
-    let cancelled = false;
-    let ctrl: AbortController | null = null;
-    let abortTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const probe = () => {
-      if (cancelled) return;
-      ctrl = new AbortController();
-      abortTimer = setTimeout(() => ctrl?.abort(), 1200);
-      fetch(LOCAL_HEALTH, { signal: ctrl.signal })
-        .then((res) => {
-          if (!cancelled) setStatus(res.ok ? "online" : "offline");
-        })
-        .catch(() => {
-          if (!cancelled) setStatus("offline");
-        })
-        .finally(() => {
-          if (abortTimer) clearTimeout(abortTimer);
-        });
-    };
-
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    let idleId: number | null = null;
-    let delayTimer: ReturnType<typeof setTimeout> | null = null;
-
-    if (typeof win.requestIdleCallback === "function") {
-      idleId = win.requestIdleCallback(probe, { timeout: 2500 });
-    } else {
-      delayTimer = setTimeout(probe, 1800);
+    if (typeof window === "undefined") return;
+    const host = window.location.hostname;
+    if (host === "127.0.0.1" || host === "localhost") {
+      runProbe();
     }
-
-    return () => {
-      cancelled = true;
-      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
-        win.cancelIdleCallback(idleId);
-      }
-      if (delayTimer) clearTimeout(delayTimer);
-      if (abortTimer) clearTimeout(abortTimer);
-      ctrl?.abort();
-    };
   }, []);
 
   if (status === "online") {
@@ -72,12 +45,24 @@ export function LocalBackendBanner() {
         <span className="wrap-anywhere">
           {status === "checking"
             ? "Checking for local backend on 127.0.0.1:8000…"
-            : "No local backend detected — start it for live Windows collectors & ONNX retrieval."}
+            : status === "offline"
+              ? "No local backend detected — start it for live Windows collectors & ONNX retrieval."
+              : "Browser-only mode active. Start local backend for Windows collectors & ONNX retrieval."}
         </span>
       </div>
-      <code className="shrink-0 self-start rounded-sm border border-hairline-strong bg-surface px-2.5 py-1 font-mono text-xs font-semibold text-ink sm:self-center">
-        techassist serve
-      </code>
+      <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
+        <button
+          type="button"
+          onClick={runProbe}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-hairline-strong bg-surface px-3 font-mono text-xs font-semibold text-ink hover:bg-accent hover:text-accent-ink"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${status === "checking" ? "animate-spin" : ""}`} aria-hidden="true" />
+          Check local
+        </button>
+        <code className="rounded-sm border border-hairline-strong bg-surface px-2.5 py-1.5 font-mono text-xs font-semibold text-ink">
+          techassist serve
+        </code>
+      </div>
     </div>
   );
 }
