@@ -2,6 +2,12 @@
 
 All notable changes to **TechAssist** are documented in this file.
 
+## [0.2.3] - 2026-12-28
+### Changed
+- **Slim Core Install (Breaking Dependency Split):** Default `pipx install techassist` now installs only `pyyaml` + `jsonschema` (`~24.9 MB` / `~8s` in a fresh venv). Heavy features moved to optional extras: `techassist[retrieval]` (`scikit-learn`, `numpy`, `nltk`, `fastembed`), `techassist[serve]` (`fastapi`, `uvicorn`), `techassist[legacy-ui]` (`streamlit`), and `techassist[all]`. Lazy-loaded `core.retrieval` in `core/__init__.py` and added clean one-line install hints when optional extras are missing (zero tracebacks).
+- **Blind Holdout v3 & Full History:** Froze `eval/holdout_v3.txt` (62 new commands) and recorded **`holdout_v3_first_run`: `3/62 (4.8%)`** untouched before generalizing category-level rules (**`47/62, 75.8%`** post-expansion, **`0.0% → 0.0%`** benign FP across 532 commands). Preserved `holdout_v1` (`2/44`), `holdout_v2` (`10/52`), and `holdout_v3` (`3/62`) first-run scores together on `/benchmarks`.
+- **SmartScreen Note:** Added unsigned-executable / Windows SmartScreen warning and SHA-256 verification note next to the download link on `/docs`.
+
 ## [0.2.2] - 2026-12-28
 ### Changed
 - **PyPI Trusted Publishing Release (`release.yml`):** Added explicit job-level `permissions: { id-token: write, contents: read }` on `publish-pypi`, `twine check dist/*`, and a fresh-venv wheel install smoke test (`techassist --help` + `techassist check "rm -rf ./x"`) in `build-python`.

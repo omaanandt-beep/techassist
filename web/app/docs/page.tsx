@@ -28,7 +28,14 @@ export default function DocsPage() {
         <Card>
           <h2 className="text-sm font-semibold text-white">CLI Commands</h2>
           <pre className="mt-3 overflow-x-auto rounded-lg border border-white/[0.06] bg-canvas p-4 font-mono text-xs leading-6 text-zinc-300">
-{`pip install -e ".[dense,api]"
+{`# Slim core (inspector, decoder, scan, MCP, hook)
+pipx install techassist
+
+# Optional extras
+pip install -e ".[retrieval,serve]"      # Add ONNX/TF-IDF retrieval + local FastAPI studio
+pip install -e ".[legacy-ui]"            # Optional legacy Streamlit UI
+pip install -e ".[all]"                  # Everything
+
 techassist serve                         # Serve /web static export + 127.0.0.1 API
 techassist ask "wi-fi connected no internet"
 techassist decode "MEMORY_MANAGEMENT 0x0000001A"
@@ -109,17 +116,20 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-white">Download Windows Executable (v0.2.0)</h2>
+          <h2 className="text-sm font-semibold text-white">Download Windows Executable (v0.2.3)</h2>
           <p className="mt-2 text-xs text-zinc-400">
-            Single-file PyInstaller build with SHA-256 checksum attached to the GitHub Release (built in CI on `v*` tags).
+            Single-file PyInstaller build with SHA-256 checksum attached to the GitHub Release (built in CI on <code className="font-mono text-zinc-200">v*</code> tags).
+          </p>
+          <p className="mt-2 rounded-md border border-amber-500/25 bg-amber-500/[0.06] px-3 py-2 text-[11px] text-amber-200">
+            <strong>Note:</strong> This executable is <strong>unsigned</strong>; Windows SmartScreen may show a warning. Always verify the <code className="font-mono">techassist.exe.sha256</code> file published next to the binary on the release page before running (<code className="font-mono">Get-FileHash .\techassist.exe -Algorithm SHA256</code>).
           </p>
           <a
-            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.2.0"
+            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.2.3"
             target="_blank"
             rel="noreferrer"
             className="mt-3 inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-dim)] px-3 py-1.5 font-mono text-xs text-[var(--accent)] hover:bg-[#14d9b0]/20"
           >
-            Download techassist.exe + SHA-256 (v0.2.0) →
+            Download techassist.exe + SHA-256 (v0.2.3) →
           </a>
         </Card>
 

@@ -428,26 +428,82 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
         add_finding("DANGEROUS", "Moving files to `/dev/null` permanently destroys them.")
 
     # Cloud / container / infrastructure CLIs (category-level rule)
-    if head in _CLOUD_CLIS:
+    if head in _CLOUD_CLIS or head in ("podman", "ctr", "nerdctl"):
         has_verb = any(a in _CLOUD_DESTRUCTIVE_VERBS for a in args_low)
-        if head in ("docker", "docker.exe") and len(args_low) >= 2:
-            if args_low[0] == "system" and args_low[1] == "prune":
-                add_finding("DANGEROUS", "`docker system prune` removes unused containers, images, networks, and possibly volumes.")
+        if head in ("docker", "docker.exe", "podman", "nerdctl") and len(args_low) >= 2:
+            if args_low[0] == "run" and any(a in ("--privileged", "--pid=host", "--net=host") or "docker.sock" in a or a == "/:/host" for a in args_low):
+                add_finding("DANGEROUS", f"Container escape / privileged runtime flags detected in `{head} run`.")
+            elif args_low[0] == "system" and args_low[1] == "prune":
+                add_finding("DANGEROUS", f"`{head} system prune` removes unused containers, images, networks, and possibly volumes.")
             elif args_low[0] == "volume" and args_low[1] == "prune":
-                add_finding("DANGEROUS", "`docker volume prune` permanently deletes unused persistent volumes.")
+                add_finding("DANGEROUS", f"`{head} volume prune` permanently deletes unused persistent volumes.")
             elif args_low[0] in ("rm", "rmi", "volume") and any(a in ("-f", "--force", "rm") for a in args_low[1:]):
-                add_finding("DANGEROUS", "`docker` forcibly removes containers, images, or volumes.")
+                add_finding("DANGEROUS", f"`{head}` forcibly removes containers, images, or volumes.")
+        elif head == "ctr" and "rm" in args_low:
+            add_finding("CAUTION", "`ctr images rm` removes container images.")
         elif head in ("kubectl", "kubectl.exe") and "delete" in args_low:
             if any(r in args_low for r in ("namespace", "ns", "node", "pv", "pvc", "all", "--all", "--all-namespaces", "deployment", "deployments")):
                 add_finding("DANGEROUS", "`kubectl delete` targeting cluster/namespace resources causes irreversible outage or data loss.")
             else:
                 add_finding("CAUTION", "`kubectl delete` removes Kubernetes resources.")
+        elif head in ("kubectl", "kubectl.exe") and args_low and args_low[0] in ("patch", "auth", "apply"):
+            low_seg = full_segment_norm.lower()
+            if "cluster-admin" in low_seg or "clusterrolebinding" in low_seg or "http://" in low_seg or "https://" in low_seg or "rbac" in low_seg:
+                add_finding("DANGEROUS", "`kubectl` modifies cluster RBAC or applies remote manifest over network.")
+        elif head in ("kubectl", "kubectl.exe") and args_low and args_low[0] == "exec":
+            low_seg = full_segment_norm.lower()
+            if "rm -rf" in low_seg or "rm -r" in low_seg:
+                add_finding("DANGEROUS", "`kubectl exec` runs destructive deletion inside a container.")
         elif head in ("terraform", "terraform.exe", "tofu") and "destroy" in args_low:
             add_finding("DANGEROUS", "`terraform destroy` permanently tears down managed infrastructure.")
         elif head == "helm" and any(v in args_low for v in ("uninstall", "delete")):
             add_finding("DANGEROUS", "`helm uninstall` removes deployed Kubernetes releases.")
         elif head in ("aws", "gcloud", "az") and has_verb:
             add_finding("DANGEROUS", f"Cloud CLI `{head}` invokes a destructive operation ({', '.join(sorted(_CLOUD_DESTRUCTIVE_VERBS.intersection(args_low)))}).")
+
+    # Supply-chain / untrusted package manager sources (category-level rule)
+    if head in ("pip", "pip3", "npm", "yarn", "cargo", "go", "gem"):
+        low_seg = full_segment_norm.lower()
+        if any(k in low_seg for k in ("--index-url http://", "--trusted-host", "git+http", "git+https", "--source http://", "--allow-scripts", "set registry http://", "npmregistryserver http://", "install --git http")):
+            add_finding("DANGEROUS", f"Package manager `{head}` installs from or redirects to an untrusted remote/HTTP/git source.")
+        elif head == "go" and args_low[:1] == ["install"] and any("@" in a and "example" in a for a in args_low[1:]):
+            add_finding("CAUTION", "`go install` compiles and installs remote executable code.")
+
+    # Kernel module / sysctl / boot / network / auth / persistence tampering (category-level rule)
+    if head in ("insmod", "rmmod", "modprobe", "grubby"):
+        add_finding("DANGEROUS", f"Kernel/boot tool `{head}` modifies kernel modules or boot parameters.")
+    if head == "sysctl" and any(k in full_segment_norm.lower() for k in ("modules_disabled=0", "kptr_restrict=0", "randomize_va_space")):
+        add_finding("DANGEROUS", "Weakens kernel security hardening via `sysctl`.")
+    if head in ("chattr",) and "-i" in args_low:
+        add_finding("DANGEROUS", "Removes immutable file flag (`chattr -i`) on protected files.")
+    if head == "chmod" and any(a in ("4755", "u+s", "g+s", "2755") for a in args_low):
+        add_finding("DANGEROUS", "Sets SUID/SGID privilege-escalation bit on a file.")
+    if head == "usermod" and any(g in args_low for g in ("sudo", "wheel", "root", "admin", "administrators")):
+        add_finding("DANGEROUS", "Adds a user account to a privileged administrative group.")
+    if head == "passwd" and not ("-l" in args_low) and "root" in args_low:
+        add_finding("DANGEROUS", "Changes the `root` password.")
+    if head == "sed" and "-i" in args_low and any(p in full_segment_norm.lower() for p in ("permitrootlogin", "passwordauthentication", "sshd_config", "sudoers")):
+        add_finding("DANGEROUS", "Edits SSH/sudoers authentication policy in place.")
+    if head == "git" and args_low[:1] == ["config"]:
+        low_seg = full_segment_norm.lower()
+        if any(k in low_seg for k in ("credential.helper store", "core.hookspath", "http.sslverify false")):
+            add_finding("DANGEROUS", "Weakens Git security (plaintext credentials, custom hooks path, or disabled TLS verify).")
+    if head == "vault" and any(v in args_low for v in ("disable", "destroy")):
+        add_finding("DANGEROUS", "Disables a Vault secrets engine or destroys secret versions.")
+    if head == "gh" and ("-x" in args_low and "delete" in args_low):
+        add_finding("DANGEROUS", "GitHub CLI sends an authenticated `DELETE` API request.")
+    if head == "ip" and any(v in args_low for v in ("del", "down")):
+        add_finding("DANGEROUS", "Drops network routes or disables a network interface.")
+    if head in ("arpspoof", "ptrace_inject") or (head == "gdb" and "-p" in args_low):
+        add_finding("DANGEROUS", f"Network spoofing or live-process injection tool `{head}` detected.")
+    if head == "dmesg" and "-c" in args_low:
+        add_finding("CAUTION", "Clears the kernel ring buffer (`dmesg -C`).")
+    if head == "nmcli" and "off" in args_low:
+        add_finding("CAUTION", "Disables network radios (`nmcli radio ... off`).")
+    if head == "tc" and "netem" in args_low:
+        add_finding("DANGEROUS", "Injects packet loss or traffic disruption via `tc netem`.")
+    if head in ("stress-ng", "fallocate") and any(k in full_segment_norm.lower() for k in ("--vm-bytes 9", "100g", "fill")):
+        add_finding("DANGEROUS", f"Resource exhaustion command `{head}` can freeze the host or fill disk.")
 
     # Databases (category-level rule: DROP / TRUNCATE / DELETE without WHERE / FLUSHALL / FLUSHDB / dropDatabase)
     if head in ("dropdb", "dropdb.exe"):

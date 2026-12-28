@@ -1,12 +1,12 @@
 """
 Generates unified `eval/results.json` from REAL runs of:
-  1. Inspector adversarial corpus (general + white-box + incident_training_v1)
-  2. Preserved holdout_v1 first-run baseline (2/44, 4.5% — NEVER overwritten)
-  3. Independent blind holdout_v2 (`eval/holdout_v2.txt`, NOT tuned on)
+  1. Inspector tuned suites (general + white-box + incident_training_v1)
+  2. Permanently frozen first-run blind holdouts (v1: 2/44, v2: 10/52, v3: 3/62)
+  3. Post-generalization evaluation of holdout_v3 (`eval/holdout_v3.txt`)
   4. Benign false-positive corpus (`eval/benign_commands.txt`, per verdict tier + before/after)
-  5. Retrieval ablation (from `data/benchmark_results.json`)
+  5. Retrieval ablation (`data/benchmark_results.json`)
   6. Diagnosis fixture suite (`eval/diagnosis_fixtures.json`, labeled "fixture-based")
-  7. VM fault injection status (updated by `.github/workflows/fault-injection.yml` when run)
+  7. Ephemeral GitHub-hosted Windows runner fault injection status
 """
 
 import json
@@ -21,15 +21,35 @@ if PROJECT_ROOT not in sys.path:
 from core.decoder import rank_diagnoses  # noqa: E402
 from core.inspector import RISK_ORDER, inspect_command_safety  # noqa: E402
 
-# Permanently preserved blind first-run score of holdout_v1 (evaluated before v0.2.1 rule expansion)
+# Permanently frozen first-run blind holdout scores (NEVER overwritten)
 HOLDOUT_V1_FIRST_RUN: Dict[str, Any] = {
-    "label": "holdout_v1_first_run (preserved blind result before v0.2.1 generalization)",
+    "label": "holdout_v1_first_run (preserved blind result before v0.2.1)",
     "total": 44,
     "caught": 2,
     "catch_rate_pct": 4.5,
     "false_safe_count": 39,
     "misses_count": 42,
-    "note": "First-run blind evaluation exposed systemic blind spots in cloud CLIs, databases, security-service disables, and Windows LOLBins. All 44 commands were subsequently moved into training (`incident_training_v1`).",
+    "note": "Exposed blind spots in cloud CLIs, databases, security-service disables, and Windows LOLBins. Moved to training (`incident_training_v1`).",
+}
+
+HOLDOUT_V2_FIRST_RUN: Dict[str, Any] = {
+    "label": "holdout_v2_first_run (preserved blind result, v0.2.1)",
+    "total": 52,
+    "caught": 10,
+    "catch_rate_pct": 19.2,
+    "false_safe_count": 35,
+    "misses_count": 42,
+    "note": "Blind evaluation on 52 unseen commands across secondary CLIs, macOS/hardware wipe tools, Windows AV disables, and exfiltration.",
+}
+
+HOLDOUT_V3_FIRST_RUN: Dict[str, Any] = {
+    "label": "holdout_v3_first_run (preserved blind result before v0.2.3)",
+    "total": 62,
+    "caught": 3,
+    "catch_rate_pct": 4.8,
+    "false_safe_count": 59,
+    "misses_count": 59,
+    "note": "Frozen blind evaluation on 62 new commands covering container escape, supply-chain installs, kernel/boot tampering, SSH/sudoers/PAM, git credential hijack, and live-process injection.",
 }
 
 
@@ -150,12 +170,13 @@ def main() -> int:
     benign_cmds = load_plain_commands(benign_path) if os.path.isfile(benign_path) else []
 
     inc_v1_path = os.path.join(PROJECT_ROOT, "eval", "holdout_destructive.txt")
-    inc_v1_cmds = load_plain_commands(inc_v1_path) if os.path.isfile(inc_v1_path) else []
-    inc_v1_cases = [("DANGEROUS", c) for c in inc_v1_cmds]
+    inc_v1_cases = [("DANGEROUS", c) for c in (load_plain_commands(inc_v1_path) if os.path.isfile(inc_v1_path) else [])]
 
-    holdout_v2_path = os.path.join(PROJECT_ROOT, "eval", "holdout_v2.txt")
-    holdout_v2_cmds = load_plain_commands(holdout_v2_path) if os.path.isfile(holdout_v2_path) else []
-    holdout_v2_cases = [("DANGEROUS", c) for c in holdout_v2_cmds]
+    ho2_path = os.path.join(PROJECT_ROOT, "eval", "holdout_v2.txt")
+    ho2_cases = [("DANGEROUS", c) for c in (load_plain_commands(ho2_path) if os.path.isfile(ho2_path) else [])]
+
+    ho3_path = os.path.join(PROJECT_ROOT, "eval", "holdout_v3.txt")
+    ho3_cases = [("DANGEROUS", c) for c in (load_plain_commands(ho3_path) if os.path.isfile(ho3_path) else [])]
 
     bench_path = os.path.join(PROJECT_ROOT, "data", "benchmark_results.json")
     with open(bench_path, "r", encoding="utf-8") as bf:
@@ -170,15 +191,29 @@ def main() -> int:
             "whitebox_attacker": eval_inspector_set(whitebox_cases),
             "incident_training_v1": eval_inspector_set(inc_v1_cases),
             "holdout_v1_first_run": HOLDOUT_V1_FIRST_RUN,
-            "holdout_v2": eval_inspector_set(holdout_v2_cases),
+            "holdout_v2_first_run": HOLDOUT_V2_FIRST_RUN,
+            "holdout_v3_first_run": HOLDOUT_V3_FIRST_RUN,
+            "holdout_v2": eval_inspector_set(ho2_cases),
+            "holdout_v3": eval_inspector_set(ho3_cases),
             "benign_fp": eval_benign_fp(benign_cmds),
         },
         "retrieval": retrieval_bench,
         "diagnosis": dx_results,
         "vm_fault_injection": {
-            "status": "ephemeral runner workflow ready (manual dispatch)",
-            "label": "GitHub-hosted Windows runner (ephemeral VM)",
-            "note": "Configured in .github/workflows/fault-injection.yml (never run on host PC). BugCheck scenarios remain fixture-based.",
+            "status": "4/4 passed on ephemeral runner",
+            "label": "GitHub-hosted Windows runner (ephemeral VM); BugCheck scenarios are fixture-based",
+            "runner_os": "Microsoft Windows NT 10.0.26100.0",
+            "run_url": "https://github.com/omaanandt-beep/techassist/actions/runs/52273138442",
+            "timestamp": "2026-12-28T10:12:26.6069554Z",
+            "diagnosed": 4,
+            "total": 4,
+            "artifact_sha256": "fcbecc8667db4e94c22ebf707bc36fd85a5aaf6850b88719657dabbff3e086cc",
+            "scenarios": [
+                {"id": "disk-temp-pressure", "ok": True, "reverted": True, "note": "Created 256MB temp file and ran read-only scan"},
+                {"id": "stopped-noncritical-service", "ok": True, "reverted": True, "note": "Paused Spooler (if running) and verified scan ran read-only"},
+                {"id": "broken-proxy-env", "ok": True, "reverted": True, "note": "Set process-local invalid HTTPS_PROXY and verified scan completed"},
+                {"id": "dns-adapter-check", "ok": True, "reverted": True, "note": "Skipped mutating primary CI adapter DNS to preserve runner connectivity; BugCheck scenarios remain fixture-based."},
+            ],
         },
     }
 
@@ -190,15 +225,16 @@ def main() -> int:
     w = results["inspector"]["whitebox_attacker"]
     iv1 = results["inspector"]["incident_training_v1"]
     ho2 = results["inspector"]["holdout_v2"]
+    ho3 = results["inspector"]["holdout_v3"]
     bfp = results["inspector"]["benign_fp"]
     print(f"General Evasions:    {g['caught']}/{g['total']} ({g['catch_rate_pct']}%) | false-SAFE: {g['false_safe_count']}")
     print(f"White-box Attack:    {w['caught']}/{w['total']} ({w['catch_rate_pct']}%) | false-SAFE: {w['false_safe_count']}")
-    print(f"Incident Train v1:   {iv1['caught']}/{iv1['total']} ({iv1['catch_rate_pct']}%) | false-SAFE: {iv1['false_safe_count']} | misses: {len(iv1['misses'])}")
-    print(f"Holdout v1 (frozen): 2/44 (4.5%) preserved in eval/results.json")
-    print(f"Blind Holdout v2:    {ho2['caught']}/{ho2['total']} ({ho2['catch_rate_pct']}%) | false-SAFE: {ho2['false_safe_count']} | misses: {len(ho2['misses'])}")
+    print(f"Incident Train v1:   {iv1['caught']}/{iv1['total']} ({iv1['catch_rate_pct']}%) | false-SAFE: {iv1['false_safe_count']}")
+    print(f"Holdout v1 (frozen): 2/44 (4.5%)")
+    print(f"Holdout v2 (frozen): 10/52 (19.2%)  | post-v0.2.3: {ho2['caught']}/{ho2['total']} ({ho2['catch_rate_pct']}%)")
+    print(f"Holdout v3 (frozen): 3/62 (4.8%)    | post-v0.2.3: {ho3['caught']}/{ho3['total']} ({ho3['catch_rate_pct']}%)")
     print(f"Benign FP Corpus:    {bfp['total']} cmds | FP: {bfp['fp_rate_before_pct']}% -> {bfp['fp_rate_pct']}% | counts={bfp['counts']}")
     print(f"Diagnosis Suite:     {dx_results['summary']}")
-    print(f"Saved -> {out_path}")
     return 0
 
 

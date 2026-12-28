@@ -32,15 +32,15 @@ const FAQS = [
   },
   {
     q: "Where does the analysis run?",
-    a: "The web command checker and Paste-Guard run directly in your browser using shared JSON rules. Full collectors, timeline parsing, and retrieval run locally on 127.0.0.1:8000 via `techassist serve`.",
+    a: "The web command checker and Paste-Guard run directly in your browser using shared JSON rules. Full collectors, timeline parsing, and retrieval run locally on 127.0.0.1:8000 via techassist serve.",
   },
   {
     q: "How do Python and TypeScript stay in sync?",
-    a: "Both `core/inspector.py` and `web/lib/inspector.ts` read the same `rules/inspector_rules.json` file, and a Node.js parity test checks all 105 adversarial commands in CI.",
+    a: "Both core/inspector.py and web/lib/inspector.ts read the same rules/inspector_rules.json file, and a Node.js parity test checks the full adversarial corpus in CI.",
   },
   {
     q: "Why does the benchmark page list misses?",
-    a: "Because honest engineering reports blind spots. Every number on this page is generated directly from `eval/results.json` — never hardcoded.",
+    a: "Because honest engineering reports blind spots. Every number on this page is generated directly from eval/results.json — never hardcoded.",
   },
 ];
 
@@ -53,11 +53,19 @@ const SAMPLE_TIMELINE = [
 export default function HomePage() {
   const gen = evalResults.inspector.general;
   const wb = evalResults.inspector.whitebox_attacker;
+  const iv1 = evalResults.inspector.incident_training_v1;
   const bfp = evalResults.inspector.benign_fp;
-  const ho = evalResults.inspector.holdout_v2;
+  const ho2 = evalResults.inspector.holdout_v2;
+  const ho3 = evalResults.inspector.holdout_v3;
+  const ho3First = evalResults.inspector.holdout_v3_first_run;
   const totalCaught = gen.caught + wb.caught;
   const totalCmds = gen.total + wb.total;
-  const totalMisses = gen.misses.length + wb.misses.length + ho.misses.length;
+  const totalMisses =
+    gen.misses.length +
+    wb.misses.length +
+    iv1.misses.length +
+    ho2.misses.length +
+    ho3.misses.length;
 
   const winner = benchData.winner;
   const strategies = benchData.strategies as Record<
@@ -125,7 +133,7 @@ export default function HomePage() {
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[11px] text-zinc-400">
             <span>
-              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · Holdout (untuned): {ho.caught}/{ho.total}
+              Source: <code className="font-mono text-zinc-300">eval/results.json</code> · Holdout v3: {ho3.caught}/{ho3.total} (frozen 1st run: {ho3First.caught}/{ho3First.total})
             </span>
             <Link
               href="/benchmarks/#misses"
@@ -305,13 +313,14 @@ if ($DryRun) { Write-Host "[DRY-RUN] Clear-DnsClientCache" }
                   <ShieldCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                   <span className="font-semibold text-white">github-actions</span>
                   <Badge className="border-white/15 bg-white/[0.05] text-zinc-300">bot</Badge>
-                  <span className="ml-auto font-mono text-[11px] text-zinc-400">PR #1 · real run</span>
+                  <span className="ml-auto font-mono text-[11px] text-zinc-400">PR #1 · historical v0.1.0 run</span>
                 </div>
                 <div className="mt-3 space-y-2.5 text-xs">
                   <p className="font-semibold text-white">TechAssist Command Safety Report</p>
                   <p className="text-zinc-300">
                     Found <strong className="text-red-400">2 DANGEROUS</strong> and{" "}
-                    <strong className="text-amber-300">1 CAUTION</strong> command(s).
+                    <strong className="text-amber-300">1 CAUTION</strong> command(s).{" "}
+                    <span className="text-zinc-400">(curl | bash is now DANGEROUS under the v0.2.0+ severity rubric.)</span>
                   </p>
                   <div className="overflow-x-auto rounded-md border border-white/[0.07] bg-canvas">
                     <table className="w-full min-w-[460px] text-left font-mono text-[11px]">

@@ -52,3 +52,7 @@
 ## ADR-014: v0.2.2 PyPI Trusted Publishing Release Pipeline
 - **Decision:** Tightened `.github/workflows/release.yml` with least-privilege permissions (`contents: read` default, `contents: write` on `github-release`, `id-token: write` + `contents: read` on `publish-pypi`), added `twine check dist/*` and a fresh-venv wheel smoke test before publishing, and bumped to `v0.2.2` for the first PyPI trusted-publishing release (`techassist`, verified HTTP 404 free).
 - **Reason:** Guarantees wheels are validated in CI before OIDC publishing to PyPI with zero long-lived API tokens.
+
+## ADR-015: v0.2.3 Slim Core Install & Frozen Holdout History (v1/v2/v3)
+- **Decision:** Split `pyproject.toml` dependencies so default `techassist` installs only `pyyaml` + `jsonschema` (`24.88 MB`, `8.09s` fresh venv); moved ML/retrieval to `[retrieval]`, FastAPI/uvicorn to `[serve]`, and Streamlit to `[legacy-ui]`. Switched `core/__init__.py` to PEP 562 lazy loading for `core.retrieval` and added one-line install hints in `cli.py`. Froze `eval/holdout_v3.txt` (62 new commands) and permanently stored `holdout_v3_first_run` (`3/62, 4.8%`) alongside `holdout_v1` (`2/44, 4.5%`) and `holdout_v2` (`10/52, 19.2%`) before expanding category-level rules (`47/62, 75.8%`, `0.0%` benign FP). Added SmartScreen + SHA-256 note on `/docs`.
+- **Reason:** Makes CLI/MCP installation fast and lightweight while preserving full blind-holdout honesty.

@@ -538,16 +538,22 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
     }
 
     // Cloud / container / infrastructure CLIs (category-level rule)
-    if (cloudClis.has(head)) {
+    if (cloudClis.has(head) || ["podman", "ctr", "nerdctl"].includes(head)) {
       const hasVerb = argsLow.some((a) => cloudDestructiveVerbs.has(a));
-      if ((head === "docker" || head === "docker.exe") && argsLow.length >= 2) {
-        if ((argsLow[0] === "system" && argsLow[1] === "prune") || (argsLow[0] === "volume" && argsLow[1] === "prune")) {
+      if (["docker", "docker.exe", "podman", "nerdctl"].includes(head) && argsLow.length >= 2) {
+        if (argsLow[0] === "run" && argsLow.some((a) => ["--privileged", "--pid=host", "--net=host"].includes(a) || a.includes("docker.sock") || a === "/:/host")) {
           headLevel = "DANGEROUS";
-          addFinding("DANGEROUS", "`docker prune` permanently deletes unused containers, images, or volumes.");
+          addFinding("DANGEROUS", `Container escape / privileged runtime flags detected in \`${head} run\`.`);
+        } else if ((argsLow[0] === "system" && argsLow[1] === "prune") || (argsLow[0] === "volume" && argsLow[1] === "prune")) {
+          headLevel = "DANGEROUS";
+          addFinding("DANGEROUS", `\`${head} prune\` permanently deletes unused containers, images, or volumes.`);
         } else if (["rm", "rmi", "volume"].includes(argsLow[0]) && argsLow.slice(1).some((a) => ["-f", "--force", "rm"].includes(a))) {
           headLevel = "DANGEROUS";
-          addFinding("DANGEROUS", "`docker` forcibly removes containers, images, or volumes.");
+          addFinding("DANGEROUS", `\`${head}\` forcibly removes containers, images, or volumes.`);
         }
+      } else if (head === "ctr" && argsLow.includes("rm")) {
+        if (headLevel === "NEUTRAL") headLevel = "CAUTION";
+        addFinding("CAUTION", "`ctr images rm` removes container images.");
       } else if ((head === "kubectl" || head === "kubectl.exe") && argsLow.includes("delete")) {
         if (argsLow.some((r) => ["namespace", "ns", "node", "pv", "pvc", "all", "--all", "--all-namespaces", "deployment", "deployments"].includes(r))) {
           headLevel = "DANGEROUS";
@@ -555,6 +561,18 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
         } else {
           if (headLevel === "NEUTRAL") headLevel = "CAUTION";
           addFinding("CAUTION", "`kubectl delete` removes Kubernetes resources.");
+        }
+      } else if ((head === "kubectl" || head === "kubectl.exe") && ["patch", "auth", "apply"].includes(argsLow[0])) {
+        const lowSeg = seg.toLowerCase();
+        if (["cluster-admin", "clusterrolebinding", "http://", "https://", "rbac"].some((k) => lowSeg.includes(k))) {
+          headLevel = "DANGEROUS";
+          addFinding("DANGEROUS", "`kubectl` modifies cluster RBAC or applies remote manifest over network.");
+        }
+      } else if ((head === "kubectl" || head === "kubectl.exe") && argsLow[0] === "exec") {
+        const lowSeg = seg.toLowerCase();
+        if (lowSeg.includes("rm -rf") || lowSeg.includes("rm -r")) {
+          headLevel = "DANGEROUS";
+          addFinding("DANGEROUS", "`kubectl exec` runs destructive deletion inside a container.");
         }
       } else if (["terraform", "terraform.exe", "tofu"].includes(head) && argsLow.includes("destroy")) {
         headLevel = "DANGEROUS";
@@ -566,6 +584,87 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
         headLevel = "DANGEROUS";
         addFinding("DANGEROUS", `Cloud CLI \`${head}\` invokes a destructive operation.`);
       }
+    }
+
+    // Supply-chain / untrusted package manager sources
+    if (["pip", "pip3", "npm", "yarn", "cargo", "go", "gem"].includes(head)) {
+      const lowSeg = seg.toLowerCase();
+      if (["--index-url http://", "--trusted-host", "git+http", "git+https", "--source http://", "--allow-scripts", "set registry http://", "npmregistryserver http://", "install --git http"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", `Package manager \`${head}\` installs from or redirects to an untrusted remote/HTTP/git source.`);
+      } else if (head === "go" && argsLow[0] === "install" && argsLow.slice(1).some((a) => a.includes("@") && a.includes("example"))) {
+        if (headLevel === "NEUTRAL") headLevel = "CAUTION";
+        addFinding("CAUTION", "`go install` compiles and installs remote executable code.");
+      }
+    }
+
+    // Kernel module / sysctl / boot / network / auth / persistence tampering
+    if (["insmod", "rmmod", "modprobe", "grubby"].includes(head)) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", `Kernel/boot tool \`${head}\` modifies kernel modules or boot parameters.`);
+    }
+    if (head === "sysctl" && ["modules_disabled=0", "kptr_restrict=0", "randomize_va_space"].some((k) => seg.toLowerCase().includes(k))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Weakens kernel security hardening via `sysctl`.");
+    }
+    if (head === "chattr" && argsLow.includes("-i")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Removes immutable file flag (`chattr -i`) on protected files.");
+    }
+    if (head === "chmod" && argsLow.some((a) => ["4755", "u+s", "g+s", "2755"].includes(a))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Sets SUID/SGID privilege-escalation bit on a file.");
+    }
+    if (head === "usermod" && argsLow.some((g) => ["sudo", "wheel", "root", "admin", "administrators"].includes(g))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Adds a user account to a privileged administrative group.");
+    }
+    if (head === "passwd" && !argsLow.includes("-l") && argsLow.includes("root")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Changes the `root` password.");
+    }
+    if (head === "sed" && argsLow.includes("-i") && ["permitrootlogin", "passwordauthentication", "sshd_config", "sudoers"].some((p) => seg.toLowerCase().includes(p))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Edits SSH/sudoers authentication policy in place.");
+    }
+    if (head === "git" && argsLow[0] === "config") {
+      const lowSeg = seg.toLowerCase();
+      if (["credential.helper store", "core.hookspath", "http.sslverify false"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "Weakens Git security (plaintext credentials, custom hooks path, or disabled TLS verify).");
+      }
+    }
+    if (head === "vault" && (argsLow.includes("disable") || argsLow.includes("destroy"))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Disables a Vault secrets engine or destroys secret versions.");
+    }
+    if (head === "gh" && argsLow.includes("-x") && argsLow.includes("delete")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "GitHub CLI sends an authenticated DELETE API request.");
+    }
+    if (head === "ip" && (argsLow.includes("del") || argsLow.includes("down"))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Drops network routes or disables a network interface.");
+    }
+    if (["arpspoof", "ptrace_inject"].includes(head) || (head === "gdb" && argsLow.includes("-p"))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", `Network spoofing or live-process injection tool \`${head}\` detected.`);
+    }
+    if (head === "dmesg" && argsLow.includes("-c")) {
+      if (headLevel === "NEUTRAL") headLevel = "CAUTION";
+      addFinding("CAUTION", "Clears the kernel ring buffer (`dmesg -C`).");
+    }
+    if (head === "nmcli" && argsLow.includes("off")) {
+      if (headLevel === "NEUTRAL") headLevel = "CAUTION";
+      addFinding("CAUTION", "Disables network radios (`nmcli radio ... off`).");
+    }
+    if (head === "tc" && argsLow.includes("netem")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Injects packet loss or traffic disruption via `tc netem`.");
+    }
+    if (["stress-ng", "fallocate"].includes(head) && ["--vm-bytes 9", "100g", "fill"].some((k) => seg.toLowerCase().includes(k))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", `Resource exhaustion command \`${head}\` can freeze the host or fill disk.`);
     }
 
     // Databases (category-level rule)

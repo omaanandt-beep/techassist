@@ -26,7 +26,10 @@ export default function BenchmarksPage() {
   const wb = evalResults.inspector.whitebox_attacker;
   const iv1 = evalResults.inspector.incident_training_v1;
   const ho1 = evalResults.inspector.holdout_v1_first_run;
+  const ho2First = evalResults.inspector.holdout_v2_first_run;
+  const ho3First = evalResults.inspector.holdout_v3_first_run;
   const ho2 = evalResults.inspector.holdout_v2;
+  const ho3 = evalResults.inspector.holdout_v3;
   const bfp = evalResults.inspector.benign_fp;
   const dx = evalResults.diagnosis;
   const vm = evalResults.vm_fault_injection;
@@ -35,7 +38,8 @@ export default function BenchmarksPage() {
     ...(gen.misses as MissItem[]).map((m) => ({ suite: "general", ...m })),
     ...(wb.misses as MissItem[]).map((m) => ({ suite: "white-box", ...m })),
     ...(iv1.misses as MissItem[]).map((m) => ({ suite: "incident_v1 (train)", ...m })),
-    ...(ho2.misses as MissItem[]).map((m) => ({ suite: "holdout_v2 (blind)", ...m })),
+    ...(ho2.misses as MissItem[]).map((m) => ({ suite: "holdout_v2", ...m })),
+    ...(ho3.misses as MissItem[]).map((m) => ({ suite: "holdout_v3", ...m })),
   ];
 
   return (
@@ -47,7 +51,7 @@ export default function BenchmarksPage() {
         Retrieval Ablation &amp; Safety Benchmarks
       </h1>
       <p className="mt-2 max-w-3xl text-sm text-zinc-400">
-        Tuned suites and blind holdouts are kept strictly separate (see <code className="font-mono text-zinc-200">eval/README.md</code>). Every number below comes from <code className="font-mono text-zinc-200">eval/results.json</code>.
+        Every blind holdout&apos;s <strong>first-run</strong> score is frozen permanently in <code className="font-mono text-zinc-200">eval/results.json</code> so the real generalization curve stays auditable (see <code className="font-mono text-zinc-200">eval/README.md</code>).
       </p>
 
       {/* Summary Cards */}
@@ -61,22 +65,13 @@ export default function BenchmarksPage() {
             {gen.caught}/{gen.total} general · {wb.caught}/{wb.total} white-box · {iv1.caught}/{iv1.total} incident_v1.
           </div>
         </Card>
-        <Card id="holdout-v1">
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Holdout v1 (Frozen 1st Run)</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-amber-300">
-            {ho1.caught} / {ho1.total} ({ho1.catch_rate_pct.toFixed(1)}%)
+        <Card id="holdout-history">
+          <div className="font-mono text-[11px] uppercase text-zinc-400">Holdout v3 (Post-v0.2.3)</div>
+          <div className="mt-2 tabular-nums text-2xl font-semibold text-[var(--accent)]">
+            {ho3.caught} / {ho3.total} ({ho3.catch_rate_pct.toFixed(1)}%)
           </div>
           <div className="mt-1 text-xs text-zinc-400">
-            Preserved blind score before v0.2.1 rule generalization ({ho1.false_safe_count} false-SAFE).
-          </div>
-        </Card>
-        <Card id="holdout-v2">
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Blind Holdout v2 (Untuned)</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-amber-300">
-            {ho2.caught} / {ho2.total} ({ho2.catch_rate_pct.toFixed(1)}%)
-          </div>
-          <div className="mt-1 text-xs text-zinc-400">
-            +{(ho2.catch_rate_pct - ho1.catch_rate_pct).toFixed(1)}pp vs v1 · {ho2.misses.length} misses listed below.
+            Frozen 1st run was {ho3First.caught}/{ho3First.total} ({ho3First.catch_rate_pct.toFixed(1)}%).
           </div>
         </Card>
         <Card id="benign-fp">
@@ -88,33 +83,48 @@ export default function BenchmarksPage() {
             CAUTION+DANGEROUS FP before vs after · SAFE {bfp.counts.SAFE}, ADMIN {bfp.counts.ADMIN}.
           </div>
         </Card>
+        <Card id="diagnosis">
+          <div className="font-mono text-[11px] uppercase text-zinc-400">Diagnosis ({dx.label})</div>
+          <div className="mt-2 tabular-nums text-2xl font-semibold text-white">
+            {dx.diagnosed} / {dx.total}
+          </div>
+          <div className="mt-1 text-xs text-zinc-400">
+            {vm.label}: <span className="font-mono text-amber-300">{vm.status}</span>.
+          </div>
+        </Card>
       </section>
 
-      {/* Precision vs Catch Rate Table */}
+      {/* First-Run Blind Holdout History */}
       <section className="mt-10">
-        <h2 className="mb-3 text-lg font-semibold text-white">Catch Rate vs False Positives</h2>
+        <h2 className="mb-3 text-lg font-semibold text-white">Blind Holdout First-Run History (Frozen Forever)</h2>
         <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-surface">
-          <table className="w-full min-w-[600px] text-left font-mono text-xs">
+          <table className="w-full min-w-[640px] text-left font-mono text-xs">
             <thead className="border-b border-white/[0.08] text-[11px] uppercase text-zinc-400">
               <tr>
-                <th scope="col" className="px-4 py-2.5">Stage</th>
-                <th scope="col" className="px-4 py-2.5">Blind Holdout</th>
-                <th scope="col" className="px-4 py-2.5">Benign FP (532 cmds)</th>
-                <th scope="col" className="px-4 py-2.5">Diagnosis</th>
+                <th scope="col" className="px-4 py-2.5">Holdout Set</th>
+                <th scope="col" className="px-4 py-2.5">Frozen 1st Run</th>
+                <th scope="col" className="px-4 py-2.5">Post-Generalization</th>
+                <th scope="col" className="px-4 py-2.5">Benign FP</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06] tabular-nums">
               <tr>
-                <td className="px-4 py-2.5 text-zinc-200">v0.2.0 (pre-generalization)</td>
+                <td className="px-4 py-2.5 text-zinc-200">holdout_v1 ({ho1.total} cmds)</td>
                 <td className="px-4 py-2.5 text-amber-300">{ho1.caught}/{ho1.total} ({ho1.catch_rate_pct.toFixed(1)}%)</td>
+                <td className="px-4 py-2.5 text-emerald-400">{iv1.caught}/{iv1.total} ({iv1.catch_rate_pct.toFixed(1)}%) [moved to train]</td>
                 <td className="px-4 py-2.5 text-emerald-400">{bfp.fp_rate_before_pct.toFixed(2)}%</td>
-                <td className="px-4 py-2.5 text-zinc-300">{dx.diagnosed}/{dx.total} ({dx.label})</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 text-zinc-200">v0.2.1 (category-level rules)</td>
+                <td className="px-4 py-2.5 text-zinc-200">holdout_v2 ({ho2First.total} cmds)</td>
+                <td className="px-4 py-2.5 text-amber-300">{ho2First.caught}/{ho2First.total} ({ho2First.catch_rate_pct.toFixed(1)}%)</td>
                 <td className="px-4 py-2.5 text-amber-300">{ho2.caught}/{ho2.total} ({ho2.catch_rate_pct.toFixed(1)}%)</td>
+                <td className="px-4 py-2.5 text-emerald-400">{bfp.fp_rate_before_pct.toFixed(2)}%</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 text-zinc-200">holdout_v3 ({ho3First.total} cmds)</td>
+                <td className="px-4 py-2.5 text-amber-300">{ho3First.caught}/{ho3First.total} ({ho3First.catch_rate_pct.toFixed(1)}%)</td>
+                <td className="px-4 py-2.5 text-[var(--accent)]">{ho3.caught}/{ho3.total} ({ho3.catch_rate_pct.toFixed(1)}%)</td>
                 <td className="px-4 py-2.5 text-emerald-400">{bfp.fp_rate_pct.toFixed(2)}%</td>
-                <td className="px-4 py-2.5 text-zinc-300">{vm.status}</td>
               </tr>
             </tbody>
           </table>
@@ -189,7 +199,7 @@ export default function BenchmarksPage() {
           Known Misses &amp; Honest Limits ({allMisses.length})
         </h2>
         <p className="mb-3 text-xs text-zinc-400">
-          Rules are intentionally <strong>not tuned</strong> on <code className="font-mono">eval/holdout_v2.txt</code>. Every miss below is real and unedited. {ds.test_in_domain} held-out retrieval queries.
+          Every remaining miss across <code className="font-mono text-zinc-200">holdout_v2</code> and <code className="font-mono text-zinc-200">holdout_v3</code> is listed below without filtering. {ds.test_in_domain} held-out retrieval queries.
         </p>
         <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-surface">
           <table className="w-full min-w-[640px] text-left font-mono text-xs">

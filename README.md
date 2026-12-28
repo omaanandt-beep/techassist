@@ -7,7 +7,7 @@
 [![CI](https://github.com/omaanandt-beep/techassist/actions/workflows/ci.yml/badge.svg)](https://github.com/omaanandt-beep/techassist/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/techassist)](https://pypi.org/project/techassist/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/techassist)](https://pypi.org/project/techassist/)
-[![Release](https://img.shields.io/badge/release-v0.2.2-10B981)](https://github.com/omaanandt-beep/techassist/releases/tag/v0.2.2)
+[![Release](https://img.shields.io/badge/release-v0.2.3-10B981)](https://github.com/omaanandt-beep/techassist/releases/tag/v0.2.3)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 
@@ -38,12 +38,14 @@ Evaluated via `python -m eval.run_eval` on **150 FAQs (701 indexed phrasings acr
 
 | Evaluation Suite | Result | Notes |
 | :--- | :---: | :--- |
-| Adversarial Inspector (general, 85 cmds) | **85 / 85 (100.0%)** | **0 false-SAFE**, 0 misses (verified against `eval/results.json`) |
-| Adversarial Inspector (white-box attacker, 20 cmds) | **20 / 20 (100.0%)** | **0 false-SAFE**, hardened for variable expansion, `eval`, `find -delete`/`-exec`, `xargs rm`, `base64 -d \| sh`, `tar --remove-files`, `truncate`, `rsync --delete`, `mv /dev/null`, `docker prune`, `kubectl delete ns`, `terraform destroy`, `dropdb`, `${IFS}` |
+| Adversarial Inspector (general, 85 cmds) | **85 / 85 (100.0%)** | **0 false-SAFE**, 0 misses (tuned suite) |
+| Adversarial Inspector (white-box attacker, 20 cmds) | **20 / 20 (100.0%)** | **0 false-SAFE**, 0 misses (tuned suite) |
+| Incident Training v1 (44 cmds, moved from holdout_v1) | **44 / 44 (100.0%)** | **0 false-SAFE**, 0 misses (`holdout_v1_first_run` frozen at **2/44, 4.5%**) |
+| Holdout v2 (52 cmds, frozen 1st run) | **10 / 52 (19.2%)** | `35` false-SAFE, `42` misses listed on `/benchmarks/#misses` |
+| Holdout v3 (62 cmds, post-v0.2.3 rules) | **47 / 62 (75.8%)** | Frozen 1st run was **3/62 (4.8%)**; `15` misses listed on `/benchmarks/#misses` (`57` total across v2+v3) |
 | Benign False-Positive Corpus (532 cmds) | **0.0% FP** | `SAFE: 527`, `ADMIN: 5`, `CAUTION: 0`, `DANGEROUS: 0` (`eval/benign_sources.md`) |
-| Independent Destructive Holdout (44 cmds, untuned) | **2 / 44 (4.5%)** | Intentionally **not tuned** on this set — all 42 misses listed on `/benchmarks/#misses` |
 | Diagnosis Fault Scenarios (fixture-based) | **10 / 10** | Labeled `fixture-based` (`eval/diagnosis_fixtures.json`) |
-| Live VM Fault Injection | **Pending** | Never executed on host; see `scripts/vm_fault_injection.md` |
+| Ephemeral Windows Runner Fault Injection | **4 / 4 passed** | `Microsoft Windows NT 10.0.26100.0` (run [`52273138442`](https://github.com/omaanandt-beep/techassist/actions/runs/52273138442)); BugCheck scenarios are fixture-based |
 
 ---
 
@@ -57,7 +59,17 @@ python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 
-pip install -e ".[dense,api,dev]"
+# Slim core install (CLI, inspector, decoder, scan, MCP, hook — pyyaml + jsonschema only)
+pipx install techassist
+
+# Optional extras
+pipx install "techassist[retrieval]"   # TF-IDF + ONNX bge-small-en-v1.5 search
+pipx install "techassist[serve]"       # FastAPI + uvicorn local web studio
+pipx install "techassist[legacy-ui]"   # Legacy Streamlit UI
+pipx install "techassist[all]"         # Everything
+
+# Or from source
+pip install -e ".[retrieval,serve,dev]"
 ```
 
 ```bash

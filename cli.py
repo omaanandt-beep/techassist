@@ -22,9 +22,12 @@ from collectors.windows import collect_system_snapshot
 from core.decoder import rank_diagnoses
 from core.file_scanner import scan_file
 from core.inspector import inspect_command_safety
-from core.retrieval import FAQChatbot
 from core.scan_history import latest_diff, save_scan
-from eval.run_eval import format_console_report, run_ablation
+
+
+def _missing_extra_msg(feature: str, extra: str) -> int:
+    print(f"Missing optional dependency for `{feature}`. Install with: pipx install \"techassist[{extra}]\"  (or pip install \"techassist[{extra}]\")", file=sys.stderr)
+    return 2
 
 
 def cmd_ask(query: str) -> int:
@@ -41,6 +44,11 @@ def cmd_ask(query: str) -> int:
             for c in d["commands"]:
                 print(f"  [{inspect_command_safety(c)['level']}] {c}")
         return 0
+
+    try:
+        from core.retrieval import FAQChatbot
+    except ImportError:
+        return _missing_extra_msg("ask", "retrieval")
 
     bot = FAQChatbot()
     res = bot.match_query(query)
@@ -148,15 +156,22 @@ def cmd_scan(do_diff: bool = False, out_path: Optional[str] = None) -> int:
 
 
 def cmd_benchmark() -> int:
+    try:
+        from eval.run_eval import format_console_report, run_ablation
+    except ImportError:
+        return _missing_extra_msg("benchmark", "retrieval")
     results = run_ablation(include_dense=True, save_json=True)
     print("\n" + format_console_report(results))
     return 0
 
 
 def cmd_serve(host: str = "127.0.0.1", port: int = 8000) -> int:
-    import uvicorn
-    from fastapi.staticfiles import StaticFiles
-    from api.server import app
+    try:
+        import uvicorn
+        from fastapi.staticfiles import StaticFiles
+        from api.server import app
+    except ImportError:
+        return _missing_extra_msg("serve", "serve")
 
     web_out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "out")
     if os.path.isdir(web_out):
