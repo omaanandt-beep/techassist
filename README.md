@@ -67,6 +67,9 @@ python -m venv .venv
 
 # Slim core install (CLI, inspector, decoder, scan, MCP, hook — pyyaml + jsonschema only)
 pipx install techassist
+# Windows note: if pipx is missing, run:
+#   python -m pip install --user pipx
+#   python -m pipx ensurepath
 
 # Optional extras
 pipx install "techassist[retrieval]"   # TF-IDF + ONNX bge-small-en-v1.5 search

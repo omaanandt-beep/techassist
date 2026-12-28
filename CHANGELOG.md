@@ -2,6 +2,10 @@
 
 All notable changes to **TechAssist** are documented in this file.
 
+## [Unreleased]
+### Changed (Web-Only UX Polish — No Version Bump)
+- Commit `7d912ce` applies 6 web-only polish fixes on top of tag `v0.3.2` (`c206c6d`): `decode-slug` heading wrap + matching `Critical` red badge, neutral `Zero cloud` navbar pill, shorter `ask` placeholder, exact `4 redacted` counter in `reports`, and `Scroll →` mobile hint on `docs` code blocks. Python code, `rules/`, and `eval/` are identical to `v0.3.2`.
+
 ## [0.3.2] - 2026-12-28
 ### Changed (Web Redesign, Performance & Copy — No Rule/Eval Changes)
 - **Light-First Redesign & Zero Mobile Overflow:** Warm off-white paper (`#FAF8F3`), ink black (`#141210`), hazard yellow (`#FACC15`), dedicated warm-obsidian dark mode toggle, Space Grotesk display typography, rotated Verdict Stamp animation, "Protect your AI coding agent" MCP section, "Why not just ask an AI?" section, 5-item nav with hamburger, and 44px tap targets. Fixed baseline mobile overflow (`4 failures` up to `+295px` → `0 failures`).
