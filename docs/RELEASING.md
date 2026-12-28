@@ -1,6 +1,8 @@
 # Releasing TechAssist (`docs/RELEASING.md`)
 
-TechAssist ships via GitHub Releases (Python wheel/sdist + single-file Windows PyInstaller executable with SHA-256) and supports **PyPI Trusted Publishing** (OIDC, no long-lived API tokens).
+> **Status: Active & Verified** — `techassist 0.2.2` is live on PyPI (`https://pypi.org/project/techassist/0.2.2/`) via OIDC Trusted Publishing (zero long-lived API tokens).
+
+TechAssist ships via GitHub Releases (Python wheel/sdist + single-file Windows PyInstaller executable with SHA-256) and **PyPI Trusted Publishing** (`pypa/gh-action-pypi-publish@release/v1`).
 
 ## One-Time PyPI Trusted Publishing Setup (Manual)
 

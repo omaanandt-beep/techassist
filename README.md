@@ -5,7 +5,9 @@
 </div>
 
 [![CI](https://github.com/omaanandt-beep/techassist/actions/workflows/ci.yml/badge.svg)](https://github.com/omaanandt-beep/techassist/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.1.0-10B981)](https://github.com/omaanandt-beep/techassist/releases/tag/v0.1.0)
+[![PyPI version](https://img.shields.io/pypi/v/techassist)](https://pypi.org/project/techassist/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/techassist)](https://pypi.org/project/techassist/)
+[![Release](https://img.shields.io/badge/release-v0.2.2-10B981)](https://github.com/omaanandt-beep/techassist/releases/tag/v0.2.2)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 
