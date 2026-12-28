@@ -48,3 +48,7 @@
 ## ADR-013: v0.2.1 Category-Level Rules, Frozen Holdout v1, Blind Holdout v2 & Disposable Runner Fault Injection
 - **Decision:** Permanently preserved `holdout_v1_first_run` (`2/44, 4.5%`) in `eval/results.json` and `/benchmarks`, moved those 44 commands into training (`incident_training_v1`), generalized category-level rules in `rules/inspector_rules.json` + Python + TypeScript (cloud CLIs, DBs, security disables, Windows LOLBins), verified `0.0% -> 0.0%` benign FP rate (532 cmds) and 100% Python↔TS Node parity, and evaluated a new untuned 52-command `holdout_v2` (`10/52, 19.2%`). Added manual-only `.github/workflows/fault-injection.yml` on `windows-latest` ephemeral runners, mounted `LocalBackendBanner` across all `/app/*` pages via `web/app/app/layout.tsx`, and added `docs/RELEASING.md`.
 - **Reason:** Measures true out-of-sample generalization cleanly without inflating numbers or touching the host workstation.
+
+## ADR-014: v0.2.2 PyPI Trusted Publishing Release Pipeline
+- **Decision:** Tightened `.github/workflows/release.yml` with least-privilege permissions (`contents: read` default, `contents: write` on `github-release`, `id-token: write` + `contents: read` on `publish-pypi`), added `twine check dist/*` and a fresh-venv wheel smoke test before publishing, and bumped to `v0.2.2` for the first PyPI trusted-publishing release (`techassist`, verified HTTP 404 free).
+- **Reason:** Guarantees wheels are validated in CI before OIDC publishing to PyPI with zero long-lived API tokens.

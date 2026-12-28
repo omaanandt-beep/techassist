@@ -2,6 +2,11 @@
 
 All notable changes to **TechAssist** are documented in this file.
 
+## [0.2.2] - 2026-12-28
+### Changed
+- **PyPI Trusted Publishing Release (`release.yml`):** Added explicit job-level `permissions: { id-token: write, contents: read }` on `publish-pypi`, `twine check dist/*`, and a fresh-venv wheel install smoke test (`techassist --help` + `techassist check "rm -rf ./x"`) in `build-python`.
+- **README & Docs:** Prepared PyPI version/downloads badges and confirmed `pipx install techassist` release workflow in `docs/RELEASING.md`.
+
 ## [0.2.1] - 2026-12-28
 ### Added
 - **Preserved Holdout v1 & New Blind Holdout v2 (`eval/README.md`, `eval/holdout_v2.txt`):** Frozen `holdout_v1_first_run` (`2/44`, `4.5%`) preserved permanently in `eval/results.json` and `/benchmarks`. Moved those 44 commands into training (`incident_training_v1`), generalized category-level rules (cloud CLIs, databases, security disables, Windows LOLBins) in both Python & TypeScript, and evaluated a brand-new untuned `holdout_v2` (52 commands: **`10/52`, `19.2%`** — all 42 misses listed on `/benchmarks/#misses`).
