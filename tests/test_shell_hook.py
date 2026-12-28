@@ -5,6 +5,11 @@ import os
 from core.shell_hook import HOOK_END, HOOK_START, install_hook, uninstall_hook
 
 
+def _read_exact(path) -> str:
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        return f.read()
+
+
 def test_hook_install_backup_and_uninstall_byte_for_byte_ps(tmp_path):
     profile = tmp_path / "profile.ps1"
     original = "# existing user config\nSet-Alias ll Get-ChildItem\n"
@@ -13,7 +18,7 @@ def test_hook_install_backup_and_uninstall_byte_for_byte_ps(tmp_path):
     res = install_hook("powershell", profile_path=str(profile))
     assert res["status"] == "installed"
     assert res["backup"] and os.path.isfile(res["backup"])
-    content = profile.read_text(encoding="utf-8", newline="")
+    content = _read_exact(profile)
     assert HOOK_START in content and HOOK_END in content
     assert 'Set-PSReadLineKeyHandler -Chord "Enter"' in content
     assert "VERDICT:" in content and "DANGEROUS" in content
@@ -25,8 +30,7 @@ def test_hook_install_backup_and_uninstall_byte_for_byte_ps(tmp_path):
     # Byte-for-byte uninstall
     res3 = uninstall_hook("powershell", profile_path=str(profile))
     assert res3["status"] == "uninstalled"
-    after = profile.read_text(encoding="utf-8", newline="")
-    assert after == original
+    assert _read_exact(profile) == original
 
 
 def test_hook_install_and_uninstall_byte_for_byte_bash_no_trailing_nl(tmp_path):
@@ -36,11 +40,10 @@ def test_hook_install_and_uninstall_byte_for_byte_bash_no_trailing_nl(tmp_path):
 
     res = install_hook("bash", profile_path=str(profile))
     assert res["status"] == "installed"
-    content = profile.read_text(encoding="utf-8", newline="")
+    content = _read_exact(profile)
     assert "trap '_ta_preexec_guard' DEBUG" in content
     assert "shopt -s extdebug" in content
 
     res2 = uninstall_hook("bash", profile_path=str(profile))
     assert res2["status"] == "uninstalled"
-    after = profile.read_text(encoding="utf-8", newline="")
-    assert after == original
+    assert _read_exact(profile) == original
