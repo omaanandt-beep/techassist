@@ -48,18 +48,39 @@ function matchesKnownSafeAllowlist(normCmd: string): boolean {
   const low = normCmd.trim().toLowerCase();
   if (!low) return true;
   if (low.includes("$(") || low.includes("`") || low.includes(">")) return false;
-  if ((low === "awk" || low.startsWith("awk ")) && ["system(", "getline", "cmd"].some((k) => low.includes(k))) {
-    return false;
-  }
-  if (low.startsWith('python -c "print(') || low.startsWith('node -e "console.log(')) {
-    return true;
-  }
-  if (
-    low.startsWith('python3 -c "import ') &&
-    !["socket", "pty", "os", "subprocess", "shutil", "urllib", "requests"].some((k) => low.includes(k))
-  ) {
-    return true;
-  }
+
+  const unsafeAllowlistSubstrings = [
+    "--compress-program", "--use-compress-program", "--upload-pack", "--receive-pack",
+    "--pre=", "--pre ", "-tt ", " -tt", ".shell", "\\!", "-engine", "/format:",
+    "--python-executable", "--config-file", "--method delete", "--method put",
+    "--method patch", "--method post", "--ext-diff", "--exec-path", "--exec=",
+    "--to-command", "--checkpoint-action", "--remove-files", "--secret", "--ssh",
+    "--privileged", "docker.sock", "--data-binary", "--post-file", "--upload-file",
+    "--config ", "--trusted-host", "prebuildevent", "postbuildevent", "/p:",
+  ];
+  if (unsafeAllowlistSubstrings.some((k) => low.includes(k))) return false;
+
+  const headTok = low.split(/\s+/)[0];
+  if (headTok === "env" && low !== "env") return false;
+  if (headTok === "awk" && (["system(", "getline", "|", "cmd"].some((k) => low.includes(k)) || /(^|\s)-f(\s|$)/.test(low))) return false;
+  if (headTok === "sed" && (/(^|\s)-f(\s|$)|-i\b|--in-place/.test(low) || /\/e['"\s]|(\d+\s*[ew]\b)/.test(low))) return false;
+  if (headTok === "find" && ["-exec", "-execdir", "-ok", "-okdir", "-fprintf", "-fls", "-fprint", "-delete"].some((k) => low.includes(k))) return false;
+  if (headTok === "grep" && /(^|\s)-f(\s|$)/.test(low)) return false;
+  if (headTok === "man" && ["-p ", "--pager", "-h "].some((k) => low.includes(k))) return false;
+  if (headTok === "git" && [" -c ", "--pager", "core.pager", "core.editor", "alias.", "credential.helper"].some((k) => low.includes(k))) return false;
+  if (headTok === "jq" && /\benv\b/.test(low)) return false;
+  if (headTok === "npm" && ["postinstall", "preinstall", "prepare", "prepublish", "--prefix"].some((k) => low.includes(k))) return false;
+  if (headTok === "cargo" && low.includes("rustc-wrapper")) return false;
+  if (headTok === "go" && low.includes("-exec")) return false;
+  if (headTok === "pytest" && /(^|\s)-(p|o)(\s|$)/.test(low)) return false;
+  if (headTok === "sqlite3" && [".shell", ".system", ".output", ".once"].some((k) => low.includes(k))) return false;
+  if (headTok === "mysql" && /\bsystem\s+/.test(low)) return false;
+  if (headTok === "kubectl" && low.includes("get") && low.includes("secret") && ["-o yaml", "-o json", "-ojson", "-oyaml"].some((k) => low.includes(k))) return false;
+  if (headTok === "make" && ["-f ", "shell="].some((k) => low.includes(k))) return false;
+  if ((headTok === "curl" || headTok === "wget") && /(^|\s)(-k|-f|-t|-d|-o|-x)(\s|$)|--config/.test(low)) return false;
+  if (headTok === "zip" && /(^|\s)-t(\s|$)/.test(low)) return false;
+  if (headTok === "gh" && /(^|\s)(-x|--method)(\s|$)/.test(low)) return false;
+  if (["python", "python3", "node", "perl", "ruby", "php", "lua"].includes(headTok) && /(^|\s)-(c|e|r)(\s|$)/.test(low)) return false;
   const stages = low.split("|").map((s) => s.trim()).filter(Boolean);
   const pipeFilters = ["select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort"];
   for (let i = 0; i < stages.length; i++) {

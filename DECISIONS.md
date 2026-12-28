@@ -60,3 +60,7 @@
 ## ADR-016: v0.3.0 Allowlist-Gated `REVIEW` Verdict Tier
 - **Decision:** Added `REVIEW` verdict tier (`SAFE: 0, ADMIN: 1, REVIEW: 2, CAUTION: 3, DANGEROUS: 4`) and documented `knownSafeAllowlist` in `rules/inspector_rules.json` (shared by Python and TypeScript, verified with Node parity). Excluded output redirections (`>`) and unsafe inline imports from allowlist auto-pass. Expanded benign corpus from 532 to 770 commands (`78` trivial, `692` non-trivial). Across all 220 holdout commands (`v1`–`v4`), `false-SAFE` dropped from **98 → 0** at a **`1.69%` benign `REVIEW` rate** and **`0.00%` CAUTION+DANGEROUS FP**.
 - **Reason:** Eliminates silent false-`SAFE` misses on novel/unseen destructive commands without degrading developer ergonomics.
+
+## ADR-017: v0.3.1 GTFOBins / LOLBAS Flag-Level Allowlist Audit & Holdout v5
+- **Decision:** Audited every allowlisted binary against GTFOBins/LOLBAS (`docs/ALLOWLIST_AUDIT.md`) and enforced flag-level restrictions in both Python and TypeScript (blocking exec/write/plugin/exfil flags and removing `cp ` from auto-SAFE). Froze `eval/holdout_v5.txt` (62 new commands; first run blind: `43/62` not-SAFE, `19` false-SAFE). Post-audit: **`62/62` not-SAFE (`0` false-SAFE)** across v5 and **`0` false-SAFE** across all 282 holdout commands (`v1`–`v5`). Added `flagged as not-SAFE` next to `explicit verdict` on `/benchmarks` and `README.md`.
+- **Reason:** Closes bare-binary allowlist bypasses where safe-looking tools execute arbitrary input.

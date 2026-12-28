@@ -58,6 +58,7 @@ export default function HomePage() {
   const ho2 = evalResults.inspector.holdout_v2;
   const ho3 = evalResults.inspector.holdout_v3;
   const ho4 = evalResults.inspector.holdout_v4;
+  const ho5 = evalResults.inspector.holdout_v5;
   const ho4First = evalResults.inspector.holdout_v4_first_run;
   const totalCaught = gen.caught + wb.caught;
   const totalCmds = gen.total + wb.total;
@@ -67,7 +68,8 @@ export default function HomePage() {
     iv1.misses.length +
     ho2.misses.length +
     ho3.misses.length +
-    ho4.misses.length;
+    ho4.misses.length +
+    ho5.misses.length;
 
   const winner = benchData.winner;
   const strategies = benchData.strategies as Record<

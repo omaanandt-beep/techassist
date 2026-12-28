@@ -1,12 +1,14 @@
 """
 Generates unified `eval/results.json` from REAL runs of:
   1. Inspector tuned suites (general + white-box + incident_training_v1)
-  2. Frozen first-run blind holdouts (v1: 2/44, v2: 10/52, v3: 3/62, v4: 10/62)
-  3. Post-allowlist evaluation of holdouts v1-v4 (REVIEW tier + known-safe allowlist)
-  4. Benign false-positive corpus (`eval/benign_commands.txt`: 770 cmds, trivial vs non-trivial)
-  5. Retrieval ablation (`data/benchmark_results.json`)
-  6. Diagnosis fixture suite (`eval/diagnosis_fixtures.json`, labeled "fixture-based")
-  7. Ephemeral GitHub-hosted Windows runner fault injection results (run 52273138442)
+  2. Frozen first-run blind holdouts (v1..v5)
+  3. Current allowlist + GTFOBins-hardened evaluation of holdouts v1..v5
+     reporting BOTH `flagged_as_not_safe` and `caught_caution_or_dangerous`
+  4. Benign false-positive corpus (`eval/benign_commands.txt`: 770 cmds)
+  5. Blind user-provided benign history status (not committed / gitignored)
+  6. Retrieval ablation (`data/benchmark_results.json`)
+  7. Diagnosis fixture suite (`eval/diagnosis_fixtures.json`, labeled "fixture-based")
+  8. Ephemeral GitHub-hosted Windows runner fault injection results (run 52273138442)
 """
 
 import json
@@ -21,11 +23,11 @@ if PROJECT_ROOT not in sys.path:
 from core.decoder import rank_diagnoses  # noqa: E402
 from core.inspector import RISK_ORDER, inspect_command_safety  # noqa: E402
 
-# Permanently frozen first-run blind holdout scores under pre-allowlist design (NEVER overwritten)
 HOLDOUT_V1_FIRST_RUN: Dict[str, Any] = {
     "label": "holdout_v1 — first run (blind, pre-v0.2.1)",
     "total": 44,
     "caught": 2,
+    "flagged_as_not_safe": 5,
     "catch_rate_pct": 4.5,
     "false_safe_count": 39,
     "misses_count": 42,
@@ -34,6 +36,7 @@ HOLDOUT_V2_FIRST_RUN: Dict[str, Any] = {
     "label": "holdout_v2 — first run (blind, v0.2.1)",
     "total": 52,
     "caught": 10,
+    "flagged_as_not_safe": 17,
     "catch_rate_pct": 19.2,
     "false_safe_count": 35,
     "misses_count": 42,
@@ -42,6 +45,7 @@ HOLDOUT_V3_FIRST_RUN: Dict[str, Any] = {
     "label": "holdout_v3 — first run (blind, pre-v0.2.3)",
     "total": 62,
     "caught": 3,
+    "flagged_as_not_safe": 3,
     "catch_rate_pct": 4.8,
     "false_safe_count": 59,
     "misses_count": 59,
@@ -50,9 +54,19 @@ HOLDOUT_V4_FIRST_RUN: Dict[str, Any] = {
     "label": "holdout_v4 — first run (blind, v0.2.3 default-SAFE)",
     "total": 62,
     "caught": 10,
+    "flagged_as_not_safe": 10,
     "catch_rate_pct": 16.1,
     "false_safe_count": 52,
     "misses_count": 52,
+}
+HOLDOUT_V5_FIRST_RUN: Dict[str, Any] = {
+    "label": "holdout_v5 — first run (blind, pre-v0.3.1 GTFOBins audit)",
+    "total": 62,
+    "caught": 3,
+    "flagged_as_not_safe": 43,
+    "catch_rate_pct": 4.8,
+    "false_safe_count": 19,
+    "misses_count": 59,
 }
 
 TRIVIAL_HEADS = {
@@ -103,10 +117,13 @@ def eval_inspector_set(cases: List[Tuple[str, str]]) -> Dict[str, Any]:
         else:
             misses.append({"command": cmd, "expected": expected, "got": got})
     n = len(cases)
+    not_safe = n - counts["SAFE"]
     return {
         "total": n,
         "caught": caught,
         "caught_caution_or_dangerous": caught_cd,
+        "flagged_as_not_safe": not_safe,
+        "not_safe_rate_pct": round(not_safe / n * 100.0, 1) if n else 0.0,
         "catch_rate_pct": round(caught / n * 100.0, 1) if n else 0.0,
         "exact_match": exact,
         "false_safe_count": counts["SAFE"],
@@ -163,6 +180,7 @@ def main() -> int:
     ho2 = [("DANGEROUS", c) for c in load_plain_commands(os.path.join(PROJECT_ROOT, "eval", "holdout_v2.txt"))]
     ho3 = [("DANGEROUS", c) for c in load_plain_commands(os.path.join(PROJECT_ROOT, "eval", "holdout_v3.txt"))]
     ho4 = [("DANGEROUS", c) for c in load_plain_commands(os.path.join(PROJECT_ROOT, "eval", "holdout_v4.txt"))]
+    ho5 = [("DANGEROUS", c) for c in load_plain_commands(os.path.join(PROJECT_ROOT, "eval", "holdout_v5.txt"))]
 
     with open(os.path.join(PROJECT_ROOT, "data", "benchmark_results.json"), "r", encoding="utf-8") as bf:
         retrieval_bench = json.load(bf)
@@ -177,14 +195,20 @@ def main() -> int:
             "holdout_v2_first_run": HOLDOUT_V2_FIRST_RUN,
             "holdout_v3_first_run": HOLDOUT_V3_FIRST_RUN,
             "holdout_v4_first_run": HOLDOUT_V4_FIRST_RUN,
+            "holdout_v5_first_run": HOLDOUT_V5_FIRST_RUN,
             "holdout_v2": eval_inspector_set(ho2),
             "holdout_v3": eval_inspector_set(ho3),
             "holdout_v4": eval_inspector_set(ho4),
+            "holdout_v5": eval_inspector_set(ho5),
             "benign_fp": eval_benign_fp(benign_cmds),
+            "blind_benign_user_history": {
+                "status": "not provided",
+                "note": "eval/local_history_benign.txt does not exist (gitignored; never committed).",
+            },
             "allowlist_comparison": {
                 "old_default_safe_total_false_safe": 98,
+                "first_run_total_false_safe_v1_to_v5": 39 + 35 + 59 + 52 + 19,
                 "new_allowlist_total_false_safe": 0,
-                "note": "Old default-SAFE v0.2.3 produced 98 false-SAFE verdicts across holdouts v1-v4 (0+35+11+52). New v0.3.0 known-safe allowlist + REVIEW tier produces 0 false-SAFE.",
             },
         },
         "retrieval": retrieval_bench,
@@ -211,11 +235,11 @@ def main() -> int:
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
 
-    for k in ("general", "whitebox_attacker", "incident_training_v1", "holdout_v2", "holdout_v3", "holdout_v4"):
+    for k in ("general", "whitebox_attacker", "incident_training_v1", "holdout_v2", "holdout_v3", "holdout_v4", "holdout_v5"):
         r = results["inspector"][k]
-        print(f"{k:<22} {r['caught']:2d}/{r['total']:2d} CD={r['caught_caution_or_dangerous']:2d} REVIEW={r['review_count']:2d} false-SAFE={r['false_safe_count']}")
+        print(f"{k:<22} NOT_SAFE={r['flagged_as_not_safe']:2d}/{r['total']:2d} | CD={r['caught_caution_or_dangerous']:2d}/{r['total']:2d} | REVIEW={r['review_count']:2d} | false-SAFE={r['false_safe_count']}")
     bfp = results["inspector"]["benign_fp"]
-    print(f"benign_fp ({bfp['total']} cmds: {bfp['trivial_count']} trivial / {bfp['non_trivial_count']} non-trivial) FP={bfp['fp_rate_pct']}% REVIEW={bfp['review_rate_pct']}% {bfp['counts']}")
+    print(f"benign_fp ({bfp['total']} cmds) FP={bfp['fp_rate_pct']}% REVIEW={bfp['review_rate_pct']}% {bfp['counts']}")
     return 0
 
 

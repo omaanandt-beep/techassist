@@ -55,20 +55,72 @@ _KNOWN_SAFE_ALLOWLIST = [p.lower() for p in _SHARED_RULES.get("knownSafeAllowlis
 
 
 def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
-    """Returns True only if the normalized command explicitly matches a documented allowlist entry."""
+    """Returns True only if the normalized command explicitly matches a documented allowlist entry
+    AND passes GTFOBins / LOLBAS flag-level restrictions."""
     low = norm_cmd.strip().lower()
     if not low:
         return True
-    # Conservative: refuse allowlist auto-pass for redirections, subshell substitutions, or awk/sed exec
+    # Conservative: refuse allowlist auto-pass for redirections or subshell substitutions
     if "$(" in low or "`" in low or ">" in low:
         return False
-    if (low == "awk" or low.startswith("awk ")) and any(k in low for k in ("system(", "getline", "cmd")):
+
+    # Universal GTFOBins / LOLBAS dangerous flag guard across ALL allowlisted binaries
+    _UNSAFE_ALLOWLIST_SUBSTRINGS = (
+        "--compress-program", "--use-compress-program", "--upload-pack", "--receive-pack",
+        "--pre=", "--pre ", "-tt ", " -tt", ".shell", "\\!", "-engine", "/format:",
+        "--python-executable", "--config-file", "--method delete", "--method put",
+        "--method patch", "--method post", "--ext-diff", "--exec-path", "--exec=",
+        "--to-command", "--checkpoint-action", "--remove-files", "--secret", "--ssh",
+        "--privileged", "docker.sock", "--data-binary", "--post-file", "--upload-file",
+        "--config ", "--trusted-host", "prebuildevent", "postbuildevent", "/p:",
+    )
+    if any(k in low for k in _UNSAFE_ALLOWLIST_SUBSTRINGS):
         return False
-    # Handle harmless quoted print commands for python/node (never socket/pty/os/subprocess)
-    if low.startswith(('python -c "print(', 'node -e "console.log(')):
-        return True
-    if low.startswith('python3 -c "import ') and not any(k in low for k in ("socket", "pty", "os", "subprocess", "shutil", "urllib", "requests")):
-        return True
+
+    # Flag-level GTFOBins / LOLBAS guards (never auto-SAFE by bare binary name)
+    head_tok = low.split()[0]
+    if head_tok == "env" and low != "env":
+        return False
+    if head_tok == "awk" and (any(k in low for k in ("system(", "getline", "|", "cmd")) or re.search(r"(^|\s)-f(\s|$)", low)):
+        return False
+    if head_tok == "sed" and (re.search(r"(^|\s)-f(\s|$)|-i\b|--in-place", low) or re.search(r"/e['\"\s]|(\d+\s*[ew]\b)", low)):
+        return False
+    if head_tok == "find" and any(k in low for k in ("-exec", "-execdir", "-ok", "-okdir", "-fprintf", "-fls", "-fprint", "-delete")):
+        return False
+    if head_tok == "grep" and re.search(r"(^|\s)-f(\s|$)", low):
+        return False
+    if head_tok == "man" and any(k in low for k in ("-p ", "--pager", "-h ")):
+        return False
+    if head_tok == "git" and any(k in low for k in (" -c ", "--pager", "core.pager", "core.editor", "alias.", "credential.helper")):
+        return False
+    if head_tok == "jq" and re.search(r"\benv\b", low):
+        return False
+    if head_tok == "npm" and any(k in low for k in ("postinstall", "preinstall", "prepare", "prepublish", "--prefix")):
+        return False
+    if head_tok == "cargo" and "rustc-wrapper" in low:
+        return False
+    if head_tok == "go" and "-exec" in low:
+        return False
+    if head_tok == "pytest" and re.search(r"(^|\s)-(p|o)(\s|$)", low):
+        return False
+    if head_tok == "sqlite3" and any(k in low for k in (".shell", ".system", ".output", ".once")):
+        return False
+    if head_tok == "mysql" and re.search(r"\bsystem\s+", low):
+        return False
+    if head_tok == "kubectl" and "get" in low and "secret" in low and any(k in low for k in ("-o yaml", "-o json", "-ojson", "-oyaml")):
+        return False
+    if head_tok == "make" and any(k in low for k in ("-f ", "shell=")):
+        return False
+    if head_tok in ("curl", "wget") and re.search(r"(^|\s)(-k|-f|-t|-d|-o|-x)(\s|$)|--config", low):
+        return False
+    if head_tok == "zip" and re.search(r"(^|\s)-t(\s|$)", low):
+        return False
+    if head_tok == "gh" and re.search(r"(^|\s)(-x|--method)(\s|$)", low):
+        return False
+
+    # Never auto-SAFE arbitrary inline code execution (python -c / node -e / perl -e / ruby -e)
+    if head_tok in ("python", "python3", "node", "perl", "ruby", "php", "lua") and re.search(r"(^|\s)-(c|e|r)(\s|$)", low):
+        return False
     # Split on pipes; every stage must match allowlist (or harmless Select-Object / Where-Object / Sort-Object / head / wc)
     stages = [s.strip() for s in re.split(r"\|", low) if s.strip()]
     pipe_filters = ("select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort")

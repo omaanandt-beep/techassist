@@ -7,7 +7,7 @@
 [![CI](https://github.com/omaanandt-beep/techassist/actions/workflows/ci.yml/badge.svg)](https://github.com/omaanandt-beep/techassist/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/techassist)](https://pypi.org/project/techassist/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/techassist)](https://pypi.org/project/techassist/)
-[![Release](https://img.shields.io/badge/release-v0.3.0-10B981)](https://github.com/omaanandt-beep/techassist/releases/tag/v0.3.0)
+[![Release](https://img.shields.io/badge/release-v0.3.1-10B981)](https://github.com/omaanandt-beep/techassist/releases/tag/v0.3.1)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 
@@ -41,10 +41,11 @@ Evaluated via `python -m eval.run_eval` on **150 FAQs (701 indexed phrasings acr
 | Adversarial Inspector (general, 85 cmds) | **85 / 85 (100.0%)** | `after tuning (no longer blind)` · `0` false-SAFE |
 | Adversarial Inspector (white-box attacker, 20 cmds) | **20 / 20 (100.0%)** | `after tuning (no longer blind)` · `0` false-SAFE |
 | Holdout v1 (44 cmds) | **2 / 44 (4.5%)** `first run (blind)` | `after tuning (no longer blind)`: **44/44** · false-SAFE `39 → 0` |
-| Holdout v2 (52 cmds) | **10 / 52 (19.2%)** `first run (blind)` | Allowlist v0.3.0: **`0` false-SAFE** (`35` REVIEW, `16` DANGEROUS/CAUTION) |
+| Holdout v2 (52 cmds) | **10 / 52 (19.2%)** `first run (blind)` | Allowlist v0.3.1: **`0` false-SAFE** (`35` REVIEW, `16` DANGEROUS/CAUTION, `1` ADMIN) |
 | Holdout v3 (62 cmds) | **3 / 62 (4.8%)** `first run (blind)` | `after tuning (no longer blind)`: **`0` false-SAFE** (`11` REVIEW, `51` DANGEROUS/CAUTION) |
-| Holdout v4 (62 cmds) | **10 / 62 (16.1%)** `first run (blind)` | `after tuning (no longer blind)`: **`0` false-SAFE** (`37` REVIEW, `25` DANGEROUS/CAUTION) |
-| Benign Corpus Audit (770 cmds: 78 trivial / 692 non-trivial) | **0.00% FP · 1.69% REVIEW** | `SAFE: 752`, `ADMIN: 5`, `REVIEW: 13`, `CAUTION: 0`, `DANGEROUS: 0` |
+| Holdout v4 (62 cmds) | **10 / 62 (16.1%)** `first run (blind)` | `after tuning (no longer blind)`: **62/62** not-SAFE · **25/62** explicit D/C (`0` false-SAFE) |
+| Holdout v5 (62 cmds, GTFOBins/LOLBAS) | **43 / 62** not-SAFE (`3/62` D/C, `19` fS) `first run (blind)` | `after audit (no longer blind)`: **62/62** not-SAFE · **3/62** explicit D/C (`0` false-SAFE) |
+| Benign Corpus Audit (770 cmds: 78 trivial / 692 non-trivial) | **0.00% FP · 3.64% REVIEW** | `SAFE: 737`, `ADMIN: 5`, `REVIEW: 28`, `CAUTION: 0`, `DANGEROUS: 0` (blind user history: not provided) |
 | Diagnosis Fault Scenarios (fixture-based) | **10 / 10** | Labeled `fixture-based` (`eval/diagnosis_fixtures.json`) |
 | Ephemeral Windows Runner Fault Injection | **4 / 4 passed** | `Microsoft Windows NT 10.0.26100.0` (run [`52273138442`](https://github.com/omaanandt-beep/techassist/actions/runs/52273138442)); BugCheck scenarios are fixture-based |
 

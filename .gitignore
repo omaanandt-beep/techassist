@@ -62,3 +62,6 @@ data/custom_faqs.json
 Thumbs.db
 desktop.ini
 
+
+# User-provided local shell history (never committed)
+eval/local_history_benign.txt

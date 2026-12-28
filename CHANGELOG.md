@@ -2,6 +2,13 @@
 
 All notable changes to **TechAssist** are documented in this file.
 
+## [0.3.1] - 2026-12-28
+### Security & Hardening
+- **GTFOBins / LOLBAS Allowlist Audit (`docs/ALLOWLIST_AUDIT.md`, `tests/test_allowlist_audit.py`):** Replaced bare binary allowlisting with flag-level restrictions across `awk`, `sed`, `find`, `tar`, `env`, `git`, `grep`, `man`, `jq`, `make`, `npm`, `cargo`, `go`, `pytest`, `docker`, `kubectl get secret`, `curl`, `wget`, and inline `python`/`node`; removed `cp ` from allowlist.
+- **Blind Holdout v5 (`eval/holdout_v5.txt`, 62 new commands):** Recorded `holdout_v5_first_run` (`43/62` not-SAFE, `3/62` explicit CD, `19` false-SAFE). After flag-level hardening: **`62/62 (100.0%)` flagged as not-SAFE, `0` false-SAFE**.
+- **Expanded Deny Rules:** Added explicit `DANGEROUS` rules for `aws s3 rb`, `rclone purge`, `s3cmd`/`gsutil`/`bq`/`clickhouse-client`/`cassandra-cli` wipes, reverse shells (`nc -e`, `ncat --exec`, `socat EXEC:`), credential dumping (`mimikatz`, `procdump lsass`, `reg save hklm\sam`, `ntdsutil ifm`), and `wmic shadowcopy delete`.
+- **Benchmarks & README:** Added **`flagged as not-SAFE`** alongside **`explicit verdict`** for every holdout (`v1`–`v5`).
+
 ## [0.3.0] - 2026-12-28
 ### Changed (Breaking Verdict Tier)
 - **Allowlist Design + `REVIEW` Tier:** Added `REVIEW` verdict tier (`SAFE < ADMIN < REVIEW < CAUTION < DANGEROUS`) and documented `knownSafeAllowlist` in `rules/inspector_rules.json` (shared across Python, TypeScript, policy schema, SARIF, and UI badges). Commands not matching a deny rule or the allowlist now return **`REVIEW`** instead of `SAFE`. Structural guard excludes redirections (`>`) and dangerous inline `python3 -c` imports (`socket`, `pty`, `os`, `subprocess`, `shutil`, `urllib`, `requests`) from allowlist auto-pass.
