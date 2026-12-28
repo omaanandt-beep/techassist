@@ -23,18 +23,18 @@ export function InstallBlock() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       {COMMANDS.map((item, idx) => {
         const copied = copiedIdx === idx;
         return (
           <div
             key={item.cmd}
-            className="flex items-center justify-between gap-3 rounded-md border border-white/[0.10] bg-canvas px-4 py-3"
+            className="flex min-w-0 items-center justify-between gap-3 rounded-md border border-hairline-strong bg-surface px-4 py-3 shadow-[var(--shadow-card)]"
           >
-            <div className="min-w-0">
-              <div className="text-[11px] text-zinc-400">{item.label}</div>
-              <code className="mt-0.5 block overflow-x-auto font-mono text-xs text-zinc-100 sm:text-sm">
-                <span className="mr-2 select-none text-[var(--accent)]">$</span>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-medium text-ink-muted">{item.label}</div>
+              <code className="mt-1 block font-mono text-xs font-semibold text-ink wrap-anywhere sm:text-sm">
+                <span className="mr-2 select-none text-[var(--accent-text)]">$</span>
                 {item.cmd}
               </code>
             </div>
@@ -42,11 +42,11 @@ export function InstallBlock() {
               type="button"
               onClick={() => handleCopy(item.cmd, idx)}
               aria-label={`Copy command: ${item.cmd}`}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-sm border border-white/[0.12] bg-surface px-2.5 font-mono text-[11px] text-zinc-200 transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-sm border border-hairline-strong bg-elevated px-3 font-mono text-xs font-semibold text-ink transition-colors hover:bg-accent hover:text-accent-ink"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   Copied
                 </>
               ) : (

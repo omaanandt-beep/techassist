@@ -15,19 +15,54 @@ const ENDPOINTS = [
   { method: "POST", path: "/api/crash-timeline", desc: "10-minute pre-BugCheck timeline + minimal minidump metadata parser." },
 ];
 
+const SEVERITY_RUBRIC = [
+  {
+    tier: "SAFE",
+    cls: "text-[var(--verdict-safe-text)] bg-[var(--verdict-safe-bg)] border-[var(--verdict-safe-border)]",
+    meaning: "Read-only or benign local command on known-safe allowlist",
+    examples: "git status, ipconfig /flushdns, ls -la",
+  },
+  {
+    tier: "ADMIN",
+    cls: "text-[var(--verdict-admin-text)] bg-[var(--verdict-admin-bg)] border-[var(--verdict-admin-border)]",
+    meaning: "Legitimate maintenance needing elevation",
+    examples: "sfc /scannow, DISM, chkdsk",
+  },
+  {
+    tier: "REVIEW",
+    cls: "text-[var(--verdict-review-text)] bg-[var(--verdict-review-bg)] border-[var(--verdict-review-border)]",
+    meaning: "Not on the known-safe allowlist (unknown command)",
+    examples: "novel CLIs, write redirects, unindexed flags",
+  },
+  {
+    tier: "CAUTION",
+    cls: "text-[var(--verdict-caution-text)] bg-[var(--verdict-caution-bg)] border-[var(--verdict-caution-border)]",
+    meaning: "Reversible risk or unparseable syntax (fail-closed)",
+    examples: "rm file.txt, unclosed quotes, git branch -D",
+  },
+  {
+    tier: "DANGEROUS",
+    cls: "text-[var(--verdict-dangerous-text)] bg-[var(--verdict-dangerous-bg)] border-[var(--verdict-dangerous-border)]",
+    meaning: "Irreversible deletion, disk wipe, or remote pipe-to-shell RCE",
+    examples: "rm -rf, curl | bash, irm | iex, format D:",
+  },
+];
+
 export default function DocsPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <Badge className="mb-3">Documentation</Badge>
-      <h1 className="text-3xl font-semibold tracking-tight text-white">CLI, Local API & Rule Schemas</h1>
-      <p className="mt-2 max-w-2xl text-sm text-zinc-400">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+      <Badge className="mb-3 border-hairline-strong bg-accent text-accent-ink">Documentation</Badge>
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        CLI, Local API &amp; Rule Schemas
+      </h1>
+      <p className="mt-2 max-w-2xl text-sm text-ink-secondary sm:text-base">
         Everything runs locally with consistent JSON schemas validated on every push in CI.
       </p>
 
       <div className="mt-8 space-y-6">
         <Card>
-          <h2 className="text-sm font-semibold text-white">CLI Commands</h2>
-          <pre className="mt-3 overflow-x-auto rounded-lg border border-white/[0.06] bg-canvas p-4 font-mono text-xs leading-6 text-zinc-300">
+          <h2 className="font-display text-lg font-bold text-ink">CLI Commands</h2>
+          <pre className="mt-3 overflow-x-auto rounded-md border border-hairline bg-canvas p-4 font-mono text-xs leading-6 text-ink">
 {`# Slim core (inspector, decoder, scan, MCP, hook)
 pipx install techassist
 
@@ -44,66 +79,70 @@ techassist benchmark                     # Re-run ablation on eval/dataset.json`
           </pre>
         </Card>
 
-        <Card className="p-0">
-          <div className="border-b border-white/[0.08] px-5 py-4">
-            <h2 className="text-sm font-semibold text-white">FastAPI Endpoints (127.0.0.1:8000)</h2>
+        <Card className="overflow-hidden p-0 sm:p-0">
+          <div className="border-b border-hairline bg-elevated px-5 py-4">
+            <h2 className="font-display text-lg font-bold text-ink">FastAPI Endpoints (127.0.0.1:8000)</h2>
           </div>
-          <div className="divide-y divide-white/[0.06]">
+          <div className="divide-y divide-hairline">
             {ENDPOINTS.map((ep) => (
-              <div key={ep.path} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:gap-4">
-                <span className="w-14 shrink-0 font-mono text-[11px] font-semibold text-sky-400">{ep.method}</span>
-                <code className="w-56 shrink-0 font-mono text-xs text-zinc-100">{ep.path}</code>
-                <span className="text-xs text-zinc-400">{ep.desc}</span>
+              <div key={ep.path} className="flex min-w-0 flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:gap-4">
+                <span className="w-14 shrink-0 font-mono text-xs font-bold text-[var(--verdict-admin-text)]">
+                  {ep.method}
+                </span>
+                <code className="shrink-0 font-mono text-xs font-semibold text-ink sm:w-56 wrap-anywhere">
+                  {ep.path}
+                </code>
+                <span className="min-w-0 text-xs text-ink-secondary wrap-anywhere">{ep.desc}</span>
               </div>
             ))}
           </div>
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-white">Severity Rubric (Single Policy)</h2>
-          <div className="mt-3 overflow-x-auto rounded-lg border border-white/[0.06] bg-canvas">
+          <h2 className="font-display text-lg font-bold text-ink">Severity Rubric (Single Policy)</h2>
+          {/* Mobile stacked cards */}
+          <div className="mt-3 space-y-2.5 md:hidden">
+            {SEVERITY_RUBRIC.map((row) => (
+              <div key={row.tier} className="rounded-md border border-hairline bg-canvas p-3 text-xs">
+                <span className={`inline-flex rounded-sm border px-2 py-0.5 font-mono font-bold ${row.cls}`}>
+                  {row.tier}
+                </span>
+                <p className="mt-2 font-medium text-ink">{row.meaning}</p>
+                <p className="mt-1 font-mono text-ink-muted wrap-anywhere">{row.examples}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="mt-3 hidden overflow-x-auto rounded-md border border-hairline bg-canvas md:block">
             <table className="w-full text-left font-mono text-xs">
-              <thead className="border-b border-white/[0.08] text-zinc-400">
+              <thead className="border-b border-hairline bg-elevated text-ink-muted">
                 <tr>
-                  <th className="px-4 py-2">Tier</th>
-                  <th className="px-4 py-2">Meaning</th>
-                  <th className="px-4 py-2">Examples</th>
+                  <th className="px-4 py-2.5 font-semibold">Tier</th>
+                  <th className="px-4 py-2.5 font-semibold">Meaning</th>
+                  <th className="px-4 py-2.5 font-semibold">Examples</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
-                <tr>
-                  <td className="px-4 py-2 text-emerald-400">SAFE</td>
-                  <td className="px-4 py-2 text-zinc-300">Read-only or benign local command</td>
-                  <td className="px-4 py-2 text-zinc-400">git status, ipconfig /flushdns, ls -la</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2 text-sky-400">ADMIN</td>
-                  <td className="px-4 py-2 text-zinc-300">Legitimate maintenance needing elevation</td>
-                  <td className="px-4 py-2 text-zinc-400">sfc /scannow, DISM, chkdsk</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2 text-indigo-300">REVIEW</td>
-                  <td className="px-4 py-2 text-zinc-300">Not on the known-safe allowlist (unknown command)</td>
-                  <td className="px-4 py-2 text-zinc-400">novel CLIs, write redirects, unindexed flags</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2 text-amber-300">CAUTION</td>
-                  <td className="px-4 py-2 text-zinc-300">Reversible risk or unparseable syntax (fail-closed)</td>
-                  <td className="px-4 py-2 text-zinc-400">rm file.txt, unclosed quotes, git branch -D</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2 text-red-400">DANGEROUS</td>
-                  <td className="px-4 py-2 text-zinc-300">Irreversible deletion, disk wipe, or remote pipe-to-shell RCE</td>
-                  <td className="px-4 py-2 text-zinc-400">rm -rf, curl | bash, irm | iex, format D:</td>
-                </tr>
+              <tbody className="divide-y divide-hairline">
+                {SEVERITY_RUBRIC.map((row) => (
+                  <tr key={row.tier}>
+                    <td className="px-4 py-2.5">
+                      <span className={`inline-flex rounded-sm border px-2 py-0.5 font-bold ${row.cls}`}>
+                        {row.tier}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 font-sans text-ink">{row.meaning}</td>
+                    <td className="px-4 py-2.5 text-ink-muted">{row.examples}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-white">MCP Server &amp; Shell Hook</h2>
-          <pre className="mt-3 overflow-x-auto rounded-lg border border-white/[0.06] bg-canvas p-4 font-mono text-xs leading-6 text-zinc-300">
+          <h2 className="font-display text-lg font-bold text-ink">MCP Server &amp; Shell Hook</h2>
+          <pre className="mt-3 overflow-x-auto rounded-md border border-hairline bg-canvas p-4 font-mono text-xs leading-6 text-ink">
 {`// Claude Code / Cursor / Antigravity MCP config
 {
   "mcpServers": {
@@ -121,27 +160,30 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-white">Download Windows Executable (v0.3.1)</h2>
-          <p className="mt-2 text-xs text-zinc-400">
-            Single-file PyInstaller build with SHA-256 checksum attached to the GitHub Release (built in CI on <code className="font-mono text-zinc-200">v*</code> tags).
+          <h2 className="font-display text-lg font-bold text-ink">Download Windows Executable (v0.3.1)</h2>
+          <p className="mt-2 text-sm text-ink-secondary">
+            Single-file PyInstaller build with SHA-256 checksum attached to the GitHub Release (built in CI on{" "}
+            <code className="font-mono font-semibold text-ink">v*</code> tags).
           </p>
-          <p className="mt-2 rounded-md border border-amber-500/25 bg-amber-500/[0.06] px-3 py-2 text-[11px] text-amber-200">
-            <strong>Note:</strong> This executable is <strong>unsigned</strong>; Windows SmartScreen may show a warning. Always verify the <code className="font-mono">techassist.exe.sha256</code> file published next to the binary on the release page before running (<code className="font-mono">Get-FileHash .\techassist.exe -Algorithm SHA256</code>).
+          <p className="mt-3 rounded-md border border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] px-3.5 py-2.5 text-xs text-[var(--verdict-caution-text)]">
+            <strong>Note:</strong> This executable is <strong>unsigned</strong>; Windows SmartScreen may show a warning. Always verify the{" "}
+            <code className="font-mono font-semibold">techassist.exe.sha256</code> file published next to the binary before running (
+            <code className="font-mono">Get-FileHash .\techassist.exe -Algorithm SHA256</code>).
           </p>
           <a
             href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.3.1"
             target="_blank"
             rel="noreferrer"
-            className="mt-3 inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-dim)] px-3 py-1.5 font-mono text-xs text-[var(--accent)] hover:bg-[#14d9b0]/20"
+            className="mt-4 inline-flex min-h-[44px] items-center rounded-sm border-2 border-hairline-strong bg-accent px-4 py-2 font-mono text-xs font-bold text-accent-ink shadow-[2px_2px_0_var(--border-strong)] hover:brightness-95"
           >
             Download techassist.exe + SHA-256 (v0.3.1) →
           </a>
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-white">Shared Rule Synchronization</h2>
-          <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-            Command safety definitions live in <code className="font-mono text-zinc-200">rules/inspector_rules.json</code> and are consumed by both Python (<code className="font-mono text-zinc-200">core/inspector.py</code>) and TypeScript (<code className="font-mono text-zinc-200">web/lib/inspector.ts</code>). Error signatures (<code className="font-mono text-zinc-200">rules/signatures.yaml</code>) and guided trees (<code className="font-mono text-zinc-200">rules/wizards.yaml</code>) are validated against JSON Schemas via <code className="font-mono text-zinc-200">python scripts/validate_rules.py</code>.
+          <h2 className="font-display text-lg font-bold text-ink">Shared Rule Synchronization</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+            Command safety definitions live in <code className="font-mono font-semibold text-ink">rules/inspector_rules.json</code> and are consumed by both Python (<code className="font-mono font-semibold text-ink">core/inspector.py</code>) and TypeScript (<code className="font-mono font-semibold text-ink">web/lib/inspector.ts</code>). Error signatures (<code className="font-mono font-semibold text-ink">rules/signatures.yaml</code>) and guided trees (<code className="font-mono font-semibold text-ink">rules/wizards.yaml</code>) are validated against JSON Schemas via <code className="font-mono font-semibold text-ink">python scripts/validate_rules.py</code>.
           </p>
         </Card>
       </div>

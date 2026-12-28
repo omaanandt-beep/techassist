@@ -3,19 +3,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-zinc-100 text-zinc-950 hover:bg-white",
-        outline: "border border-white/10 bg-transparent text-zinc-200 hover:bg-white/5 hover:text-white",
-        ghost: "text-zinc-400 hover:bg-white/5 hover:text-zinc-100",
-        subtle: "border border-white/10 bg-surface text-zinc-200 hover:border-white/20 hover:bg-elevated",
+        default:
+          "border-2 border-hairline-strong bg-accent text-accent-ink hover:brightness-95 shadow-[2px_2px_0_var(--border-strong)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+        ink:
+          "border border-hairline-strong bg-ink text-canvas hover:opacity-90",
+        outline:
+          "border border-hairline-strong bg-surface text-ink hover:bg-elevated",
+        ghost:
+          "text-ink-secondary hover:bg-elevated hover:text-ink",
+        subtle:
+          "border border-hairline bg-elevated text-ink hover:border-hairline-strong",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-11 px-6 text-sm",
+        default: "px-4 py-2",
+        sm: "min-h-[44px] px-3.5 text-xs sm:min-h-[38px]",
+        lg: "min-h-[48px] px-6 text-sm",
       },
     },
     defaultVariants: {

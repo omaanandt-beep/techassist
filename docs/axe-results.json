@@ -1,0 +1,100 @@
+[
+  {
+    "route": "/",
+    "theme": "light",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/app/command/",
+    "theme": "light",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/app/scan/",
+    "theme": "light",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/benchmarks/",
+    "theme": "light",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/docs/",
+    "theme": "light",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/security/",
+    "theme": "light",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/decode/bsod_memory_mgmt/",
+    "theme": "light",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "theme": "dark",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/app/command/",
+    "theme": "dark",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/app/scan/",
+    "theme": "dark",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/benchmarks/",
+    "theme": "dark",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/docs/",
+    "theme": "dark",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/security/",
+    "theme": "dark",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  },
+  {
+    "route": "/decode/bsod_memory_mgmt/",
+    "theme": "dark",
+    "totalViolations": 0,
+    "seriousOrCriticalCount": 0,
+    "violations": []
+  }
+]

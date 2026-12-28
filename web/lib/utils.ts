@@ -7,35 +7,63 @@ export function cn(...inputs: ClassValue[]) {
 
 export type RiskLevel = "SAFE" | "ADMIN" | "REVIEW" | "CAUTION" | "DANGEROUS";
 
-export const SEVERITY_STYLES: Record<RiskLevel, { badge: string; token: string; dot: string; text: string }> = {
+export const SEVERITY_STYLES: Record<
+  RiskLevel,
+  { badge: string; token: string; dot: string; text: string; stamp: string; bar: string }
+> = {
   SAFE: {
-    badge: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-    token: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-    dot: "bg-emerald-400",
-    text: "text-emerald-400",
+    badge:
+      "border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]",
+    token:
+      "border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]",
+    dot: "bg-[var(--verdict-safe-dot)]",
+    text: "text-[var(--verdict-safe-text)]",
+    stamp:
+      "border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]",
+    bar: "bg-[var(--verdict-safe-dot)]",
   },
   ADMIN: {
-    badge: "border-sky-500/30 bg-sky-500/10 text-sky-400",
-    token: "border-sky-500/30 bg-sky-500/10 text-sky-300",
-    dot: "bg-sky-400",
-    text: "text-sky-400",
+    badge:
+      "border-[var(--verdict-admin-border)] bg-[var(--verdict-admin-bg)] text-[var(--verdict-admin-text)]",
+    token:
+      "border-[var(--verdict-admin-border)] bg-[var(--verdict-admin-bg)] text-[var(--verdict-admin-text)]",
+    dot: "bg-[var(--verdict-admin-dot)]",
+    text: "text-[var(--verdict-admin-text)]",
+    stamp:
+      "border-[var(--verdict-admin-border)] bg-[var(--verdict-admin-bg)] text-[var(--verdict-admin-text)]",
+    bar: "bg-[var(--verdict-admin-dot)]",
   },
   REVIEW: {
-    badge: "border-indigo-400/35 bg-indigo-500/10 text-indigo-300",
-    token: "border-indigo-400/35 bg-indigo-500/10 text-indigo-200",
-    dot: "bg-indigo-300",
-    text: "text-indigo-300",
+    badge:
+      "border-[var(--verdict-review-border)] bg-[var(--verdict-review-bg)] text-[var(--verdict-review-text)]",
+    token:
+      "border-[var(--verdict-review-border)] bg-[var(--verdict-review-bg)] text-[var(--verdict-review-text)]",
+    dot: "bg-[var(--verdict-review-dot)]",
+    text: "text-[var(--verdict-review-text)]",
+    stamp:
+      "border-[var(--verdict-review-border)] bg-[var(--verdict-review-bg)] text-[var(--verdict-review-text)]",
+    bar: "bg-[var(--verdict-review-dot)]",
   },
   CAUTION: {
-    badge: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-    token: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-    dot: "bg-amber-400",
-    text: "text-amber-400",
+    badge:
+      "border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]",
+    token:
+      "border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]",
+    dot: "bg-[var(--verdict-caution-dot)]",
+    text: "text-[var(--verdict-caution-text)]",
+    stamp:
+      "border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]",
+    bar: "bg-[var(--verdict-caution-dot)]",
   },
   DANGEROUS: {
-    badge: "border-red-500/35 bg-red-500/10 text-red-400",
-    token: "border-red-500/35 bg-red-500/10 text-red-300",
-    dot: "bg-red-400",
-    text: "text-red-400",
+    badge:
+      "border-[var(--verdict-dangerous-border)] bg-[var(--verdict-dangerous-bg)] text-[var(--verdict-dangerous-text)]",
+    token:
+      "border-[var(--verdict-dangerous-border)] bg-[var(--verdict-dangerous-bg)] text-[var(--verdict-dangerous-text)]",
+    dot: "bg-[var(--verdict-dangerous-dot)]",
+    text: "text-[var(--verdict-dangerous-text)]",
+    stamp:
+      "border-[var(--verdict-dangerous-border)] bg-[var(--verdict-dangerous-bg)] text-[var(--verdict-dangerous-text)]",
+    bar: "bg-[var(--verdict-dangerous-dot)]",
   },
 };

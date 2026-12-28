@@ -26,10 +26,13 @@ const SAMPLES = [
 ];
 
 function sevClass(s: Sig["severity"]) {
-  if (s === "Critical") return "border-red-500/35 bg-red-500/10 text-red-400";
-  if (s === "High") return "border-amber-500/30 bg-amber-500/10 text-amber-400";
-  if (s === "Medium") return "border-sky-500/30 bg-sky-500/10 text-sky-400";
-  return "border-emerald-500/30 bg-emerald-500/10 text-emerald-400";
+  if (s === "Critical")
+    return "border-[var(--verdict-dangerous-border)] bg-[var(--verdict-dangerous-bg)] text-[var(--verdict-dangerous-text)]";
+  if (s === "High")
+    return "border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]";
+  if (s === "Medium")
+    return "border-[var(--verdict-admin-border)] bg-[var(--verdict-admin-bg)] text-[var(--verdict-admin-text)]";
+  return "border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]";
 }
 
 export default function DecodePage() {
@@ -56,64 +59,77 @@ export default function DecodePage() {
   }, [text]);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <Badge className="mb-2">{(signatures as Sig[]).length} YAML-backed signatures · client-side</Badge>
-      <h1 className="text-2xl font-semibold tracking-tight text-white">Error Log & Stop Code Decoder</h1>
-      <p className="mt-1 text-xs text-zinc-400">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <Badge className="mb-2 border-hairline-strong bg-accent text-accent-ink">
+        {(signatures as Sig[]).length} YAML-backed signatures · client-side
+      </Badge>
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
+        Error Log &amp; Stop Code Decoder
+      </h1>
+      <p className="mt-1.5 text-sm text-ink-secondary">
         Paste any Windows BSOD stop code, Python traceback, Git error, Docker error, or DNS message.
       </p>
 
-      <div className="mt-5 flex flex-wrap gap-1.5">
+      <div className="mt-5 flex flex-wrap gap-2">
         {SAMPLES.map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => setText(s)}
-            className="rounded-md border border-white/[0.08] bg-surface px-2.5 py-1 font-mono text-[11px] text-zinc-400 hover:border-white/20 hover:text-zinc-100"
+            className="min-h-[40px] max-w-full rounded-sm border border-hairline bg-surface px-3 py-1.5 text-left font-mono text-xs text-ink wrap-anywhere hover:border-hairline-strong hover:bg-elevated"
           >
             {s}
           </button>
         ))}
       </div>
 
+      <label htmlFor="decode-input" className="sr-only">
+        Error text or stop code
+      </label>
       <textarea
+        id="decode-input"
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={5}
         placeholder="Paste raw error text or BSOD stop code..."
-        className="mt-4 w-full rounded-xl border border-white/[0.08] bg-surface p-4 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+        className="mt-4 w-full min-w-0 rounded-md border-2 border-hairline-strong bg-surface p-4 font-mono text-[16px] text-ink placeholder:text-ink-muted focus:border-accent-border focus:outline-none sm:text-xs"
       />
 
       {!text.trim() ? (
-        <Card className="mt-6 text-center text-xs text-zinc-500">Paste an error message above to decode it.</Card>
+        <Card className="mt-6 text-center text-sm text-ink-muted">
+          Paste an error message above to decode it.
+        </Card>
       ) : matches.length === 0 ? (
-        <Card className="mt-6 border-amber-500/25 bg-amber-500/[0.05] text-xs text-amber-300">
-          No exact deterministic signature matched. Try the Ask Copilot tab for semantic retrieval.
+        <Card className="mt-6 border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-sm text-[var(--verdict-caution-text)]">
+          No exact deterministic signature matched. Try the Ask tab for semantic retrieval.
         </Card>
       ) : (
         <div className="mt-6 space-y-4">
           {matches.map((m) => (
             <Card key={m.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-white">{m.name}</h2>
+                <h2 className="font-display text-lg font-bold text-ink">{m.name}</h2>
                 <Badge className={sevClass(m.severity)}>{m.severity}</Badge>
               </div>
-              <div className="mt-2 font-mono text-[11px] text-zinc-500">
-                matched: <span className="text-zinc-200">{m.hit}</span> · category: {m.category}
+              <div className="mt-2 font-mono text-xs text-ink-muted wrap-anywhere">
+                matched: <span className="font-semibold text-ink">{m.hit}</span> · category: {m.category}
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-zinc-300">
-                <span className="font-semibold text-white">Root cause: </span>
+              <p className="mt-3 text-sm leading-relaxed text-ink">
+                <span className="font-bold">Root cause: </span>
                 {m.root_cause}
               </p>
-              <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-zinc-400">
+              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-ink-secondary">
                 {m.steps.map((st, i) => (
-                  <li key={i}>{st}</li>
+                  <li key={i} className="wrap-anywhere">{st}</li>
                 ))}
               </ol>
               {m.commands.length > 0 && (
                 <div className="mt-4 space-y-1.5">
                   {m.commands.map((c) => (
-                    <pre key={c} className="overflow-x-auto rounded-lg border border-white/[0.06] bg-canvas px-3 py-2 font-mono text-xs text-zinc-200">
+                    <pre
+                      key={c}
+                      className="overflow-x-auto rounded-md border border-hairline bg-canvas px-3 py-2 font-mono text-xs text-ink"
+                    >
                       {c}
                     </pre>
                   ))}

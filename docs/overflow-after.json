@@ -1,0 +1,9 @@
+{
+  "baseUrl": "http://127.0.0.1:61936/techassist",
+  "routesChecked": 52,
+  "viewportsPerRoute": 7,
+  "totalChecks": 364,
+  "failureCount": 0,
+  "failedRoutes": [],
+  "failures": []
+}

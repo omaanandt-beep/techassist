@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
-  <rect width="32" height="32" rx="7" fill="#0B0F14"/>
-  <path d="M16 4L26 8V15.5C26 21.8 21.7 26.2 16 28C10.3 26.2 6 21.8 6 15.5V8L16 4Z" stroke="#E4E7EC" stroke-width="1.8" stroke-linejoin="round"/>
-  <line x1="8.5" y1="16" x2="23.5" y2="16" stroke="#14D9B0" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M12.5 11.2L15.6 13.8L12.5 16.4" stroke="#14D9B0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/>
-  <path d="M12.5 19.2L15.4 21.4L12.5 23.6" stroke="#E4E7EC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="17.2" y1="23.2" x2="20.2" y2="23.2" stroke="#14D9B0" stroke-width="1.8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TechAssist shield logo">
+  <rect width="64" height="64" rx="14" fill="#FACC15"/>
+  <path d="M32 10L50 17V31.5C50 43.2 42.1 51.3 32 55C21.9 51.3 14 43.2 14 31.5V17L32 10Z" fill="#141210" stroke="#141210" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M22.5 26.5L29.5 32L22.5 37.5" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="33.5" y1="38.5" x2="42" y2="38.5" stroke="#FAF8F3" stroke-width="3.6" stroke-linecap="round"/>
+  <line x1="17" y1="20.5" x2="47" y2="20.5" stroke="#FACC15" stroke-width="1.8" stroke-dasharray="3 3" opacity="0.7"/>
 </svg>

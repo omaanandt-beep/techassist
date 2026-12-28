@@ -12,6 +12,10 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 
 <p align="center">
+  <img src="docs/screenshots/home-desktop-1366-light.png" alt="TechAssist light-first command safety studio" width="880" />
+</p>
+
+<p align="center">
   <img src="docs/demo.gif" alt="TechAssist CLI demo flow" width="820" />
 </p>
 

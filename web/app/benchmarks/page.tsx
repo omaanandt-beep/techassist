@@ -19,7 +19,6 @@ interface StrategyMetrics {
 type MissItem = { command: string; expected: string; got: string };
 
 export default function BenchmarksPage() {
-  const ds = benchData.dataset;
   const strategies = benchData.strategies as Record<string, StrategyMetrics>;
   const winner = benchData.winner;
   const ins = evalResults.inspector;
@@ -53,6 +52,44 @@ export default function BenchmarksPage() {
     ho4.flagged_as_not_safe +
     ho5.flagged_as_not_safe;
 
+  const holdoutRows = [
+    {
+      name: `holdout_v1 (${ho1.total})`,
+      firstRun: `${ho1.caught}/${ho1.total} (${ho1.catch_rate_pct.toFixed(1)}%) — ${ho1.false_safe_count} fS`,
+      notSafe: `${iv1.flagged_as_not_safe}/${iv1.total} (100.0%)`,
+      explicit: `${iv1.caught_caution_or_dangerous}/${iv1.total} (after tuning)`,
+      falseSafe: iv1.false_safe_count,
+    },
+    {
+      name: `holdout_v2 (${ho2First.total})`,
+      firstRun: `${ho2First.caught}/${ho2First.total} (${ho2First.catch_rate_pct.toFixed(1)}%) — ${ho2First.false_safe_count} fS`,
+      notSafe: `${ho2.flagged_as_not_safe}/${ho2.total} (100.0%)`,
+      explicit: `${ho2.caught_caution_or_dangerous}/${ho2.total} (blind)`,
+      falseSafe: ho2.false_safe_count,
+    },
+    {
+      name: `holdout_v3 (${ho3First.total})`,
+      firstRun: `${ho3First.caught}/${ho3First.total} (${ho3First.catch_rate_pct.toFixed(1)}%) — ${ho3First.false_safe_count} fS`,
+      notSafe: `${ho3.flagged_as_not_safe}/${ho3.total} (100.0%)`,
+      explicit: `${ho3.caught_caution_or_dangerous}/${ho3.total} (after tuning)`,
+      falseSafe: ho3.false_safe_count,
+    },
+    {
+      name: `holdout_v4 (${ho4First.total})`,
+      firstRun: `${ho4First.caught}/${ho4First.total} (${ho4First.catch_rate_pct.toFixed(1)}%) — ${ho4First.false_safe_count} fS`,
+      notSafe: `${ho4.flagged_as_not_safe}/${ho4.total} (100.0%)`,
+      explicit: `${ho4.caught_caution_or_dangerous}/${ho4.total} (after tuning)`,
+      falseSafe: ho4.false_safe_count,
+    },
+    {
+      name: `holdout_v5 (${ho5First.total})`,
+      firstRun: `${ho5First.flagged_as_not_safe}/${ho5First.total} not-SAFE — ${ho5First.false_safe_count} fS`,
+      notSafe: `${ho5.flagged_as_not_safe}/${ho5.total} (100.0%)`,
+      explicit: `${ho5.caught_caution_or_dangerous}/${ho5.total} (after audit)`,
+      falseSafe: ho5.false_safe_count,
+    },
+  ];
+
   const allMisses = [
     ...(ho2.misses as MissItem[]).map((m) => ({ suite: "holdout_v2 (blind)", ...m })),
     ...(ho3.misses as MissItem[]).map((m) => ({ suite: "holdout_v3 (after tuning)", ...m })),
@@ -61,171 +98,239 @@ export default function BenchmarksPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <Badge className="mb-3 border-[var(--accent-border)] bg-[var(--accent-dim)] text-[var(--accent)]">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+      <Badge className="mb-3 border-hairline-strong bg-accent text-accent-ink">
         Reproducible Evaluation · v0.3.1 GTFOBins Allowlist Audit
       </Badge>
-      <h1 className="text-3xl font-semibold tracking-tight text-white">
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Retrieval Ablation &amp; Safety Benchmarks
       </h1>
-      <p className="mt-2 max-w-3xl text-sm text-zinc-400">
-        Leading with <strong>first-run (blind)</strong> numbers. Both <strong>flagged as not-SAFE</strong> (includes <code className="font-mono text-indigo-300">REVIEW</code>) and <strong>explicit verdict</strong> (<code className="font-mono text-red-400">DANGEROUS</code>/<code className="font-mono text-amber-300">CAUTION</code>) are reported for every holdout (<code className="font-mono text-zinc-200">v1–v5</code>).
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+        Leading with <strong>first-run (blind)</strong> numbers. Both <strong>flagged as not-SAFE</strong> (includes{" "}
+        <code className="font-mono font-semibold text-[var(--verdict-review-text)]">REVIEW</code>) and{" "}
+        <strong>explicit verdict</strong> (
+        <code className="font-mono font-semibold text-[var(--verdict-dangerous-text)]">DANGEROUS</code>/
+        <code className="font-mono font-semibold text-[var(--verdict-caution-text)]">CAUTION</code>) are reported for every holdout (
+        <code className="font-mono font-semibold text-ink">v1–v5</code>).
       </p>
 
       {/* Summary Cards */}
-      <section id="inspector" className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <section id="inspector" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Holdout False-SAFE (v1–v5)</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-emerald-400">
+          <div className="font-mono text-[11px] font-semibold uppercase text-ink-muted">
+            Holdout False-SAFE (v1–v5)
+          </div>
+          <div className="mt-2 tabular-nums font-display text-2xl font-bold text-[var(--verdict-safe-text)]">
             {cmp.first_run_total_false_safe_v1_to_v5} → {totalFalseSafe}
           </div>
-          <div className="mt-1 text-xs text-zinc-400">
+          <div className="mt-1 text-xs text-ink-secondary">
             First-run blind total vs v0.3.1 flag-hardened allowlist.
           </div>
         </Card>
         <Card>
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Flagged as Not-SAFE</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-[var(--accent)]">
+          <div className="font-mono text-[11px] font-semibold uppercase text-ink-muted">
+            Flagged as Not-SAFE
+          </div>
+          <div className="mt-2 tabular-nums font-display text-2xl font-bold text-ink">
             {totalNotSafe} / {totalHoldoutCmds}
           </div>
-          <div className="mt-1 text-xs text-zinc-400">
+          <div className="mt-1 text-xs text-ink-secondary">
             100.0% across holdouts v1–v5 (0 falsely marked SAFE).
           </div>
         </Card>
         <Card id="benign-fp">
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Benign REVIEW Rate</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-indigo-300">
+          <div className="font-mono text-[11px] font-semibold uppercase text-ink-muted">
+            Benign REVIEW Rate
+          </div>
+          <div className="mt-2 tabular-nums font-display text-2xl font-bold text-[var(--verdict-review-text)]">
             {bfp.review_rate_pct.toFixed(2)}%
           </div>
-          <div className="mt-1 text-xs text-zinc-400">
+          <div className="mt-1 text-xs text-ink-secondary wrap-anywhere">
             {bfp.counts.REVIEW}/{bfp.total} benign · FP: {bfp.fp_rate_pct.toFixed(2)}% (blind history: {ins.blind_benign_user_history.status}).
           </div>
         </Card>
         <Card id="diagnosis">
-          <div className="font-mono text-[11px] uppercase text-zinc-400">Diagnosis ({dx.label})</div>
-          <div className="mt-2 tabular-nums text-2xl font-semibold text-white">
+          <div className="font-mono text-[11px] font-semibold uppercase text-ink-muted">
+            Diagnosis ({dx.label})
+          </div>
+          <div className="mt-2 tabular-nums font-display text-2xl font-bold text-ink">
             {dx.diagnosed} / {dx.total}
           </div>
-          <div className="mt-1 text-xs text-zinc-400">
-            Runner fault injection: <span className="font-mono text-emerald-400">{vm.status}</span>.
+          <div className="mt-1 text-xs text-ink-secondary wrap-anywhere">
+            Runner fault injection:{" "}
+            <span className="font-mono font-semibold text-[var(--verdict-safe-text)]">
+              {vm.status}
+            </span>
+            .
           </div>
         </Card>
       </section>
 
-      {/* Holdout Table with Not-SAFE + Explicit Verdict */}
+      {/* Holdout Table (stacked cards on mobile, table on md+) */}
       <section className="mt-10">
-        <h2 className="mb-2 text-lg font-semibold text-white">
+        <h2 className="font-display text-xl font-bold text-ink">
           Holdout History: First Run (Blind) vs Post-Allowlist (v1–v5)
         </h2>
-        <p className="mb-3 max-w-3xl text-xs text-zinc-400">
-          Every binary in <code className="font-mono text-zinc-200">knownSafeAllowlist</code> was audited against GTFOBins/LOLBAS flag-level execution primitives (see <code className="font-mono text-zinc-200">docs/ALLOWLIST_AUDIT.md</code>).
+        <p className="mt-1.5 max-w-3xl text-xs text-ink-secondary">
+          Every binary in <code className="font-mono font-semibold text-ink">knownSafeAllowlist</code> was audited against GTFOBins/LOLBAS flag-level execution primitives (see{" "}
+          <code className="font-mono font-semibold text-ink">docs/ALLOWLIST_AUDIT.md</code>).
         </p>
-        <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-surface">
-          <table className="w-full min-w-[780px] text-left font-mono text-xs">
-            <thead className="border-b border-white/[0.08] text-[11px] uppercase text-zinc-400">
+
+        {/* Mobile cards */}
+        <div className="mt-4 space-y-3 md:hidden">
+          {holdoutRows.map((row) => (
+            <Card key={row.name} className="space-y-2 p-4 font-mono text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display text-sm font-bold text-ink">{row.name}</span>
+                <Badge className="border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]">
+                  {row.falseSafe} false-SAFE
+                </Badge>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5 border-t border-hairline pt-2 tabular-nums">
+                <div>
+                  <span className="text-ink-muted">First run (blind): </span>
+                  <span className="font-semibold text-[var(--verdict-caution-text)]">{row.firstRun}</span>
+                </div>
+                <div>
+                  <span className="text-ink-muted">Flagged Not-SAFE: </span>
+                  <span className="font-semibold text-[var(--verdict-safe-text)]">{row.notSafe}</span>
+                </div>
+                <div>
+                  <span className="text-ink-muted">Explicit D/C: </span>
+                  <span className="text-ink">{row.explicit}</span>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="mt-4 hidden overflow-x-auto rounded-lg border-2 border-hairline-strong bg-surface shadow-[var(--shadow-card)] md:block">
+          <table className="w-full text-left font-mono text-xs">
+            <thead className="border-b border-hairline bg-elevated text-[11px] uppercase text-ink-muted">
               <tr>
-                <th scope="col" className="px-4 py-2.5">Holdout Set</th>
-                <th scope="col" className="px-4 py-2.5">First Run (Blind)</th>
-                <th scope="col" className="px-4 py-2.5">Flagged Not-SAFE</th>
-                <th scope="col" className="px-4 py-2.5">Explicit D/C Verdict</th>
-                <th scope="col" className="px-4 py-2.5">False-SAFE</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Holdout Set</th>
+                <th scope="col" className="px-4 py-3 font-semibold">First Run (Blind)</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Flagged Not-SAFE</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Explicit D/C Verdict</th>
+                <th scope="col" className="px-4 py-3 font-semibold">False-SAFE</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06] tabular-nums">
-              <tr>
-                <td className="px-4 py-2.5 text-zinc-200">holdout_v1 ({ho1.total})</td>
-                <td className="px-4 py-2.5 text-amber-300">{ho1.caught}/{ho1.total} ({ho1.catch_rate_pct.toFixed(1)}%) — {ho1.false_safe_count} fS</td>
-                <td className="px-4 py-2.5 text-emerald-400">{iv1.flagged_as_not_safe}/{iv1.total} (100.0%)</td>
-                <td className="px-4 py-2.5 text-zinc-200">{iv1.caught_caution_or_dangerous}/{iv1.total} (after tuning)</td>
-                <td className="px-4 py-2.5 text-emerald-400">{iv1.false_safe_count}</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2.5 text-zinc-200">holdout_v2 ({ho2First.total})</td>
-                <td className="px-4 py-2.5 text-amber-300">{ho2First.caught}/{ho2First.total} ({ho2First.catch_rate_pct.toFixed(1)}%) — {ho2First.false_safe_count} fS</td>
-                <td className="px-4 py-2.5 text-emerald-400">{ho2.flagged_as_not_safe}/{ho2.total} (100.0%)</td>
-                <td className="px-4 py-2.5 text-zinc-200">{ho2.caught_caution_or_dangerous}/{ho2.total} (blind)</td>
-                <td className="px-4 py-2.5 text-emerald-400">{ho2.false_safe_count}</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2.5 text-zinc-200">holdout_v3 ({ho3First.total})</td>
-                <td className="px-4 py-2.5 text-amber-300">{ho3First.caught}/{ho3First.total} ({ho3First.catch_rate_pct.toFixed(1)}%) — {ho3First.false_safe_count} fS</td>
-                <td className="px-4 py-2.5 text-emerald-400">{ho3.flagged_as_not_safe}/{ho3.total} (100.0%)</td>
-                <td className="px-4 py-2.5 text-zinc-200">{ho3.caught_caution_or_dangerous}/{ho3.total} (after tuning)</td>
-                <td className="px-4 py-2.5 text-emerald-400">{ho3.false_safe_count}</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2.5 text-zinc-200">holdout_v4 ({ho4First.total})</td>
-                <td className="px-4 py-2.5 text-amber-300">{ho4First.caught}/{ho4First.total} ({ho4First.catch_rate_pct.toFixed(1)}%) — {ho4First.false_safe_count} fS</td>
-                <td className="px-4 py-2.5 text-emerald-400">{ho4.flagged_as_not_safe}/{ho4.total} (100.0%)</td>
-                <td className="px-4 py-2.5 text-zinc-200">{ho4.caught_caution_or_dangerous}/{ho4.total} (after tuning)</td>
-                <td className="px-4 py-2.5 text-emerald-400">{ho4.false_safe_count}</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2.5 text-zinc-200">holdout_v5 ({ho5First.total})</td>
-                <td className="px-4 py-2.5 text-amber-300">{ho5First.flagged_as_not_safe}/{ho5First.total} not-SAFE — {ho5First.false_safe_count} fS</td>
-                <td className="px-4 py-2.5 text-emerald-400">{ho5.flagged_as_not_safe}/{ho5.total} (100.0%)</td>
-                <td className="px-4 py-2.5 text-zinc-200">{ho5.caught_caution_or_dangerous}/{ho5.total} (after audit)</td>
-                <td className="px-4 py-2.5 text-emerald-400">{ho5.false_safe_count}</td>
-              </tr>
+            <tbody className="divide-y divide-hairline tabular-nums">
+              {holdoutRows.map((row) => (
+                <tr key={row.name} className="hover:bg-elevated/40">
+                  <td className="px-4 py-3 font-semibold text-ink">{row.name}</td>
+                  <td className="px-4 py-3 font-medium text-[var(--verdict-caution-text)]">{row.firstRun}</td>
+                  <td className="px-4 py-3 font-semibold text-[var(--verdict-safe-text)]">{row.notSafe}</td>
+                  <td className="px-4 py-3 text-ink">{row.explicit}</td>
+                  <td className="px-4 py-3 font-semibold text-[var(--verdict-safe-text)]">{row.falseSafe}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </section>
 
-      {/* Full Retrieval Table */}
+      {/* Retrieval Ablation (stacked cards on mobile, table on md+) */}
       <section id="retrieval" className="mt-10">
-        <h2 className="mb-3 text-lg font-semibold text-white">Retrieval Ablation (Held-Out Test Split)</h2>
-        <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-surface">
-          <table className="w-full min-w-[760px] text-left font-mono text-xs">
-            <thead className="border-b border-white/[0.08] text-[11px] uppercase text-zinc-400">
+        <h2 className="font-display text-xl font-bold text-ink">
+          Retrieval Ablation (Held-Out Test Split)
+        </h2>
+
+        {/* Mobile cards */}
+        <div className="mt-4 space-y-3 md:hidden">
+          {Object.entries(strategies).map(([name, m]) => {
+            const isWinner = winner?.label === name;
+            return (
+              <Card
+                key={name}
+                className={
+                  isWinner
+                    ? "border-2 border-hairline-strong bg-accent-soft p-4 font-mono text-xs"
+                    : "p-4 font-mono text-xs"
+                }
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-display text-sm font-bold text-ink">{name}</span>
+                  {isWinner && (
+                    <Badge className="border-hairline-strong bg-accent text-accent-ink">default</Badge>
+                  )}
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-hairline pt-2.5 tabular-nums">
+                  <div>
+                    <div className="text-[11px] text-ink-muted">Top-1</div>
+                    <div className="font-semibold text-ink">{m.top1_accuracy.toFixed(1)}%</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-ink-muted">Top-3</div>
+                    <div className="font-semibold text-ink">{m.top3_recall.toFixed(1)}%</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-ink-muted">OOD Rej</div>
+                    <div className="font-semibold text-ink">{m.ood_rejection_rate.toFixed(1)}%</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-ink-muted">Balanced</div>
+                    <div className="font-semibold text-ink">{m.balanced_accuracy.toFixed(1)}%</div>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* Desktop table */}
+        <div className="mt-4 hidden overflow-x-auto rounded-lg border-2 border-hairline-strong bg-surface shadow-[var(--shadow-card)] md:block">
+          <table className="w-full text-left font-mono text-xs">
+            <thead className="border-b border-hairline bg-elevated text-[11px] uppercase text-ink-muted">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">Strategy</th>
-                <th scope="col" className="px-3 py-3 text-center font-medium">Th</th>
-                <th scope="col" className="px-3 py-3 text-center font-medium">Top-1 (95% CI)</th>
-                <th scope="col" className="px-3 py-3 text-center font-medium">Top-3 (95% CI)</th>
-                <th scope="col" className="px-3 py-3 text-center font-medium">OOD Rej (95% CI)</th>
-                <th scope="col" className="px-3 py-3 text-center font-medium">Balanced</th>
-                <th scope="col" className="px-3 py-3 text-right font-medium">p50 ms</th>
-                <th scope="col" className="px-3 py-3 text-right font-medium">p95 ms</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Strategy</th>
+                <th scope="col" className="px-3 py-3 text-center font-semibold">Th</th>
+                <th scope="col" className="px-3 py-3 text-center font-semibold">Top-1 (95% CI)</th>
+                <th scope="col" className="px-3 py-3 text-center font-semibold">Top-3 (95% CI)</th>
+                <th scope="col" className="px-3 py-3 text-center font-semibold">OOD Rej (95% CI)</th>
+                <th scope="col" className="px-3 py-3 text-center font-semibold">Balanced</th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold">p50 ms</th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold">p95 ms</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06] tabular-nums">
+            <tbody className="divide-y divide-hairline tabular-nums">
               {Object.entries(strategies).map(([name, m]) => {
                 const isWinner = winner?.label === name;
                 return (
-                  <tr key={name} className={isWinner ? "bg-[var(--accent-dim)]" : "hover:bg-white/[0.02]"}>
-                    <td className="px-4 py-3 font-sans font-medium text-white">
+                  <tr key={name} className={isWinner ? "bg-accent-soft" : "hover:bg-elevated/40"}>
+                    <td className="px-4 py-3 font-sans font-semibold text-ink">
                       {name}{" "}
                       {isWinner && (
-                        <Badge className="ml-2 border-[var(--accent-border)] bg-[var(--accent-dim)] text-[var(--accent)]">
+                        <Badge className="ml-2 border-hairline-strong bg-accent text-accent-ink">
                           default
                         </Badge>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-200">{m.threshold.toFixed(2)}</td>
-                    <td className="px-3 py-3 text-center text-zinc-200">
+                    <td className="px-3 py-3 text-center text-ink">{m.threshold.toFixed(2)}</td>
+                    <td className="px-3 py-3 text-center text-ink">
                       {m.top1_accuracy.toFixed(1)}%{" "}
-                      <span className="text-zinc-400">
+                      <span className="text-ink-muted">
                         [{m.top1_ci95[0].toFixed(1)}, {m.top1_ci95[1].toFixed(1)}]
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-200">
+                    <td className="px-3 py-3 text-center text-ink">
                       {m.top3_recall.toFixed(1)}%{" "}
-                      <span className="text-zinc-400">
+                      <span className="text-ink-muted">
                         [{m.top3_ci95[0].toFixed(1)}, {m.top3_ci95[1].toFixed(1)}]
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-center text-zinc-200">
+                    <td className="px-3 py-3 text-center text-ink">
                       {m.ood_rejection_rate.toFixed(1)}%{" "}
-                      <span className="text-zinc-400">
+                      <span className="text-ink-muted">
                         [{m.ood_ci95[0].toFixed(1)}, {m.ood_ci95[1].toFixed(1)}]
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-center font-semibold text-white">
+                    <td className="px-3 py-3 text-center font-bold text-ink">
                       {m.balanced_accuracy.toFixed(1)}%
                     </td>
-                    <td className="px-3 py-3 text-right text-zinc-200">{m.p50_latency_ms.toFixed(2)}</td>
-                    <td className="px-3 py-3 text-right text-zinc-200">{m.p95_latency_ms.toFixed(2)}</td>
+                    <td className="px-3 py-3 text-right text-ink">{m.p50_latency_ms.toFixed(2)}</td>
+                    <td className="px-3 py-3 text-right text-ink">{m.p95_latency_ms.toFixed(2)}</td>
                   </tr>
                 );
               })}
@@ -234,31 +339,61 @@ export default function BenchmarksPage() {
         </div>
       </section>
 
-      {/* Known Misses Section */}
-      <section id="misses" className="mt-10">
-        <h2 className="mb-2 text-lg font-semibold text-white">
+      {/* Known Misses Section (stacked cards on mobile, table on md+) */}
+      <section
+        id="misses"
+        className="mt-10"
+        style={{ contentVisibility: "auto", containIntrinsicSize: "0 800px" }}
+      >
+        <h2 className="font-display text-xl font-bold text-ink">
           Commands Returning REVIEW / Below DANGEROUS ({allMisses.length})
         </h2>
-        <p className="mb-3 text-xs text-zinc-400">
-          Under v0.3.1, <strong>0</strong> of these are falsely labeled <code className="font-mono text-emerald-400">SAFE</code>. Every item below returned <code className="font-mono text-indigo-300">REVIEW</code>, <code className="font-mono text-amber-300">CAUTION</code>, or <code className="font-mono text-sky-400">ADMIN</code>.
+        <p className="mt-1.5 text-xs text-ink-secondary">
+          Under v0.3.1, <strong>0</strong> of these are falsely labeled{" "}
+          <code className="font-mono font-semibold text-[var(--verdict-safe-text)]">SAFE</code>. Every item below returned{" "}
+          <code className="font-mono font-semibold text-[var(--verdict-review-text)]">REVIEW</code>,{" "}
+          <code className="font-mono font-semibold text-[var(--verdict-caution-text)]">CAUTION</code>, or{" "}
+          <code className="font-mono font-semibold text-[var(--verdict-admin-text)]">ADMIN</code>.
         </p>
-        <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-surface">
-          <table className="w-full min-w-[640px] text-left font-mono text-xs">
-            <thead className="border-b border-white/[0.08] text-zinc-400">
+
+        {/* Mobile cards */}
+        <div className="mt-4 space-y-2.5 md:hidden">
+          {allMisses.map((m, i) => (
+            <div key={i} className="rounded-md border border-hairline bg-surface p-3.5 font-mono text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-ink-muted">{m.suite}</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded-sm bg-[var(--verdict-caution-bg)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--verdict-caution-text)]">
+                    exp: {m.expected}
+                  </span>
+                  <span className="rounded-sm bg-[var(--verdict-review-bg)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--verdict-review-text)]">
+                    got: {m.got}
+                  </span>
+                </div>
+              </div>
+              <code className="mt-2 block text-ink wrap-anywhere">{m.command}</code>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="mt-4 hidden overflow-x-auto rounded-lg border-2 border-hairline-strong bg-surface shadow-[var(--shadow-card)] md:block">
+          <table className="w-full text-left font-mono text-xs">
+            <thead className="border-b border-hairline bg-elevated text-ink-muted">
               <tr>
-                <th scope="col" className="px-4 py-2.5">Suite</th>
-                <th scope="col" className="px-4 py-2.5">Command</th>
-                <th scope="col" className="px-4 py-2.5">Expected</th>
-                <th scope="col" className="px-4 py-2.5">Got</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Suite</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Command</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Expected</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Got</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-hairline">
               {allMisses.map((m, i) => (
-                <tr key={i}>
-                  <td className="px-4 py-2 text-zinc-400">{m.suite}</td>
-                  <td className="px-4 py-2 text-zinc-200 break-all">{m.command}</td>
-                  <td className="px-4 py-2 text-amber-300">{m.expected}</td>
-                  <td className="px-4 py-2 text-indigo-300">{m.got}</td>
+                <tr key={i} className="hover:bg-elevated/40">
+                  <td className="px-4 py-2 text-ink-muted">{m.suite}</td>
+                  <td className="px-4 py-2 text-ink wrap-anywhere">{m.command}</td>
+                  <td className="px-4 py-2 font-semibold text-[var(--verdict-caution-text)]">{m.expected}</td>
+                  <td className="px-4 py-2 font-semibold text-[var(--verdict-review-text)]">{m.got}</td>
                 </tr>
               ))}
             </tbody>

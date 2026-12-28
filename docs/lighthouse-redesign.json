@@ -1,0 +1,66 @@
+[
+  {
+    "route": "/",
+    "preset": "mobile",
+    "performance": 88,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "route": "/",
+    "preset": "desktop",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "route": "/benchmarks/",
+    "preset": "mobile",
+    "performance": 81,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "route": "/benchmarks/",
+    "preset": "desktop",
+    "performance": 99,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "route": "/docs/",
+    "preset": "mobile",
+    "performance": 97,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "route": "/docs/",
+    "preset": "desktop",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "route": "/app/command/",
+    "preset": "mobile",
+    "performance": 73,
+    "accessibility": 100,
+    "bestPractices": 96,
+    "seo": 100
+  },
+  {
+    "route": "/app/command/",
+    "preset": "desktop",
+    "performance": 96,
+    "accessibility": 100,
+    "bestPractices": 96,
+    "seo": 100
+  }
+]

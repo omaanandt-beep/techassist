@@ -25,20 +25,24 @@ export function LocalBackendBanner() {
 
   if (status === "online") {
     return (
-      <div className="mb-6 flex items-center gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/[0.06] px-3.5 py-2 text-xs text-emerald-300">
-        <Server className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>Connected to local backend on <code className="font-mono">127.0.0.1:8000</code>.</span>
+      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-md border border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] px-4 py-2.5 text-sm font-medium text-[var(--verdict-safe-text)]">
+        <Server className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="wrap-anywhere">
+          Connected to local backend on <code className="font-mono font-semibold">127.0.0.1:8000</code>.
+        </span>
       </div>
     );
   }
 
   return (
-    <div className="mb-6 flex flex-col gap-1 rounded-md border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-2.5 text-xs text-amber-200 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-2">
-        <WifiOff className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-        <span>No local backend detected — start it for live Windows collectors &amp; ONNX retrieval.</span>
+    <div className="mb-4 flex flex-col gap-2 rounded-md border border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] px-4 py-3 text-sm text-[var(--verdict-caution-text)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-start gap-2">
+        <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="wrap-anywhere">
+          No local backend detected — start it for live Windows collectors &amp; ONNX retrieval.
+        </span>
       </div>
-      <code className="shrink-0 rounded-sm bg-canvas px-2 py-0.5 font-mono text-[11px] text-zinc-100">
+      <code className="shrink-0 self-start rounded-sm border border-hairline-strong bg-surface px-2.5 py-1 font-mono text-xs font-semibold text-ink sm:self-center">
         techassist serve
       </code>
     </div>

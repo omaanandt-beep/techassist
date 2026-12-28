@@ -2,21 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Menu, X, WifiOff, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/brand-logo";
-import { WifiOff, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
-const NAV_LINKS = [
-  { href: "/app/command/", label: "Command" },
-  { href: "/app/scan/", label: "Scan" },
-  { href: "/app/decode/", label: "Decode" },
-  { href: "/app/dump/", label: "Dump" },
-  { href: "/app/ask/", label: "Ask" },
-  { href: "/app/reports/", label: "Reports" },
-  { href: "/benchmarks/", label: "Benchmarks" },
-  { href: "/security/", label: "Security" },
-  { href: "/docs/", label: "Docs" },
+const PRIMARY_NAV = [
+  { href: "/app/command/", label: "Command", external: false },
+  { href: "/app/scan/", label: "Scan", external: false },
+  { href: "/benchmarks/", label: "Benchmarks", external: false },
+  { href: "/docs/", label: "Docs", external: false },
+  { href: "https://github.com/omaanandt-beep/techassist", label: "GitHub", external: true },
 ];
 
 export function SiteHeader() {
@@ -25,19 +22,33 @@ export function SiteHeader() {
   const insideApp = pathname.startsWith("/app/");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-canvas/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-50 border-b border-hairline bg-canvas/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-6">
           <Link
             href="/"
-            className="rounded-md py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-sm pr-1"
             aria-label="TechAssist home"
           >
-            <BrandLogo size={24} />
+            <BrandLogo size={28} />
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-            {NAV_LINKS.map((item) => {
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+            {PRIMARY_NAV.map((item) => {
+              if (item.external) {
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-sm px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
+                  >
+                    {item.label}
+                    <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                  </a>
+                );
+              }
               const active =
                 pathname === item.href ||
                 (item.href !== "/" && pathname.startsWith(item.href.replace(/\/$/, "")));
@@ -46,10 +57,10 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    "inline-flex min-h-[44px] items-center rounded-sm px-3 text-sm font-medium transition-colors",
                     active
-                      ? "bg-white/[0.08] text-white"
-                      : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
+                      ? "bg-accent-soft text-ink underline decoration-accent-border decoration-2 underline-offset-4"
+                      : "text-ink-secondary hover:bg-elevated hover:text-ink"
                   )}
                 >
                   {item.label}
@@ -59,49 +70,68 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          {insideApp ? (
+        <div className="flex shrink-0 items-center gap-2">
+          {insideApp && (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/[0.08] px-2.5 py-1 font-mono text-[11px] font-medium text-emerald-300"
+              className="hidden items-center gap-1.5 rounded-full border border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--verdict-safe-text)] sm:inline-flex"
               title="Runs locally in your browser or on 127.0.0.1 — zero cloud LLM calls"
             >
               <WifiOff className="h-3 w-3" aria-hidden="true" />
-              Offline / Local
+              Local
             </span>
-          ) : (
-            <Link
-              href="/app/command/"
-              className="hidden rounded-md border border-[var(--accent-border)] bg-[var(--accent-dim)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] transition-colors hover:bg-[#14d9b0]/20 sm:inline-flex"
-            >
-              Open Studio
-            </Link>
           )}
+
+          <ThemeToggle />
 
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/10 text-zinc-200 lg:hidden"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-hairline bg-surface text-ink md:hidden"
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={open}
+            aria-controls="mobile-nav-drawer"
           >
-            {open ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {open && (
-        <nav className="border-t border-white/[0.08] bg-canvas px-4 py-3 lg:hidden" aria-label="Mobile navigation">
-          <div className="grid grid-cols-2 gap-2">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-md border border-white/[0.08] bg-surface px-3 py-2 text-xs font-medium text-zinc-200 hover:border-white/20 hover:text-white"
-              >
-                {item.label}
-              </Link>
-            ))}
+        <nav
+          id="mobile-nav-drawer"
+          className="border-t border-hairline bg-surface px-4 py-3 md:hidden"
+          aria-label="Mobile navigation"
+        >
+          <div className="flex flex-col gap-1.5">
+            {PRIMARY_NAV.map((item) =>
+              item.external ? (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center justify-between rounded-sm border border-hairline bg-canvas px-4 text-sm font-semibold text-ink hover:bg-elevated"
+                >
+                  {item.label}
+                  <ArrowUpRight className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                </a>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex min-h-[44px] items-center rounded-sm border px-4 text-sm font-semibold",
+                    pathname.startsWith(item.href.replace(/\/$/, ""))
+                      ? "border-accent-border bg-accent-soft text-ink"
+                      : "border-hairline bg-canvas text-ink hover:bg-elevated"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
           </div>
         </nav>
       )}

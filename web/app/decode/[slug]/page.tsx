@@ -52,42 +52,44 @@ export default async function SignaturePage({
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Link
         href="/app/decode/"
-        className="mb-6 inline-flex items-center gap-1.5 font-mono text-xs text-zinc-400 hover:text-zinc-100"
+        className="mb-5 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-semibold text-ink-secondary hover:text-ink"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         Back to Error Decoder
       </Link>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge className="border-[var(--accent-border)] bg-[var(--accent-dim)] text-[var(--accent)]">
+        <Badge className="border-hairline-strong bg-accent text-accent-ink">
           {sig.category}
         </Badge>
-        <Badge className="border-amber-500/30 bg-amber-500/10 text-amber-300">
+        <Badge className="border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]">
           {sig.severity}
         </Badge>
       </div>
 
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white">
+      <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl wrap-anywhere">
         {sig.name}
       </h1>
 
       <Card className="mt-6">
-        <div className="font-mono text-[11px] uppercase text-zinc-400">Root Cause</div>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-200">{sig.root_cause}</p>
+        <div className="font-mono text-xs font-semibold uppercase text-ink-muted">Root Cause</div>
+        <p className="mt-2 text-sm leading-relaxed text-ink">{sig.root_cause}</p>
 
-        <div className="mt-5 font-mono text-[11px] uppercase text-zinc-400">Matched Patterns</div>
+        <div className="mt-5 font-mono text-xs font-semibold uppercase text-ink-muted">
+          Matched Patterns
+        </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {sig.patterns.map((p) => (
             <code
               key={p}
-              className="rounded-sm border border-white/[0.10] bg-canvas px-2 py-0.5 font-mono text-xs text-zinc-200"
+              className="rounded-sm border border-hairline bg-canvas px-2 py-1 font-mono text-xs text-ink wrap-anywhere"
             >
               {p}
             </code>
@@ -96,24 +98,26 @@ export default async function SignaturePage({
       </Card>
 
       <Card className="mt-4">
-        <div className="font-mono text-[11px] uppercase text-zinc-400">Step-by-Step Fix</div>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-zinc-200">
+        <div className="font-mono text-xs font-semibold uppercase text-ink-muted">
+          Step-by-Step Fix
+        </div>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink">
           {sig.steps.map((step, i) => (
-            <li key={i}>{step}</li>
+            <li key={i} className="wrap-anywhere">{step}</li>
           ))}
         </ol>
 
         {sig.commands && sig.commands.length > 0 && (
           <div className="mt-5">
-            <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] uppercase text-zinc-400">
-              <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+            <div className="mb-2 flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-ink-muted">
+              <Terminal className="h-3.5 w-3.5 text-ink" aria-hidden="true" />
               Suggested Commands (verify before running)
             </div>
             <div className="space-y-1.5">
               {sig.commands.map((c) => (
                 <code
                   key={c}
-                  className="block overflow-x-auto rounded-md border border-white/[0.08] bg-canvas px-3 py-2 font-mono text-xs text-zinc-100"
+                  className="block rounded-md border border-hairline bg-canvas px-3 py-2.5 font-mono text-xs font-medium text-ink wrap-anywhere"
                 >
                   {c}
                 </code>

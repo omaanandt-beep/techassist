@@ -1,13 +1,20 @@
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { withBase } from "@/lib/assets";
 
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-sans",
   display: "swap",
 });
 
@@ -19,6 +26,16 @@ const jetbrainsMono = JetBrains_Mono({
 
 const SITE_URL = "https://omaanandt-beep.github.io";
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#11100E" },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -26,7 +43,7 @@ export const metadata: Metadata = {
     template: "%s · TechAssist",
   },
   description:
-    "Checks shell and PowerShell commands, decodes Windows crashes and developer errors, and generates dry-run fix bundles with rollback — runs locally.",
+    "Checks shell and PowerShell commands, protects AI coding agents via MCP, decodes Windows crashes, and generates dry-run fix bundles — runs locally.",
   icons: {
     icon: [
       { url: withBase("/favicon.svg"), type: "image/svg+xml" },
@@ -37,7 +54,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "TechAssist — Paste it here before you run it",
     description:
-      "Checks shell and PowerShell commands, decodes crashes, and generates dry-run fix bundles. Runs locally with zero cloud LLM APIs.",
+      "Checks shell and PowerShell commands, protects AI coding agents via MCP, decodes crashes, and runs locally with zero cloud LLM APIs.",
     url: `${SITE_URL}${withBase("/")}`,
     siteName: "TechAssist",
     type: "website",
@@ -54,10 +71,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "TechAssist — Paste it here before you run it",
     description:
-      "Checks shell and PowerShell commands, decodes crashes, and runs locally.",
+      "Checks shell and PowerShell commands, protects AI coding agents via MCP, and runs locally.",
     images: [withBase("/og-image.png")],
   },
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('techassist-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -65,16 +84,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-canvas font-sans text-[var(--text)] antialiased">
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen overflow-x-clip bg-canvas font-sans text-ink antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-canvas"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:border-2 focus:border-ink focus:bg-accent focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-accent-ink"
         >
           Skip to main content
         </a>
         <SiteHeader />
-        <main id="main-content" className="min-h-[calc(100vh-9rem)]">
+        <main id="main-content" className="min-h-[calc(100vh-9rem)] min-w-0">
           {children}
         </main>
         <SiteFooter />

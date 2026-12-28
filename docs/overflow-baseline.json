@@ -1,0 +1,436 @@
+{
+  "baseUrl": "http://127.0.0.1:53209/techassist",
+  "routesChecked": 52,
+  "viewportsPerRoute": 7,
+  "totalChecks": 364,
+  "failureCount": 4,
+  "failedRoutes": [
+    "/"
+  ],
+  "failures": [
+    {
+      "route": "/",
+      "viewport": "360x640",
+      "vw": 360,
+      "sw": 360,
+      "docOverflowPx": 0,
+      "overflowPx": 295,
+      "culprits": [
+        {
+          "tag": "div",
+          "className": "lg:col-span-5",
+          "text": "03 · Fix With UndoDry-run by default. Rollback included.Tech",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 295
+        },
+        {
+          "tag": "h2",
+          "className": "text-2xl font-semibold tracking-tight text-white sm:text-3xl",
+          "text": "Dry-run by default. Rollback included.",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 295
+        },
+        {
+          "tag": "p",
+          "className": "mt-3 text-sm leading-relaxed text-zinc-400",
+          "text": "TechAssist never modifies your system directly. Fix bundles ",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 295
+        },
+        {
+          "tag": "div",
+          "className": "lg:col-span-7",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false- Raw forum",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 295
+        },
+        {
+          "tag": "div",
+          "className": "overflow-hidden rounded-lg border border-white/[0.10] bg-canvas font-mono text-x",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false- Raw forum",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 295
+        },
+        {
+          "tag": "div",
+          "className": "flex items-center justify-between border-b border-white/[0.08] bg-surface px-4 p",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 294
+        },
+        {
+          "tag": "div",
+          "className": "divide-y divide-white/[0.06]",
+          "text": "- Raw forum snippet (no safety net)netsh int ip reset; ipcon",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 294
+        },
+        {
+          "tag": "div",
+          "className": "bg-red-500/[0.05] px-4 py-3 text-red-200",
+          "text": "- Raw forum snippet (no safety net)netsh int ip reset; ipcon",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 294
+        },
+        {
+          "tag": "div",
+          "className": "bg-emerald-500/[0.05] px-4 py-3 text-emerald-100",
+          "text": "+ TechAssist bundle (dry-run + rollback)param([switch]$Execu",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 294
+        },
+        {
+          "tag": "span",
+          "className": "text-emerald-300",
+          "text": "executed: false",
+          "right": 638,
+          "width": 99,
+          "overflowPx": 278
+        },
+        {
+          "tag": "div",
+          "className": "text-[10px] uppercase tracking-wider text-red-400",
+          "text": "- Raw forum snippet (no safety net)",
+          "right": 638,
+          "width": 605,
+          "overflowPx": 278
+        },
+        {
+          "tag": "code",
+          "className": "mt-1 block break-all",
+          "text": "netsh int ip reset; ipconfig /flushdns; Remove-Item -Recurse",
+          "right": 638,
+          "width": 605,
+          "overflowPx": 278
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "viewport": "375x667",
+      "vw": 375,
+      "sw": 375,
+      "docOverflowPx": 0,
+      "overflowPx": 280,
+      "culprits": [
+        {
+          "tag": "div",
+          "className": "lg:col-span-5",
+          "text": "03 · Fix With UndoDry-run by default. Rollback included.Tech",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 280
+        },
+        {
+          "tag": "h2",
+          "className": "text-2xl font-semibold tracking-tight text-white sm:text-3xl",
+          "text": "Dry-run by default. Rollback included.",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 280
+        },
+        {
+          "tag": "p",
+          "className": "mt-3 text-sm leading-relaxed text-zinc-400",
+          "text": "TechAssist never modifies your system directly. Fix bundles ",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 280
+        },
+        {
+          "tag": "div",
+          "className": "lg:col-span-7",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false- Raw forum",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 280
+        },
+        {
+          "tag": "div",
+          "className": "overflow-hidden rounded-lg border border-white/[0.10] bg-canvas font-mono text-x",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false- Raw forum",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 280
+        },
+        {
+          "tag": "div",
+          "className": "flex items-center justify-between border-b border-white/[0.08] bg-surface px-4 p",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 279
+        },
+        {
+          "tag": "div",
+          "className": "divide-y divide-white/[0.06]",
+          "text": "- Raw forum snippet (no safety net)netsh int ip reset; ipcon",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 279
+        },
+        {
+          "tag": "div",
+          "className": "bg-red-500/[0.05] px-4 py-3 text-red-200",
+          "text": "- Raw forum snippet (no safety net)netsh int ip reset; ipcon",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 279
+        },
+        {
+          "tag": "div",
+          "className": "bg-emerald-500/[0.05] px-4 py-3 text-emerald-100",
+          "text": "+ TechAssist bundle (dry-run + rollback)param([switch]$Execu",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 279
+        },
+        {
+          "tag": "span",
+          "className": "text-emerald-300",
+          "text": "executed: false",
+          "right": 638,
+          "width": 99,
+          "overflowPx": 263
+        },
+        {
+          "tag": "div",
+          "className": "text-[10px] uppercase tracking-wider text-red-400",
+          "text": "- Raw forum snippet (no safety net)",
+          "right": 638,
+          "width": 605,
+          "overflowPx": 263
+        },
+        {
+          "tag": "code",
+          "className": "mt-1 block break-all",
+          "text": "netsh int ip reset; ipconfig /flushdns; Remove-Item -Recurse",
+          "right": 638,
+          "width": 605,
+          "overflowPx": 263
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "viewport": "390x844",
+      "vw": 390,
+      "sw": 390,
+      "docOverflowPx": 0,
+      "overflowPx": 265,
+      "culprits": [
+        {
+          "tag": "div",
+          "className": "lg:col-span-5",
+          "text": "03 · Fix With UndoDry-run by default. Rollback included.Tech",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 265
+        },
+        {
+          "tag": "h2",
+          "className": "text-2xl font-semibold tracking-tight text-white sm:text-3xl",
+          "text": "Dry-run by default. Rollback included.",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 265
+        },
+        {
+          "tag": "p",
+          "className": "mt-3 text-sm leading-relaxed text-zinc-400",
+          "text": "TechAssist never modifies your system directly. Fix bundles ",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 265
+        },
+        {
+          "tag": "div",
+          "className": "lg:col-span-7",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false- Raw forum",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 265
+        },
+        {
+          "tag": "div",
+          "className": "overflow-hidden rounded-lg border border-white/[0.10] bg-canvas font-mono text-x",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false- Raw forum",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 265
+        },
+        {
+          "tag": "div",
+          "className": "flex items-center justify-between border-b border-white/[0.08] bg-surface px-4 p",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 264
+        },
+        {
+          "tag": "div",
+          "className": "divide-y divide-white/[0.06]",
+          "text": "- Raw forum snippet (no safety net)netsh int ip reset; ipcon",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 264
+        },
+        {
+          "tag": "div",
+          "className": "bg-red-500/[0.05] px-4 py-3 text-red-200",
+          "text": "- Raw forum snippet (no safety net)netsh int ip reset; ipcon",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 264
+        },
+        {
+          "tag": "div",
+          "className": "bg-emerald-500/[0.05] px-4 py-3 text-emerald-100",
+          "text": "+ TechAssist bundle (dry-run + rollback)param([switch]$Execu",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 264
+        },
+        {
+          "tag": "span",
+          "className": "text-emerald-300",
+          "text": "executed: false",
+          "right": 638,
+          "width": 99,
+          "overflowPx": 248
+        },
+        {
+          "tag": "div",
+          "className": "text-[10px] uppercase tracking-wider text-red-400",
+          "text": "- Raw forum snippet (no safety net)",
+          "right": 638,
+          "width": 605,
+          "overflowPx": 248
+        },
+        {
+          "tag": "code",
+          "className": "mt-1 block break-all",
+          "text": "netsh int ip reset; ipconfig /flushdns; Remove-Item -Recurse",
+          "right": 638,
+          "width": 605,
+          "overflowPx": 248
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "viewport": "412x915",
+      "vw": 412,
+      "sw": 412,
+      "docOverflowPx": 0,
+      "overflowPx": 243,
+      "culprits": [
+        {
+          "tag": "div",
+          "className": "lg:col-span-5",
+          "text": "03 · Fix With UndoDry-run by default. Rollback included.Tech",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 243
+        },
+        {
+          "tag": "h2",
+          "className": "text-2xl font-semibold tracking-tight text-white sm:text-3xl",
+          "text": "Dry-run by default. Rollback included.",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 243
+        },
+        {
+          "tag": "p",
+          "className": "mt-3 text-sm leading-relaxed text-zinc-400",
+          "text": "TechAssist never modifies your system directly. Fix bundles ",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 243
+        },
+        {
+          "tag": "div",
+          "className": "lg:col-span-7",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false- Raw forum",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 243
+        },
+        {
+          "tag": "div",
+          "className": "overflow-hidden rounded-lg border border-white/[0.10] bg-canvas font-mono text-x",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false- Raw forum",
+          "right": 655,
+          "width": 639,
+          "overflowPx": 243
+        },
+        {
+          "tag": "div",
+          "className": "flex items-center justify-between border-b border-white/[0.08] bg-surface px-4 p",
+          "text": "fix-dns-reset.ps1 · before / afterexecuted: false",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 242
+        },
+        {
+          "tag": "div",
+          "className": "divide-y divide-white/[0.06]",
+          "text": "- Raw forum snippet (no safety net)netsh int ip reset; ipcon",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 242
+        },
+        {
+          "tag": "div",
+          "className": "bg-red-500/[0.05] px-4 py-3 text-red-200",
+          "text": "- Raw forum snippet (no safety net)netsh int ip reset; ipcon",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 242
+        },
+        {
+          "tag": "div",
+          "className": "bg-emerald-500/[0.05] px-4 py-3 text-emerald-100",
+          "text": "+ TechAssist bundle (dry-run + rollback)param([switch]$Execu",
+          "right": 654,
+          "width": 637,
+          "overflowPx": 242
+        },
+        {
+          "tag": "span",
+          "className": "text-emerald-300",
+          "text": "executed: false",
+          "right": 638,
+          "width": 99,
+          "overflowPx": 226
+        },
+        {
+          "tag": "div",
+          "className": "text-[10px] uppercase tracking-wider text-red-400",
+          "text": "- Raw forum snippet (no safety net)",
+          "right": 638,
+          "width": 605,
+          "overflowPx": 226
+        },
+        {
+          "tag": "code",
+          "className": "mt-1 block break-all",
+          "text": "netsh int ip reset; ipconfig /flushdns; Remove-Item -Recurse",
+          "right": 638,
+          "width": 605,
+          "overflowPx": 226
+        }
+      ]
+    }
+  ]
+}

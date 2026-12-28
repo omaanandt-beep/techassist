@@ -36,53 +36,79 @@ export default function AskPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <Badge className="mb-2">Hybrid + ONNX bge-small-en-v1.5</Badge>
-      <h1 className="text-2xl font-semibold tracking-tight text-white">Ask TechAssist</h1>
-      <p className="mt-1 text-xs text-zinc-400">
-        Queries the local FastAPI retrieval endpoint at <code className="font-mono text-zinc-200">127.0.0.1:8000/api/ask</code>.
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+      <Badge className="mb-2 border-hairline-strong bg-accent text-accent-ink">
+        Hybrid + ONNX bge-small-en-v1.5
+      </Badge>
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
+        Ask TechAssist
+      </h1>
+      <p className="mt-1.5 text-sm text-ink-secondary">
+        Queries the local FastAPI retrieval endpoint at <code className="font-mono font-semibold text-ink">127.0.0.1:8000/api/ask</code>.
       </p>
 
-      <form onSubmit={submit} className="mt-5 flex gap-2">
+      <form onSubmit={submit} className="mt-5 flex flex-col gap-2 sm:flex-row">
+        <label htmlFor="ask-query-input" className="sr-only">
+          Question for TechAssist local knowledge base
+        </label>
         <input
+          id="ask-query-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="e.g. Wi-Fi connected but no internet, laptop overheating, git merge conflict..."
-          className="flex-1 rounded-lg border border-white/[0.08] bg-surface px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+          placeholder="e.g. Wi-Fi connected but no internet, git merge conflict..."
+          className="min-h-[44px] flex-1 rounded-sm border-2 border-hairline-strong bg-surface px-4 py-2.5 text-[16px] text-ink placeholder:text-ink-muted focus:border-accent-border focus:outline-none sm:text-sm"
         />
-        <Button type="submit" disabled={loading || !query.trim()}>
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        <Button type="submit" disabled={loading || !query.trim()} className="shrink-0">
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
           Ask
         </Button>
       </form>
 
       {error && (
-        <div className="mt-5 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/[0.08] p-4 text-xs text-amber-300">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error} Start the backend with <code className="font-mono">techassist serve</code> or use the Streamlit UI.</span>
+        <div className="mt-5 flex items-start gap-2.5 rounded-md border border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] p-4 text-sm text-[var(--verdict-caution-text)]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="wrap-anywhere">
+            {error} Start the backend with <code className="font-mono font-semibold">techassist serve</code>.
+          </span>
         </div>
       )}
 
       {!result && !loading && !error && (
-        <Card className="mt-6 py-10 text-center text-xs text-zinc-500">
+        <Card className="mt-6 py-10 text-center text-sm text-ink-muted">
           Ask any Windows, networking, cybersecurity, gaming, or developer question above.
         </Card>
       )}
 
-      {result && (
+      {loading && (
+        <Card className="mt-6 animate-pulse">
+          <div className="h-4 w-36 rounded bg-elevated" />
+          <div className="mt-3 h-3 w-full rounded bg-elevated" />
+          <div className="mt-2 h-3 w-2/3 rounded bg-elevated" />
+        </Card>
+      )}
+
+      {result && !loading && (
         <Card className="mt-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge className={result.matched ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" : "border-amber-500/30 bg-amber-500/10 text-amber-400"}>
+            <Badge
+              className={
+                result.matched
+                  ? "border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]"
+                  : "border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]"
+              }
+            >
               {result.matched ? `${Math.round(result.score * 100)}% ${result.confidence}` : "No high-confidence match"}
             </Badge>
-            <span className="font-mono text-[11px] text-zinc-500">
+            <span className="font-mono text-xs text-ink-muted">
               {result.response_time_ms.toFixed(1)} ms · {result.match_method}
             </span>
           </div>
           {result.question && (
-            <h2 className="mt-3 text-sm font-semibold text-white">{result.question}</h2>
+            <h2 className="mt-3 font-display text-base font-bold text-ink">{result.question}</h2>
           )}
-          <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-zinc-300">{result.answer}</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-secondary wrap-anywhere">
+            {result.answer}
+          </p>
         </Card>
       )}
     </div>

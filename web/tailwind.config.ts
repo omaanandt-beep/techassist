@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
@@ -13,12 +14,17 @@ const config: Config = {
         surface: "var(--surface)",
         elevated: "var(--elevated)",
         panel: "var(--panel)",
+        ink: "var(--text)",
+        "ink-secondary": "var(--text-secondary)",
+        "ink-muted": "var(--text-muted)",
         accent: "var(--accent)",
+        "accent-ink": "var(--accent-ink)",
+        "accent-soft": "var(--accent-soft)",
+        "accent-border": "var(--accent-border)",
+        "accent-text": "var(--accent-text)",
         hairline: "var(--border)",
-        "severity-safe": "#10B981",
-        "severity-admin": "#38BDF8",
-        "severity-caution": "#F59E0B",
-        "severity-dangerous": "#EF4444",
+        "hairline-subtle": "var(--border-subtle)",
+        "hairline-strong": "var(--border-strong)",
       },
       borderRadius: {
         sm: "var(--radius-sm)",
@@ -26,7 +32,8 @@ const config: Config = {
         lg: "var(--radius-lg)",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
       },
     },

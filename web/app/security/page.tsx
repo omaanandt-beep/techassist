@@ -37,12 +37,14 @@ const GUARANTEES = [
 
 export default function SecurityPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <Badge className="mb-3 border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-        Security & Read-Only Guarantee
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+      <Badge className="mb-3 border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]">
+        Security &amp; Read-Only Guarantee
       </Badge>
-      <h1 className="text-3xl font-semibold tracking-tight text-white">Designed to inspect, never to surprise.</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Designed to inspect, never to surprise.
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
         TechAssist treats every diagnostic action as untrusted until verified. No telemetry leaves your machine, no cloud LLM sees your logs, and no remediation script runs automatically.
       </p>
 
@@ -51,18 +53,18 @@ export default function SecurityPage() {
           const Icon = g.icon;
           return (
             <Card key={g.title}>
-              <Icon className="h-4 w-4 text-emerald-400" />
-              <h2 className="mt-3 text-sm font-semibold text-white">{g.title}</h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{g.detail}</p>
+              <Icon className="h-5 w-5 text-[var(--verdict-safe-text)]" aria-hidden="true" />
+              <h2 className="mt-3 font-display text-base font-bold text-ink">{g.title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary wrap-anywhere">{g.detail}</p>
             </Card>
           );
         })}
       </div>
 
       <Card className="mt-8">
-        <h2 className="text-sm font-semibold text-white">Minidump Privacy Scope</h2>
-        <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-          The Crash Time Machine minidump parser is intentionally restricted to reading header metadata only: the bugcheck code (`PAGEDU64` / `MDMP` ExceptionStream) and the loaded module filename list (`ModuleListStream`, type 4). It never parses process memory, stacks, or user heap contents, and caps file reads at 16 MB.
+        <h2 className="font-display text-lg font-bold text-ink">Minidump Privacy Scope</h2>
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+          The Crash Time Machine minidump parser is intentionally restricted to reading header metadata only: the bugcheck code (<code className="font-mono font-semibold text-ink">PAGEDU64</code> / <code className="font-mono font-semibold text-ink">MDMP</code> ExceptionStream) and the loaded module filename list (<code className="font-mono font-semibold text-ink">ModuleListStream</code>, type 4). It never parses process memory, stacks, or user heap contents, and caps file reads at 16 MB.
         </p>
       </Card>
     </div>
