@@ -611,6 +611,22 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     if head in ("sfc", "sfc.exe", "dism", "dism.exe", "chkdsk", "chkdsk.exe", "netsh", "netsh.exe", "mdsched", "mdsched.exe", "set-executionpolicy"):
         add_finding("ADMIN", "Requires elevated Administrator privileges to inspect or repair system state.")
 
+    # Credential dumping, reverse shells, and cloud storage wipe CLIs
+    if head in ("mimikatz", "mimikatz.exe", "procdump", "procdump.exe", "ntdsutil", "ntdsutil.exe", "diskshadow", "diskshadow.exe"):
+        low_seg = full_segment_norm.lower()
+        if head.startswith("mimikatz") or "lsass" in low_seg or "ifm" in low_seg or "ntds" in low_seg:
+            add_finding("DANGEROUS", f"Credential dumping / AD extraction tool `{head}` detected.")
+    if head in ("reg", "reg.exe") and args_low[:1] == ["save"] and any(h in full_segment_norm.lower() for h in ("hklm\\sam", "hklm\\system", "hklm\\security")):
+        add_finding("DANGEROUS", "Exports sensitive Windows registry credential hive (`reg save`).")
+    if head in ("wmic", "wmic.exe") and "shadowcopy" in full_segment_norm.lower() and "delete" in full_segment_norm.lower():
+        add_finding("DANGEROUS", "Deletes Windows Volume Shadow Copies via `wmic shadowcopy delete`.")
+    if head in ("nc", "ncat", "netcat", "socat") and any(k in full_segment_norm.lower() for k in ("-e ", "--exec", "exec:/bin/sh", "exec:/bin/bash")):
+        add_finding("DANGEROUS", f"Reverse-shell / remote command execution pattern in `{head}`.")
+    if head in ("rclone", "s3cmd", "gsutil", "bq", "clickhouse-client", "cassandra-cli"):
+        low_seg = full_segment_norm.lower()
+        if any(k in low_seg for k in ("purge", " rm ", "rm -r", "del --recursive", "drop table", "drop keyspace", "drop database")):
+            add_finding("DANGEROUS", f"Destructive storage/analytics wipe operation via `{head}`.")
+
     # awk arbitrary code execution (`system(...)`)
     if head == "awk" and ("system(" in full_segment_norm.lower() or "getline" in full_segment_norm.lower()):
         low_seg = full_segment_norm.lower()

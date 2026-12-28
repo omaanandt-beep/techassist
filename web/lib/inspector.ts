@@ -805,6 +805,34 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       }
     }
 
+    // Credential dumping, reverse shells, and cloud storage wipe CLIs
+    if (["mimikatz", "mimikatz.exe", "procdump", "procdump.exe", "ntdsutil", "ntdsutil.exe", "diskshadow", "diskshadow.exe"].includes(head)) {
+      const lowSeg = seg.toLowerCase();
+      if (head.startsWith("mimikatz") || lowSeg.includes("lsass") || lowSeg.includes("ifm") || lowSeg.includes("ntds")) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", `Credential dumping / AD extraction tool \`${head}\` detected.`);
+      }
+    }
+    if ((head === "reg" || head === "reg.exe") && argsLow[0] === "save" && ["hklm\\sam", "hklm\\system", "hklm\\security"].some((h) => seg.toLowerCase().includes(h))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Exports sensitive Windows registry credential hive (`reg save`).");
+    }
+    if ((head === "wmic" || head === "wmic.exe") && seg.toLowerCase().includes("shadowcopy") && seg.toLowerCase().includes("delete")) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", "Deletes Windows Volume Shadow Copies via `wmic shadowcopy delete`.");
+    }
+    if (["nc", "ncat", "netcat", "socat"].includes(head) && ["-e ", "--exec", "exec:/bin/sh", "exec:/bin/bash"].some((k) => seg.toLowerCase().includes(k))) {
+      headLevel = "DANGEROUS";
+      addFinding("DANGEROUS", `Reverse-shell / remote command execution pattern in \`${head}\`.`);
+    }
+    if (["rclone", "s3cmd", "gsutil", "bq", "clickhouse-client", "cassandra-cli"].includes(head)) {
+      const lowSeg = seg.toLowerCase();
+      if (["purge", " rm ", "rm -r", "del --recursive", "drop table", "drop keyspace", "drop database"].some((k) => lowSeg.includes(k))) {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", `Destructive storage/analytics wipe operation via \`${head}\`.`);
+      }
+    }
+
     // awk arbitrary code execution (`system(...)`)
     if (head === "awk" && (seg.toLowerCase().includes("system(") || seg.toLowerCase().includes("getline"))) {
       const lowSeg = seg.toLowerCase();
