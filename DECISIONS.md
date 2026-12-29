@@ -133,3 +133,10 @@
   - `holdout_v6_risky` (58): `43 D, 15 C`; `holdout_v6_benign` (60): `51 SAFE, 6 REVIEW, 3 ADMIN`.
   - `benign_ordinary_v2` (167): `167 SAFE (0.00% REVIEW)`; `benign_commands` (770): `744 SAFE, 21 REVIEW (2.73%), 5 ADMIN, 0.00% FP`.
 - **Honesty Note:** The honest headline metric on fresh unseen holdouts is **`15.5% → 5.1%` false-SAFE** (v6 blind vs v7 blind), with every frozen set published — never a universal zero-miss claim.
+
+
+## ADR-025: Declarative Capability Model & Metamorphic Invariant Suite (`v0.4.0`)
+- **Decision:** Introduced `rules/capabilities.json` (synced to `web/lib/generated/capabilities.json` and parity-guarded in `tests/test_inspector_parity.py`) separating **path sensitivity tiers** (`CRITICAL` vs ordinary `~/`/project files), **data-flow rules** (`SECRET_SOURCE -> NETWORK_SINK`), **build-dir `rm -rf` tiers** (`CAUTION`), **SSH tunnel tiers** (`CAUTION` without exec), **dotfile local-vs-network writes**, and **read-only subcommand allowlist**. Added `tests/test_metamorphic.py` to automatically test monotonicity across equivalent wrappers (`sudo`, `env`, `nohup`, `bash -c`, `sh -c`, `~`→`$HOME`, whitespace).
+- **Bug Caught by Metamorphic Testing:** Our first draft had `^(cp|mv)\b` anchored at start-of-line, so `sudo mv /home /home.bak`, `sudo mv ~/* /tmp/x`, and `sudo cp ~/.ssh/id_rsa /tmp/out` returned `ADMIN` instead of `DANGEROUS`. Fixed in both Python and TypeScript by stripping leading wrapper prefixes (`sudo`/`doas`/`env`/`nohup`/`command`) before target classification.
+- **Test Trade-off:** Updated `test_paste_guard_blob_analysis` in `tests/test_paste_guard_and_blast.py` because `rm -rf ./build` is now intentionally classified as **`CAUTION`** (conventional project build dir) per the v0.4.0 `rm` tier spec.
+- **Honesty Note on `holdout_v8`:** `holdout_v8_risky.txt` and `holdout_v8_benign.txt` were not present in `.user_uploaded/` or the workspace, so we did **not** fabricate or claim local `v8` scores. Only the reviewer-reported blind numbers (`3/77 = 3.9% + 1 ADMIN` on `v0.3.6`) are cited, clearly labeled.

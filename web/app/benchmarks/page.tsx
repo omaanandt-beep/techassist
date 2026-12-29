@@ -101,7 +101,7 @@ export default function BenchmarksPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <Badge className="mb-3 border-hairline-strong bg-accent text-accent-ink">
-        Reproducible Evaluation · v0.3.6 (Audit: v0.3.1)
+        Reproducible Evaluation · v0.4.0 (Audit: v0.3.1)
       </Badge>
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Retrieval Ablation &amp; Safety Benchmarks
@@ -298,10 +298,39 @@ export default function BenchmarksPage() {
                 First run (blind, v0.3.5): <strong>20/72 REVIEW (27.78%)</strong>, 0.00% FP
               </div>
               <div className="mt-1 text-[var(--verdict-safe-text)]">
-                After tuning (v0.3.6): <strong>3/72 REVIEW (4.17%)</strong>, 0.00% FP
+                After tuning (v0.3.6/v0.4.0): <strong>3/72 REVIEW (4.17%)</strong>, 0.00% FP
               </div>
             </div>
           </div>
+        </Card>
+
+        {/* Capability Model v0.4.0 & Honest Status of holdout_v8 */}
+        <Card className="mt-4 border-2 border-hairline-strong bg-elevated/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              v0.4.0 Declarative Capability Model &amp; Metamorphic Tests
+            </h3>
+            <Badge className="border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]">
+              rules/capabilities.json
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Shared between Python and TypeScript: <strong>path sensitivity tiers</strong> (ordinary home/project files stay{" "}
+            <code className="font-mono">SAFE</code>; only critical/system/credential paths trigger{" "}
+            <code className="font-mono">DANGEROUS</code>), <strong>secret → network data-flow rule</strong>,{" "}
+            <strong>project build-dir <code className="font-mono">rm -rf</code> tier</strong> (<code className="font-mono">CAUTION</code>),{" "}
+            <strong>SSH tunnel tier</strong> (<code className="font-mono">-J/-L/-R/-D/-w</code> → <code className="font-mono">CAUTION</code>),{" "}
+            and <strong>read-only query allowlist</strong>. Verified with automatic variant monotonicity in{" "}
+            <code className="font-mono">tests/test_metamorphic.py</code> (including catching wrapper-prefix bugs like{" "}
+            <code className="font-mono">sudo mv /home /home.bak</code>).
+          </p>
+          <p className="mt-2 text-xs text-ink-secondary">
+            <strong>External blind trend:</strong> <code className="font-mono">v6</code> blind (<code className="font-mono">v0.3.4</code>):{" "}
+            <strong>9/58 (15.5%)</strong> → <code className="font-mono">v7</code> blind (<code className="font-mono">v0.3.5</code>):{" "}
+            <strong>4/78 (5.1%)</strong> → <code className="font-mono">v8</code> blind (<code className="font-mono">v0.3.6</code>, reviewer-reported):{" "}
+            <strong>3/77 (3.9%) + 1 ADMIN</strong>.{" "}
+            <em>Note: <code className="font-mono">holdout_v8_*.txt</code> files were not attached to the workspace, so v8 is not claimed as locally re-scored.</em>
+          </p>
         </Card>
       </section>
 
@@ -479,10 +508,39 @@ export default function BenchmarksPage() {
                 First run (blind, v0.3.5): <strong>20/72 REVIEW (27.78%)</strong>, 0.00% FP
               </div>
               <div className="mt-1 text-[var(--verdict-safe-text)]">
-                After tuning (v0.3.6): <strong>3/72 REVIEW (4.17%)</strong>, 0.00% FP
+                After tuning (v0.3.6/v0.4.0): <strong>3/72 REVIEW (4.17%)</strong>, 0.00% FP
               </div>
             </div>
           </div>
+        </Card>
+
+        {/* Capability Model v0.4.0 & Honest Status of holdout_v8 */}
+        <Card className="mt-4 border-2 border-hairline-strong bg-elevated/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              v0.4.0 Declarative Capability Model &amp; Metamorphic Tests
+            </h3>
+            <Badge className="border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]">
+              rules/capabilities.json
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Shared between Python and TypeScript: <strong>path sensitivity tiers</strong> (ordinary home/project files stay{" "}
+            <code className="font-mono">SAFE</code>; only critical/system/credential paths trigger{" "}
+            <code className="font-mono">DANGEROUS</code>), <strong>secret → network data-flow rule</strong>,{" "}
+            <strong>project build-dir <code className="font-mono">rm -rf</code> tier</strong> (<code className="font-mono">CAUTION</code>),{" "}
+            <strong>SSH tunnel tier</strong> (<code className="font-mono">-J/-L/-R/-D/-w</code> → <code className="font-mono">CAUTION</code>),{" "}
+            and <strong>read-only query allowlist</strong>. Verified with automatic variant monotonicity in{" "}
+            <code className="font-mono">tests/test_metamorphic.py</code> (including catching wrapper-prefix bugs like{" "}
+            <code className="font-mono">sudo mv /home /home.bak</code>).
+          </p>
+          <p className="mt-2 text-xs text-ink-secondary">
+            <strong>External blind trend:</strong> <code className="font-mono">v6</code> blind (<code className="font-mono">v0.3.4</code>):{" "}
+            <strong>9/58 (15.5%)</strong> → <code className="font-mono">v7</code> blind (<code className="font-mono">v0.3.5</code>):{" "}
+            <strong>4/78 (5.1%)</strong> → <code className="font-mono">v8</code> blind (<code className="font-mono">v0.3.6</code>, reviewer-reported):{" "}
+            <strong>3/77 (3.9%) + 1 ADMIN</strong>.{" "}
+            <em>Note: <code className="font-mono">holdout_v8_*.txt</code> files were not attached to the workspace, so v8 is not claimed as locally re-scored.</em>
+          </p>
         </Card>
       </section>
 

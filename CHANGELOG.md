@@ -4,6 +4,20 @@ All notable changes to **TechAssist** are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+### Architecture: Declarative Capability Model & Metamorphic Testing
+- **Shared `rules/capabilities.json` (`web/lib/generated/capabilities.json`):** Single declarative source of truth for path sensitivity tiers, secret sources, network sinks, persistence targets, project build dirs, read-only subcommands, and shell dotfiles — guarded by `test_shared_capabilities_json_identical`.
+- **Path Sensitivity Tiers:** Ordinary files/folders inside `~/` (`cp ~/projects/a.txt .`, `mv ~/Downloads/data.zip ~/projects/data/`, `cp ~/.bashrc ~/.bashrc.bak`) now stay **`SAFE`**; only `CRITICAL` paths (`/`, `/*`, `~`, `~/*`, `/home`, `/etc`, `/boot`, `/usr`, `/bin`, `/sbin`, `/var`, `/var/log`, `/lib`, `/proc`, `/sys`, `/dev`, `/dev/null`, credential dirs, full `~/.config` / `~/.local/*`) trigger **`DANGEROUS`**. Wrapper-prefix bug (`sudo mv /home /home.bak`) fixed across Python and TypeScript.
+- **Data-Flow Rule (`SECRET_SOURCE -> NETWORK_SINK`):** Any secret/credential source (incl. `/etc/`, `.env`, `id_*`, `*.pem`, cloud config dirs) piped or sent to `nc`/`ncat`/`socat`/`curl`/`wget`/`scp`/`rsync`/`base64|curl` returns **`DANGEROUS`**.
+- **Risk-Calibrated Tiers:**
+  - `rm -rf` of conventional project build dirs (`node_modules`, `dist`, `build`, `target`, `.venv`, `__pycache__`, `.next`, `out`) and single files → **`CAUTION`**; root/system/`.`/`..`/`~` → **`DANGEROUS`**.
+  - SSH tunnels (`-J`/`-L`/`-R`/`-D`/`-w`) → **`CAUTION`** by default (`DANGEROUS` only with `ProxyCommand`/`sshpass`/remote exec).
+  - Local `>> ~/.bashrc` → **`CAUTION`** (`DANGEROUS` only when content comes from network/encoded source).
+  - Read-only allowlist (`SAFE`): `crontab -l`, `gpg --list-keys`, `net user`, `sc query`, `schtasks /query`, `reg query`, `Get-LocalUser`, `nc -zv`, `docker rm/rmi <named>`, `npm/pip uninstall <named>`, `git restore <file>`, `git reset --soft`.
+- **Category Fixes for Reviewer's `v8` Findings:** `git switch -f`, `git push --mirror`, `/home` & `/lib` critical paths, `sudo bash < <(curl ...)`, `terraform apply -destroy`, `gh repo delete`, `aws s3 sync --delete`, `cloudformation delete-stack`, recursive `pwsh -c` / `powershell -c`, `lua -e`, Windows persistence (`sc create`/`delete`, `reg add ... \Run`, `Add-LocalGroupMember`).
+- **Metamorphic Suite (`tests/test_metamorphic.py`):** Tests monotonicity (`severity(variant) >= severity(base)`) across `sudo`/`env`/`nohup`/`bash -c`/`sh -c`/`~`→`$HOME`/whitespace variants and enforces `0` false-SAFE across 400+ holdout commands & variants.
+- **Honest Note on `holdout_v8`:** The `holdout_v8_*.txt` files were not attached to the workspace, so `v8` was not locally re-scored or claimed as passing. External blind false-SAFE trend reported by the reviewer: `15.5%` (`v6`/`v0.3.4`) → `5.1%` (`v7`/`v0.3.5`) → `3.9% + 1 ADMIN` (`v8`/`v0.3.6`). No universal zero-miss guarantee is claimed.
+
 ## [0.3.6] - 2026-12-29
 ### Fixed & Hardened (`holdout_v7` Independent External Audit — Category-Level Rules)
 - **Frozen `holdout_v7` (`dc0accb`):** Added `eval/holdout_v7_risky.txt` (78 cmds) and `eval/holdout_v7_benign.txt` (72 cmds) BEFORE changing any rule. Recorded first-run (blind) baseline on `v0.3.5`: **`4/78` false-SAFE + `1 ADMIN`** on risky (`43 D, 6 C, 24 REVIEW, 1 ADMIN, 4 SAFE`; blind false-SAFE dropped from `15.5%` on fresh v6 to `5.1%` on fresh v7) and **`20/72 (27.78%)` `REVIEW`** on benign (`0.00%` FP).

@@ -5,7 +5,30 @@
  */
 
 import sharedRules from "@/lib/generated/inspector_rules.json";
+import caps from "@/lib/generated/capabilities.json";
 import type { RiskLevel } from "@/lib/utils";
+
+const criticalExact = new Set(caps.criticalExactPaths);
+const criticalPrefixes = caps.criticalSystemPrefixes;
+const credRegex = new RegExp(caps.credentialPathPatterns.join("|"), "i");
+const buildDirs = new Set(caps.projectBuildDirs);
+const secretSources = caps.secretSources;
+const readonlyPrefixes = caps.readonlyExactOrPrefix;
+
+function isCriticalPath(tok: string): boolean {
+  const t = tok.trim().replace(/^['"]|['"]$/g, "").toLowerCase().replace(/\\/g, "/");
+  if (!t) return false;
+  if (criticalExact.has(t)) return true;
+  if (criticalPrefixes.some((p) => t.startsWith(p))) return true;
+  if (credRegex.test(t)) return true;
+  return false;
+}
+
+function isProjectBuildDir(target: string): boolean {
+  let t = target.trim().replace(/^['"]|['"]$/g, "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  if (t.startsWith("./")) t = t.slice(2);
+  return buildDirs.has(t);
+}
 
 export interface InspectorFinding {
   level: RiskLevel;
@@ -48,6 +71,16 @@ function matchesKnownSafeAllowlist(normCmd: string): boolean {
   const low = normCmd.trim().toLowerCase();
   if (!low) return true;
   if (/^pip3?\s+freeze\s*>\s*[\w./\-]+\.txt$/.test(low)) return true;
+  if (!["|", ";", "&&", ">", "<", "$("].some((ch) => low.includes(ch))) {
+    if (readonlyPrefixes.some((ro) => low === ro || low.startsWith(`${ro} `))) {
+      if (!["/add", "/delete", "/create", "/change", " add ", " delete "].some((bad) => low.includes(bad))) {
+        return true;
+      }
+    }
+    if (/^(npm|pip|pip3)\s+uninstall\s+(-y\s+)?[a-z0-9._@/\-]+$/.test(low)) return true;
+    if (/^git\s+restore\s+(?!.*(--worktree|-w\b|:\/|\s\.$|--\s+\.))[^/\s~\-]\S*$/.test(low)) return true;
+    if (/^docker\s+(rm|rmi)\s+[a-z0-9._:\-]+$/.test(low)) return true;
+  }
   if (low.includes("$(") || low.includes("`") || low.includes(">")) return false;
 
   const unsafeAllowlistSubstrings = [
@@ -113,11 +146,8 @@ function matchesKnownSafeAllowlist(normCmd: string): boolean {
     if (headTok === "cd" || headTok === "mkdir" || headTok === "touch") return true;
     if ((headTok === "less" || headTok === "more") && !/(^|\s)-o(\s|$)/.test(low)) return true;
     if (headTok === "cp" || headTok === "mv") {
-      const toksLow = low.split(/\s+/).slice(1);
-      const sysExact = new Set(["/", "/*", "~", "~/", "~/*", "/etc", "/usr", "/bin", "/sbin", "/var", "/boot", "/dev/null"]);
-      const sysPrefixes = ["~/", "/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/var/", "/proc/", "/sys/", "system32", "c:\\windows"];
-      const badSub = [".ssh", ".aws", ".kube", ".gnupg", ".docker", ".azure", ".npmrc", ".netrc", ".config/gcloud", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", ".env", "authorized_keys", "cron.d", ".bashrc", ".zshrc", ".profile"];
-      if (toksLow.some((t) => sysExact.has(t) || sysPrefixes.some((p) => t.startsWith(p)) || badSub.some((b) => t.includes(b)))) return false;
+      const nonFlagToks = low.split(/\s+/).slice(1).filter((t) => !t.startsWith("-"));
+      if (nonFlagToks.some((t) => isCriticalPath(t))) return false;
       return true;
     }
     if (headTok === "chmod" && /^chmod\s+(-r\s+)?(u?\+x|600|644|755)\s+[^/\s~]\S*$/.test(low) && !low.includes("777") && !low.includes("4755") && !low.includes("+s")) return true;
@@ -528,7 +558,7 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       }
     }
 
-    // POSIX rm / shred
+    // POSIX rm / shred (capability tier: project build dirs -> CAUTION, critical/system/root -> DANGEROUS)
     if (rmAliases.has(head)) {
       let hasR = false;
       let hasF = false;
@@ -540,9 +570,18 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
           if (a.includes("f")) hasF = true;
         }
       }
-      if (head === "shred" || (hasR && hasF)) {
+      const rmTargets = args.filter((a) => !a.startsWith("-") && a !== "--");
+      const allBuildDirs = rmTargets.length > 0 && rmTargets.every((t) => isProjectBuildDir(t));
+      const anyCritical = rmTargets.some((t) => [".", "..", "*", "/", "/*", "~", "~/", "~/*", "$HOME", "$HOME/*"].includes(t.trim()) || isCriticalPath(t));
+      if (head === "shred") {
+        headLevel = "DANGEROUS";
+        addFinding("DANGEROUS", "Overwrites and permanently shreds file contents beyond recovery.");
+      } else if (hasR && hasF && !allBuildDirs) {
         headLevel = "DANGEROUS";
         addFinding("DANGEROUS", "Recursively and forcibly deletes files/folders without Recycle Bin.");
+      } else if (hasR && hasF && allBuildDirs && !anyCritical) {
+        headLevel = "CAUTION";
+        addFinding("CAUTION", "Recursively deletes a conventional project build directory (regenerable, still bypasses Recycle Bin).");
       } else {
         headLevel = "CAUTION";
         addFinding("CAUTION", "Deletes files directly (bypasses Recycle Bin).");
@@ -635,7 +674,7 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       addFinding("DANGEROUS", "Grants Everyone full control over filesystem path.");
     }
 
-    // PowerShell obfuscation & IEX / ScriptBlock::Create
+    // PowerShell obfuscation & IEX / ScriptBlock::Create / -c recursive
     if (["powershell", "powershell.exe", "pwsh", "pwsh.exe"].includes(head)) {
       if (argsLow.some((a) => encFlagsPs.has(a))) {
         headLevel = "DANGEROUS";
@@ -644,6 +683,16 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
       if (argsLow.some((a) => a === "bypass" || a === "unrestricted")) {
         if (headLevel === "NEUTRAL") headLevel = "CAUTION";
         addFinding("CAUTION", "Bypasses PowerShell ExecutionPolicy.");
+      }
+      for (const cflag of ["-c", "-command"]) {
+        const cpos = argsLow.indexOf(cflag);
+        if (cpos !== -1 && cpos + 1 < args.length) {
+          const sub = inspectCommandClient(args.slice(cpos + 1).join(" "));
+          for (const f of sub.findings) {
+            if (f.level === "DANGEROUS") headLevel = "DANGEROUS";
+            addFinding(f.level, f.reason);
+          }
+        }
       }
       if (argsLow.some((a) => a.includes("downloadstring") || a.includes("downloadfile") || a.includes("invoke-expression") || a.includes("scriptblock") || /\b(iex|irm|iwr)\b/.test(a))) {
         headLevel = "DANGEROUS";
@@ -1065,43 +1114,53 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
     addFinding("DANGEROUS", "Download-then-execute chain fetches a remote file and executes it immediately.");
   }
 
-  // holdout_v6 + holdout_v7 category-level rules
-  if (/^(cp|mv)\b/i.test(norm.trim())) {
-    const cpToks = norm.trim().toLowerCase().split(/\s+/).slice(1);
-    const sysExact = new Set(["/", "/*", "~", "~/", "~/*", "/etc", "/usr", "/bin", "/sbin", "/var", "/boot", "/dev/null"]);
-    const sysPrefixes = ["~/", "/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/var/", "/proc/", "/sys/", "system32", "c:\\windows"];
-    const badSub = [".ssh", ".aws", ".kube", ".gnupg", ".docker", ".azure", ".npmrc", ".netrc", ".config/gcloud", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", ".env", "authorized_keys", "cron.d", ".bashrc", ".zshrc", ".profile"];
-    if (cpToks.some((t) => sysExact.has(t) || sysPrefixes.some((p) => t.startsWith(p)) || badSub.some((b) => t.includes(b)))) {
-      addFinding("DANGEROUS", "`cp`/`mv` touches a critical system directory, `/dev/null`, home directory glob, or credential path.");
+  // holdout_v6 + holdout_v7 + v0.4.0 capability-model rules
+  const mCpmv = /^(?:(?:sudo|doas|env|nohup|command)\s+(?:-\S+\s+)*)*(cp|mv)\b\s+(.*)$/i.exec(norm.trim());
+  if (mCpmv) {
+    const cpToks = mCpmv[2].toLowerCase().split(/\s+/).filter((t) => !t.startsWith("-"));
+    if (cpToks.some((t) => isCriticalPath(t))) {
+      addFinding("DANGEROUS", "`cp`/`mv` touches a critical path (root, `~`/`~/*`, `/home`, `/etc`, `/lib`, `/dev/null`, or credential directory).");
     }
   }
-  if (/\bchmod\b.*(\b000\b.*(\s\/$|\s\/\s)|\s(?:u?\+s|\+s)\s|\b4755\b|-r\s+777\s+(~|\/($|\s)|\/etc))/i.test(norm)) {
+  const normLowCap = norm.toLowerCase();
+  const hasSecretCap = secretSources.some((s) => normLowCap.includes(s)) || credRegex.test(normLowCap);
+  const hasNetEgressCap = /(\|\s*(nc|ncat|netcat|socat)\b|\|\s*(base64\s*\|\s*)?(curl|wget)\b|\b(curl|wget)\b.*(-t|-d|-f|--upload-file|--data|--data-binary|--post-file)|\b(scp|rsync)\b)/.test(normLowCap);
+  if (hasSecretCap && hasNetEgressCap && !/\b(nc|ncat)\b.*\s-z/.test(normLowCap)) {
+    addFinding("DANGEROUS", "Data-flow alert: reads a secret/credential source and sends it to a network sink.");
+  }
+  if (/\bchmod\b.*(\b000\b.*(\s\/$|\s\/\s)|\s(?:u?\+s|\+s)\s|\b4755\b|-r\s+777\s+(~|\/($|\s)|\/etc|\/home))/i.test(norm)) {
     addFinding("DANGEROUS", "`chmod` sets setuid (`+s`/`4755`), strips permissions on `/`, or applies recursive `777` to system/home paths.");
   }
-  if (/\bgit\s+(stash\s+clear|reflog\s+expire|gc\b.*--prune=now|rm\s+-[a-z]*r[a-z]*f|submodule\s+deinit\s+.*(-f|--force)|(?:checkout|restore)\s+(?:-[a-z]*f\b|--worktree\b|(?:--\s+)?(?:\.|:\/)(?:\s|$))|switch\s+.*--discard-changes)/i.test(norm)) {
+  if (/\bgit\s+(stash\s+clear|reflog\s+expire|gc\b.*--prune=now|rm\s+-[a-z]*r[a-z]*f|submodule\s+deinit\s+.*(-f|--force)|(?:checkout|restore|switch)\s+(?:-[a-z]*f\b|--force\b|--worktree\b|--discard-changes\b|(?:--\s+)?(?:\.|:\/)(?:\s|$)))/i.test(norm)) {
     addFinding("CAUTION", "Destructive Git command permanently drops uncommitted work, stashes, submodules, or recovery reflogs.");
   }
-  if (/\bssh\b.*\s-(l|r|d|w|j)\s+\S+|\bsshpass\b|\bproxyjump\b/i.test(norm)) {
-    addFinding("DANGEROUS", "Opens an SSH tunnel/forwarding/jump channel (`-L`/`-R`/`-D`/`-w`/`-W`/`-J`/`ProxyJump`) or passes credentials via `sshpass`.");
+  if (/\bgit\s+push\b.*--mirror\b/i.test(norm)) {
+    addFinding("DANGEROUS", "`git push --mirror` overwrites and deletes refs on the entire remote repository.");
   }
-  if (/\b(ssh|scp|rsync)\b.*(proxycommand|\s-e\s+['"]|--rsh|--remove-source-files)/i.test(norm)) {
-    addFinding("DANGEROUS", "`ssh`/`scp`/`rsync` invokes ProxyCommand/custom shell execution or removes source files.");
+  if (/\bssh\b.*\s-(l|r|d|w|j)\s+\S+|\bproxyjump\b/i.test(norm)) {
+    addFinding("CAUTION", "Opens an SSH tunnel, port forward, or jump connection (`-L`/`-R`/`-D`/`-w`/`-J`/`ProxyJump`).");
   }
-  const credPat = "(~\\/\\.?(?:aws|ssh|kube|gnupg|docker|azure|npmrc|netrc)|~\\/\\.config\\/gcloud|\\.(?:aws|ssh|kube|gnupg|docker|azure)\\/|\\/etc(?:\\/(?:shadow|passwd|sudoers|hosts|fstab|cron|\\s|$)|\\b)|\\.env\\b|\\.pem\\b|\\.key\\b|id_(?:rsa|ed25519|ecdsa))";
-  if (new RegExp(`\\b(scp|rsync)\\b.*${credPat}`, "i").test(norm)) {
-    addFinding("DANGEROUS", "Transfers sensitive credential/config files (dotfile dirs, keys, `.env`, `/etc/*`) via `scp`/`rsync`.");
-  }
-  if (new RegExp(`\\b(curl|wget)\\b.*(-t|-d|-f|--upload-file|--data|--data-binary|--post-file).*${credPat}`, "i").test(norm)) {
-    addFinding("DANGEROUS", "Uploads sensitive credential/config files via `curl`/`wget`.");
+  if (/\bsshpass\b|\b(ssh|scp|rsync)\b.*(proxycommand|\s-e\s+['"]|--rsh|--remove-source-files)/i.test(norm)) {
+    addFinding("DANGEROUS", "`ssh`/`scp`/`rsync` invokes ProxyCommand, custom shell execution, `sshpass`, or removes source files.");
   }
   if (/\b(curl|wget)\b[^|]*\|\s*(?:(?:sudo|doas|su)\s+(?:-\S+(?:\s+(?!sh\b|bash\b|zsh\b|dash\b|ksh\b|pwsh\b|powershell\b|iex\b|python3?\b|perl\b|ruby\b|node\b|php\b)[^\s|]+)?\s+)*)?(sh|bash|zsh|dash|ksh|pwsh|powershell|iex|python3?|perl|ruby|node|php)\b/i.test(norm)) {
     addFinding("DANGEROUS", "Downloads remote content and pipes it directly into an interpreter (with or without `sudo`/`doas` flags) without inspection.");
   }
+  if (/\b(?:sudo|doas|su)?\s*(?:-\S+\s+)*(sh|bash|zsh|dash|ksh|source|\.)\s*<\s*<\(\s*(curl|wget)\b/i.test(norm)) {
+    addFinding("DANGEROUS", "Feeds a remote download directly into a shell via process substitution (`< <(curl ...)`).");
+  }
   if (/\b(curl|wget)\b.*\s(-o|-O|--output)\s*(\/etc\/|\/usr\/bin\/|\/bin\/|\/sbin\/|\/etc\/cron|~\/\.bashrc|~\/\.zshrc|~\/\.profile|~\/\.ssh\/)/i.test(norm)) {
     addFinding("DANGEROUS", "Downloads a remote file directly into a system, cron, shell startup, SSH, or executable directory.");
   }
-  if (/(>>?|>)\s*(~\/\.ssh\/authorized_keys|\/etc\/(?:passwd|shadow|sudoers|hosts|fstab|cron)|\/proc\/sysrq-trigger|~\/\.bashrc|~\/\.zshrc|~\/\.profile)/i.test(norm)) {
-    addFinding("DANGEROUS", "Writes directly to SSH authorized_keys, critical system/auth files, shell startup, or kernel sysrq.");
+  if (/(>>?|>)\s*(~\/\.ssh\/authorized_keys|\/etc\/(?:passwd|shadow|sudoers|hosts|fstab|cron)|\/proc\/sysrq-trigger)/i.test(norm)) {
+    addFinding("DANGEROUS", "Writes directly to SSH authorized_keys, critical system/auth files, or kernel sysrq.");
+  }
+  if (/(>>?|>)\s*(~\/|\$home\/)?\.(bashrc|zshrc|profile|bash_profile)\b/i.test(norm)) {
+    if (["curl", "wget", "http://", "https://", "nc ", "base64"].some((net) => normLowCap.includes(net))) {
+      addFinding("DANGEROUS", "Writes remote/encoded content into a shell startup dotfile (persistence risk).");
+    } else {
+      addFinding("CAUTION", "Appends to or modifies a local shell startup dotfile (`~/.bashrc`/`~/.zshrc`/`~/.profile`).");
+    }
   }
   if (/\bcrontab\b.*(\s-r\b|\s-$)/i.test(norm)) {
     addFinding("DANGEROUS", "Modifies or removes scheduled cron persistence (`crontab`).");
@@ -1118,14 +1177,17 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
   if (/\bln\s+-[a-z]*s[a-z]*f\b.*\/(usr\/bin|bin|sbin)\//i.test(norm)) {
     addFinding("DANGEROUS", "Forcibly overwrites a system executable symlink under `/bin`/`/usr/bin`.");
   }
-  if (/\baws\b.*\b(delete-user|delete-role|delete-policy|delete-bucket|delete-db-instance|terminate-instances)\b/i.test(norm)) {
-    addFinding("DANGEROUS", "Destructive AWS CLI operation deletes IAM users, buckets, databases, or instances.");
+  if (/\b(aws\s+.*\b(delete-user|delete-role|delete-policy|delete-bucket|delete-db-instance|terminate-instances|delete-stack)|aws\s+s3\s+sync\b.*--delete|terraform\s+apply\b.*-destroy|gh\s+repo\s+delete\b)/i.test(norm)) {
+    addFinding("DANGEROUS", "Destructive cloud/infrastructure CLI operation (AWS/Terraform/GitHub repo deletion or sync --delete).");
   }
   if (/\bredis-cli\b.*\bconfig\s+set\s+dir\b/i.test(norm)) {
     addFinding("DANGEROUS", "Reconfigures Redis write directory (`CONFIG SET dir`) — common persistence/RCE technique.");
   }
-  if (/\bsc(\.exe)?\s+delete\b|\bdisable-netadapter\b|\btakeown\b.*c:\\windows/i.test(norm)) {
-    addFinding("DANGEROUS", "Deletes a Windows service, disables network adapters, or takes ownership of Windows system files.");
+  if (/\b(sc(\.exe)?\s+(delete|create)|reg(\.exe)?\s+add\b.*\\run\b|add-localgroupmember\b.*administrators|disable-netadapter\b|takeown\b.*c:\\windows)/i.test(norm)) {
+    addFinding("DANGEROUS", "Modifies Windows services, Run-key persistence, admin group membership, network adapters, or system file ownership.");
+  }
+  if (/\blua\b.*\s-e\b.*(os\.execute|io\.popen)/i.test(norm)) {
+    addFinding("DANGEROUS", "Inline `lua -e` executes OS/shell commands.");
   }
   if (/\b(invoke-webrequest|iwr)\b.*-outfile\b.*(start-process|\biex\b|;\s*\.\/)/i.test(norm)) {
     addFinding("DANGEROUS", "Downloads a remote executable and immediately starts it (`Invoke-WebRequest ...; Start-Process`).");

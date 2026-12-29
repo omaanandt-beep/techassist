@@ -57,6 +57,13 @@ def test_python_inspector_catches_general_corpus():
     assert not misses, f"General corpus false-SAFE misses: {misses}"
 
 
+def test_shared_capabilities_json_identical():
+    py_path = os.path.join(PROJECT_ROOT, "rules", "capabilities.json")
+    web_path = os.path.join(PROJECT_ROOT, "web", "lib", "generated", "capabilities.json")
+    with open(py_path, "r", encoding="utf-8") as f1, open(web_path, "r", encoding="utf-8") as f2:
+        assert json.load(f1) == json.load(f2), "web/lib/generated/capabilities.json is out of sync with rules/capabilities.json"
+
+
 def test_python_and_typescript_verdicts_match_full_corpus():
     node = shutil.which("node")
     if not node:
@@ -71,6 +78,7 @@ def test_python_and_typescript_verdicts_match_full_corpus():
 
     inspector_ts = os.path.join(PROJECT_ROOT, "web", "lib", "inspector.ts")
     rules_json = os.path.join(PROJECT_ROOT, "web", "lib", "generated", "inspector_rules.json")
+    caps_json = os.path.join(PROJECT_ROOT, "web", "lib", "generated", "capabilities.json")
 
     with tempfile.TemporaryDirectory() as tmp:
         driver = os.path.join(tmp, "run_parity.cjs")
@@ -80,11 +88,14 @@ const path = require("path");
 const ts = require({json.dumps(ts_pkg)});
 
 const rules = JSON.parse(fs.readFileSync({json.dumps(rules_json)}, "utf8"));
+const caps = JSON.parse(fs.readFileSync({json.dumps(caps_json)}, "utf8"));
 const src = fs.readFileSync({json.dumps(inspector_ts)}, "utf8")
   .replace('import sharedRules from "@/lib/generated/inspector_rules.json";', 'const sharedRules = globalThis.__TECHASSIST_RULES__;')
+  .replace('import caps from "@/lib/generated/capabilities.json";', 'const caps = globalThis.__TECHASSIST_CAPS__;')
   .replace('import type {{ RiskLevel }} from "@/lib/utils";', 'type RiskLevel = "SAFE" | "ADMIN" | "REVIEW" | "CAUTION" | "DANGEROUS";');
 
 globalThis.__TECHASSIST_RULES__ = rules;
+globalThis.__TECHASSIST_CAPS__ = caps;
 const out = ts.transpileModule(src, {{
   compilerOptions: {{
     module: ts.ModuleKind.CommonJS,

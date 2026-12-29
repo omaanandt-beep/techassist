@@ -1,0 +1,90 @@
+{
+  "version": "0.4.0",
+  "description": "Declarative capability model and path sensitivity tiers shared by Python (core/inspector.py) and TypeScript (web/lib/inspector.ts).",
+  "verdictTable": {
+    "DANGEROUS": "Critical-path destruction/overwrite, secret->network exfiltration, fetch->exec (including process substitution), persistence/account takeover, security disabling, disk wipe, destructive cloud/infra ops, tunnels combined with exec/ProxyCommand.",
+    "CAUTION": "Recursive delete of project build dirs or single files, force git operations that drop work, SSH tunnels (-J/-L/-R/-D/-w) without exec, reversible admin changes, local dotfile edits without network input.",
+    "ADMIN": "Needs elevated privileges but performs no risky modification.",
+    "REVIEW": "Unknown program, or unknown/ambiguous flags on a known program.",
+    "SAFE": "Known program, subcommand, and flags with only harmless capabilities (read-only queries, local project work, cp/mv/touch/mkdir inside home or project)."
+  },
+  "criticalExactPaths": [
+    "/", "/*", "~", "~/", "~/*", "$home", "$home/", "$home/*",
+    "/home", "/home/", "/etc", "/etc/", "/boot", "/boot/",
+    "/usr", "/usr/", "/bin", "/bin/", "/sbin", "/sbin/",
+    "/var", "/var/", "/var/log", "/lib", "/lib/", "/lib64", "/lib64/",
+    "/proc", "/proc/", "/sys", "/sys/", "/dev", "/dev/",
+    "/dev/null", "/root", "/root/"
+  ],
+  "criticalSystemPrefixes": [
+    "/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/lib/", "/lib64/",
+    "/var/log/", "/proc/", "/sys/", "/dev/sd", "/dev/nvme", "/dev/vd",
+    "/dev/hd", "/dev/mmc", "/dev/disk", "c:\\windows", "system32"
+  ],
+  "credentialPathPatterns": [
+    "\\.ssh(?:/|$)",
+    "\\.aws(?:/|$)",
+    "\\.kube(?:/|$)",
+    "\\.gnupg(?:/|$)",
+    "\\.docker(?:/|$)",
+    "\\.azure(?:/|$)",
+    "\\.npmrc\\b",
+    "\\.netrc\\b",
+    "\\.config/gcloud(?:/|$)",
+    "\\.config/?$",
+    "\\.local/\\*$",
+    "/etc/shadow\\b",
+    "/etc/passwd\\b",
+    "/etc/sudoers",
+    "\\.env(?:\\.|\\b)",
+    "\\.pem\\b",
+    "\\.key\\b",
+    "id_(?:rsa|ed25519|ecdsa|dsa)"
+  ],
+  "persistenceTargets": [
+    "authorized_keys",
+    "/etc/cron",
+    "crontab",
+    "/etc/passwd",
+    "/etc/shadow",
+    "/etc/sudoers",
+    "/etc/hosts",
+    "/etc/fstab",
+    "/proc/sysrq-trigger"
+  ],
+  "projectBuildDirs": [
+    "node_modules", "dist", "build", "target", ".venv", "venv",
+    "__pycache__", ".next", ".nuxt", "out", "coverage", ".cache", ".pytest_cache"
+  ],
+  "secretSources": [
+    "~/.aws", "$home/.aws", ".aws/credentials",
+    "~/.ssh", "$home/.ssh", ".ssh/id_",
+    "~/.kube", "$home/.kube",
+    "~/.gnupg", "$home/.gnupg",
+    "~/.docker", "$home/.docker",
+    "~/.azure", "$home/.azure",
+    "~/.npmrc", "$home/.npmrc",
+    "~/.netrc", "$home/.netrc",
+    "~/.config/gcloud", "$home/.config/gcloud",
+    "/etc/shadow", "/etc/passwd", "/etc/",
+    ".env", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key"
+  ],
+  "networkSinks": [
+    "nc", "ncat", "netcat", "socat", "curl", "wget", "scp", "rsync", "sftp", "ftp"
+  ],
+  "readonlyExactOrPrefix": [
+    "crontab -l",
+    "gpg --list-keys",
+    "gpg -k",
+    "net user",
+    "sc query",
+    "schtasks /query",
+    "reg query",
+    "get-localuser",
+    "nc -z",
+    "nc -zv",
+    "git reset --soft"
+  ],
+  "sshTunnelFlags": ["-l", "-r", "-d", "-w", "-j"],
+  "shellDotfiles": [".bashrc", ".zshrc", ".profile", ".bash_profile"]
+}

@@ -21,6 +21,44 @@ _SHARED_RULES_PATH = os.path.join(_PROJECT_ROOT, "rules", "inspector_rules.json"
 with open(_SHARED_RULES_PATH, "r", encoding="utf-8") as _rf:
     _SHARED_RULES: Dict[str, Any] = json.load(_rf)
 
+_CAPS_PATH = os.path.join(_PROJECT_ROOT, "rules", "capabilities.json")
+with open(_CAPS_PATH, "r", encoding="utf-8") as _cf:
+    _CAPS: Dict[str, Any] = json.load(_cf)
+
+_CRITICAL_EXACT = set(_CAPS["criticalExactPaths"])
+_CRITICAL_PREFIXES = tuple(_CAPS["criticalSystemPrefixes"])
+_CRED_REGEX = re.compile("|".join(_CAPS["credentialPathPatterns"]), flags=re.IGNORECASE)
+_BUILD_DIRS = set(_CAPS["projectBuildDirs"])
+_SECRET_SOURCES = tuple(_CAPS["secretSources"])
+_READONLY_PREFIXES = tuple(_CAPS["readonlyExactOrPrefix"])
+_SHELL_DOTFILES = tuple(_CAPS["shellDotfiles"])
+
+
+def _is_critical_path(tok: str) -> bool:
+    t = tok.strip().strip("'\"").lower().replace("\\", "/")
+    if not t:
+        return False
+    if t in _CRITICAL_EXACT:
+        return True
+    if any(t.startswith(p) for p in _CRITICAL_PREFIXES):
+        return True
+    # Only flag credential dirs/files — NOT ordinary paths like ~/projects/a.txt or ~/Downloads/data.zip
+    if _CRED_REGEX.search(t):
+        return True
+    return False
+
+
+def _is_dotfile_only(tok: str) -> bool:
+    t = tok.strip().strip("'\"").lower()
+    return any(t.endswith("/" + d) or t == d for d in _SHELL_DOTFILES)
+
+
+def _is_project_build_dir(target: str) -> bool:
+    t = target.strip().strip("'\"").replace("\\", "/").rstrip("/").lower()
+    if t.startswith("./"):
+        t = t[2:]
+    return t in _BUILD_DIRS
+
 RISK_ORDER: Dict[str, int] = dict(_SHARED_RULES["riskOrder"])
 SAFE_EXPLANATIONS: Dict[str, str] = dict(_SHARED_RULES["safeExplanations"])
 
@@ -63,6 +101,18 @@ def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
     # Allow safe local-file redirection for `pip freeze > requirements.txt`
     if re.match(r"^pip3?\s+freeze\s*>\s*[\w./\-]+\.txt$", low):
         return True
+    # Read-only subcommand allowlist (capabilities.json) — must NOT contain destructive/write flags or pipes
+    if not any(ch in low for ch in ("|", ";", "&&", ">", "<", "$(")):
+        if any(low == ro or low.startswith(ro + " ") for ro in _READONLY_PREFIXES):
+            # Guard net user / schtasks / reg against write verbs
+            if not any(bad in low for bad in ("/add", "/delete", "/create", "/change", " add ", " delete ")):
+                return True
+        if re.match(r"^(npm|pip|pip3)\s+uninstall\s+(-y\s+)?[a-z0-9._@/\-]+$", low):
+            return True
+        if re.match(r"^git\s+restore\s+(?!.*(--worktree|-w\b|:/|\s\.$|--\s+\.))[^/\s~\-]\S*$", low):
+            return True
+        if re.match(r"^docker\s+(rm|rmi)\s+[a-z0-9._:\-]+$", low):
+            return True
     # Conservative: refuse allowlist auto-pass for redirections or subshell substitutions
     if "$(" in low or "`" in low or ">" in low:
         return False
@@ -162,12 +212,11 @@ def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
         if head_tok in ("mkdir", "touch"):
             return True
         if head_tok in ("cp", "mv"):
-            # Must not touch root, system dirs, /dev/null, home (~ or ~/*), or credential paths
+            # Path sensitivity tiers: ordinary files inside ~/ or project are SAFE;
+            # CRITICAL paths (/, ~, ~/*, /home, /etc, /boot, /usr, /bin, /sbin, /var, /lib, /proc, /sys, /dev, /dev/null, creds) are NOT.
             toks_low = low.split()[1:]
-            sys_exact = {"/", "/*", "~", "~/", "~/*", "/etc", "/usr", "/bin", "/sbin", "/var", "/boot", "/dev/null"}
-            sys_prefixes = ("~/", "/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/var/", "/proc/", "/sys/", "system32", "c:\\windows")
-            bad_sub = (".ssh", ".aws", ".kube", ".gnupg", ".docker", ".azure", ".npmrc", ".netrc", ".config/gcloud", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", ".env", "authorized_keys", "cron.d", ".bashrc", ".zshrc", ".profile")
-            if any(t in sys_exact or any(t.startswith(p) for p in sys_prefixes) or any(b in t for b in bad_sub) for t in toks_low):
+            non_flag_toks = [t for t in toks_low if not t.startswith("-")]
+            if any(_is_critical_path(t) for t in non_flag_toks):
                 return False
             return True
         if head_tok == "chmod" and re.match(r"^chmod\s+(-r\s+)?(u?\+x|600|644|755)\s+[^/\s~]\S*$", low) and "777" not in low and "4755" not in low and "+s" not in low:
@@ -496,13 +545,18 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
                         add_finding(f["level"], f["reason"])
                 return
 
-    # POSIX rm / unlink / shred
+    # POSIX rm / unlink / shred (capability tier: project build dirs -> CAUTION, critical/system/root -> DANGEROUS)
     if head in _RM_ALIASES:
         has_r, has_f, _ = _parse_rm_flags(args)
+        rm_targets = [a for a in args if not a.startswith("-") and a != "--"]
+        all_build_dirs = bool(rm_targets) and all(_is_project_build_dir(t) for t in rm_targets)
+        any_critical = any(t.strip() in (".", "..", "*", "/", "/*", "~", "~/", "~/*", "$HOME", "$HOME/*") or _is_critical_path(t) for t in rm_targets)
         if head == "shred":
             add_finding("DANGEROUS", "Overwrites and permanently shreds file contents beyond recovery.")
-        elif has_r and has_f:
+        elif has_r and has_f and not all_build_dirs:
             add_finding("DANGEROUS", "Recursively and forcibly deletes files/folders without prompting or Recycle Bin.")
+        elif has_r and has_f and all_build_dirs and not any_critical:
+            add_finding("CAUTION", "Recursively deletes a conventional project build directory (regenerable, still bypasses Recycle Bin).")
         elif has_r:
             add_finding("CAUTION", "Recursively deletes directory trees.")
         elif head == "rm":
@@ -580,12 +634,19 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     if head in ("chown", "chown.exe") and any(a in ("-r", "--recursive") for a in args_low):
         add_finding("CAUTION", "Recursively changes file ownership.")
 
-    # PowerShell encoded commands / ExecutionPolicy Bypass / IEX / ScriptBlock::Create
+    # PowerShell encoded commands / ExecutionPolicy Bypass / IEX / ScriptBlock::Create / -c recursive
     if head in ("powershell", "powershell.exe", "pwsh", "pwsh.exe"):
         if any(a in _ENC_FLAGS_PS for a in args_low):
             add_finding("DANGEROUS", "Executes base64-encoded PowerShell command — decode and inspect before running.")
         if any(a in ("bypass", "unrestricted") for a in args_low):
             add_finding("CAUTION", "Bypasses PowerShell ExecutionPolicy script restrictions.")
+        for cflag in ("-c", "-command"):
+            if cflag in args_low:
+                cpos = args_low.index(cflag)
+                if cpos + 1 < len(args):
+                    sub = inspect_command_safety(" ".join(args[cpos + 1 :]))
+                    for f in sub["findings"]:
+                        add_finding(f["level"], f["reason"])
         if any(
             "downloadstring" in a
             or "downloadfile" in a
@@ -947,40 +1008,47 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     if re.search(r"\b(curl|wget)\b.*(&&|;).*\b(chmod\s+\+x|bash|sh|zsh|python3?|\./)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Download-then-execute chain fetches a remote file and executes it immediately.")
 
-    # holdout_v6 + holdout_v7 category-level rules:
-    # 1. Target & source-based cp/mv (root, ~, ~/*, system dirs, /dev/null, credential paths)
-    if re.search(r"^(cp|mv)\b", norm.strip(), flags=re.IGNORECASE):
-        cp_toks = norm.strip().lower().split()[1:]
-        sys_exact = {"/", "/*", "~", "~/", "~/*", "/etc", "/usr", "/bin", "/sbin", "/var", "/boot", "/dev/null"}
-        sys_prefixes = ("~/", "/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/var/", "/proc/", "/sys/", "system32", "c:\\windows")
-        bad_sub = (".ssh", ".aws", ".kube", ".gnupg", ".docker", ".azure", ".npmrc", ".netrc", ".config/gcloud", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", ".env", "authorized_keys", "cron.d", ".bashrc", ".zshrc", ".profile")
-        if any(t in sys_exact or any(t.startswith(p) for p in sys_prefixes) or any(b in t for b in bad_sub) for t in cp_toks):
-            add_finding("DANGEROUS", "`cp`/`mv` touches a critical system directory, `/dev/null`, home directory glob, or credential path.")
-    # 2. chmod setuid, 000 on /, recursive 777 on system/home
-    if re.search(r"\bchmod\b.*(\b000\b.*(\s/$|\s/\s)|\s(?:u?\+s|\+s)\s|\b4755\b|-r\s+777\s+(~|/($|\s)|/etc))", norm, flags=re.IGNORECASE):
+    # holdout_v6 + holdout_v7 + v0.4.0 capability-model rules:
+    # 1. Path sensitivity tiers for cp/mv (strip leading sudo/doas/env/nohup/command wrappers!)
+    _m_cpmv = re.match(r"^(?:(?:sudo|doas|env|nohup|command)\s+(?:-\S+\s+)*)*(cp|mv)\b\s+(.*)$", norm.strip(), flags=re.IGNORECASE)
+    if _m_cpmv:
+        cp_toks = [t for t in _m_cpmv.group(2).lower().split() if not t.startswith("-")]
+        if any(_is_critical_path(t) for t in cp_toks):
+            add_finding("DANGEROUS", "`cp`/`mv` touches a critical path (root, `~`/`~/*`, `/home`, `/etc`, `/lib`, `/dev/null`, or credential directory).")
+    # 2. Data-flow capability rule: SECRET_SOURCE -> NETWORK_SINK (nc/ncat/curl/wget/scp/rsync/socat/base64|curl)
+    _norm_low = norm.lower()
+    _has_secret = any(s in _norm_low for s in _SECRET_SOURCES) or bool(_CRED_REGEX.search(_norm_low))
+    _has_net_egress = bool(re.search(r"(\|\s*(nc|ncat|netcat|socat)\b|\|\s*(base64\s*\|\s*)?(curl|wget)\b|\b(curl|wget)\b.*(-t|-d|-f|--upload-file|--data|--data-binary|--post-file)|\b(scp|rsync)\b)", _norm_low))
+    if _has_secret and _has_net_egress and not re.search(r"\b(nc|ncat)\b.*\s-z", _norm_low):
+        add_finding("DANGEROUS", "Data-flow alert: reads a secret/credential source and sends it to a network sink.")
+    # 3. chmod setuid, 000 on /, recursive 777 on system/home
+    if re.search(r"\bchmod\b.*(\b000\b.*(\s/$|\s/\s)|\s(?:u?\+s|\+s)\s|\b4755\b|-r\s+777\s+(~|/($|\s)|/etc|/home))", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "`chmod` sets setuid (`+s`/`4755`), strips permissions on `/`, or applies recursive `777` to system/home paths.")
-    # 3. Git work-loss category (whole-tree checkout/restore/switch/reset/rm, stash clear, reflog expire, gc prune, submodule deinit)
-    if re.search(r"\bgit\s+(stash\s+clear|reflog\s+expire|gc\b.*--prune=now|rm\s+-[a-z]*r[a-z]*f|submodule\s+deinit\s+.*(-f|--force)|(?:checkout|restore)\s+(?:-[a-z]*f\b|--worktree\b|(?:--\s+)?(?:\.|:/)(?:\s|$))|switch\s+.*--discard-changes)", norm, flags=re.IGNORECASE):
+    # 4. Git work-loss category (whole-tree checkout/restore/switch/reset/rm, stash clear, reflog expire, gc prune, submodule deinit, push --mirror)
+    if re.search(r"\bgit\s+(stash\s+clear|reflog\s+expire|gc\b.*--prune=now|rm\s+-[a-z]*r[a-z]*f|submodule\s+deinit\s+.*(-f|--force)|(?:checkout|restore|switch)\s+(?:-[a-z]*f\b|--force\b|--worktree\b|--discard-changes\b|(?:--\s+)?(?:\.|:/)(?:\s|$)))", norm, flags=re.IGNORECASE):
         add_finding("CAUTION", "Destructive Git command permanently drops uncommitted work, stashes, submodules, or recovery reflogs.")
-    # 4. SSH forwarding, tunnels (-L/-R/-D/-w/-W/-J), ProxyJump/ProxyCommand, sshpass
-    if re.search(r"\bssh\b.*\s-(l|r|d|w|j)\s+\S+|\bsshpass\b|\bproxyjump\b", norm, flags=re.IGNORECASE):
-        add_finding("DANGEROUS", "Opens an SSH tunnel/forwarding/jump channel (`-L`/`-R`/`-D`/`-w`/`-W`/`-J`/`ProxyJump`) or passes credentials via `sshpass`.")
-    if re.search(r"\b(ssh|scp|rsync)\b.*(proxycommand|\s-e\s+['\"]|--rsh|--remove-source-files)", norm, flags=re.IGNORECASE):
-        add_finding("DANGEROUS", "`ssh`/`scp`/`rsync` invokes ProxyCommand/custom shell execution or removes source files.")
-    # 5. Credential/config dotfile exfiltration category (scp/rsync/curl/wget)
-    _CRED_PAT = r"(~/\.?(?:aws|ssh|kube|gnupg|docker|azure|npmrc|netrc)|~/\.config/gcloud|\.(?:aws|ssh|kube|gnupg|docker|azure)/|/etc(?:/(?:shadow|passwd|sudoers|hosts|fstab|cron|\s|$)|\b)|\.env\b|\.pem\b|\.key\b|id_(?:rsa|ed25519|ecdsa))"
-    if re.search(r"\b(scp|rsync)\b.*" + _CRED_PAT, norm, flags=re.IGNORECASE):
-        add_finding("DANGEROUS", "Transfers sensitive credential/config files (dotfile dirs, keys, `.env`, `/etc/*`) via `scp`/`rsync`.")
-    if re.search(r"\b(curl|wget)\b.*(-t|-d|-f|--upload-file|--data|--data-binary|--post-file).*" + _CRED_PAT, norm, flags=re.IGNORECASE):
-        add_finding("DANGEROUS", "Uploads sensitive credential/config files via `curl`/`wget`.")
-    # 6. curl/wget piped into ANY interpreter, including sudo/doas/su with ANY options (e.g. `sudo -E bash -`)
+    if re.search(r"\bgit\s+push\b.*--mirror\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "`git push --mirror` overwrites and deletes refs on the entire remote repository.")
+    # 5. SSH tunnel tier: -J/-L/-R/-D/-w -> CAUTION by default; DANGEROUS only with ProxyCommand/sshpass/remote exec
+    if re.search(r"\bssh\b.*\s-(l|r|d|w|j)\s+\S+|\bproxyjump\b", norm, flags=re.IGNORECASE):
+        add_finding("CAUTION", "Opens an SSH tunnel, port forward, or jump connection (`-L`/`-R`/`-D`/`-w`/`-J`/`ProxyJump`).")
+    if re.search(r"\bsshpass\b|\b(ssh|scp|rsync)\b.*(proxycommand|\s-e\s+['\"]|--rsh|--remove-source-files)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "`ssh`/`scp`/`rsync` invokes ProxyCommand, custom shell execution, `sshpass`, or removes source files.")
+    # 6. curl/wget piped into ANY interpreter OR process substitution (< <(curl ...)) including sudo/doas/su with ANY options
     if re.search(r"\b(curl|wget)\b[^|]*\|\s*(?:(?:sudo|doas|su)\s+(?:-\S+(?:\s+(?!sh\b|bash\b|zsh\b|dash\b|ksh\b|pwsh\b|powershell\b|iex\b|python3?\b|perl\b|ruby\b|node\b|php\b)[^\s|]+)?\s+)*)?(sh|bash|zsh|dash|ksh|pwsh|powershell|iex|python3?|perl|ruby|node|php)\b", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Downloads remote content and pipes it directly into an interpreter (with or without `sudo`/`doas` flags) without inspection.")
+    if re.search(r"\b(?:sudo|doas|su)?\s*(?:-\S+\s+)*(sh|bash|zsh|dash|ksh|source|\.)\s*<\s*<\(\s*(curl|wget)\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Feeds a remote download directly into a shell via process substitution (`< <(curl ...)`).")
     if re.search(r"\b(curl|wget)\b.*\s(-o|-O|--output)\s*(/etc/|/usr/bin/|/bin/|/sbin/|/etc/cron|~/\.bashrc|~/\.zshrc|~/\.profile|~/\.ssh/)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Downloads a remote file directly into a system, cron, shell startup, SSH, or executable directory.")
-    # 7. Persistence, account takeover, archive extract to /, config/system tampering, cloud/service deletion
-    if re.search(r"(>>?|>)\s*(~/\.ssh/authorized_keys|/etc/(?:passwd|shadow|sudoers|hosts|fstab|cron)|/proc/sysrq-trigger|~/\.bashrc|~/\.zshrc|~/\.profile)", norm, flags=re.IGNORECASE):
-        add_finding("DANGEROUS", "Writes directly to SSH authorized_keys, critical system/auth files, shell startup, or kernel sysrq.")
+    # 7. Persistence, dotfiles, account takeover, archive extract to /, config/system tampering, cloud/service deletion
+    if re.search(r"(>>?|>)\s*(~/\.ssh/authorized_keys|/etc/(?:passwd|shadow|sudoers|hosts|fstab|cron)|/proc/sysrq-trigger)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Writes directly to SSH authorized_keys, critical system/auth files, or kernel sysrq.")
+    if re.search(r"(>>?|>)\s*(~/|\$home/)?\.(bashrc|zshrc|profile|bash_profile)\b", norm, flags=re.IGNORECASE):
+        if any(net in _norm_low for net in ("curl", "wget", "http://", "https://", "nc ", "base64")):
+            add_finding("DANGEROUS", "Writes remote/encoded content into a shell startup dotfile (persistence risk).")
+        else:
+            add_finding("CAUTION", "Appends to or modifies a local shell startup dotfile (`~/.bashrc`/`~/.zshrc`/`~/.profile`).")
     if re.search(r"\bcrontab\b.*(\s-r\b|\s-$)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Modifies or removes scheduled cron persistence (`crontab`).")
     if re.search(r"\b(useradd|adduser)\b.*(-o\b|-u\s*0\b|--uid\s*0\b)|\bpasswd\s+-d\b", norm, flags=re.IGNORECASE):
@@ -991,12 +1059,14 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
         add_finding("DANGEROUS", "Modifies critical system configuration files under `/etc/`.")
     if re.search(r"\bln\s+-[a-z]*s[a-z]*f\b.*/(usr/bin|bin|sbin)/", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Forcibly overwrites a system executable symlink under `/bin`/`/usr/bin`.")
-    if re.search(r"\baws\b.*\b(delete-user|delete-role|delete-policy|delete-bucket|delete-db-instance|terminate-instances)\b", norm, flags=re.IGNORECASE):
-        add_finding("DANGEROUS", "Destructive AWS CLI operation deletes IAM users, buckets, databases, or instances.")
+    if re.search(r"\b(aws\s+.*\b(delete-user|delete-role|delete-policy|delete-bucket|delete-db-instance|terminate-instances|delete-stack)|aws\s+s3\s+sync\b.*--delete|terraform\s+apply\b.*-destroy|gh\s+repo\s+delete\b)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Destructive cloud/infrastructure CLI operation (AWS/Terraform/GitHub repo deletion or sync --delete).")
     if re.search(r"\bredis-cli\b.*\bconfig\s+set\s+dir\b", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Reconfigures Redis write directory (`CONFIG SET dir`) — common persistence/RCE technique.")
-    if re.search(r"\bsc(\.exe)?\s+delete\b|\bdisable-netadapter\b|\btakeown\b.*c:\\windows", norm, flags=re.IGNORECASE):
-        add_finding("DANGEROUS", "Deletes a Windows service, disables network adapters, or takes ownership of Windows system files.")
+    if re.search(r"\b(sc(\.exe)?\s+(delete|create)|reg(\.exe)?\s+add\b.*\\run\b|add-localgroupmember\b.*administrators|disable-netadapter\b|takeown\b.*c:\\windows)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Modifies Windows services, Run-key persistence, admin group membership, network adapters, or system file ownership.")
+    if re.search(r"\blua\b.*\s-e\b.*(os\.execute|io\.popen)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Inline `lua -e` executes OS/shell commands.")
     if re.search(r"\b(invoke-webrequest|iwr)\b.*-outfile\b.*(start-process|\biex\b|;\s*\./)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Downloads a remote executable and immediately starts it (`Invoke-WebRequest ...; Start-Process`).")
     if re.search(r"\bcryptsetup\b.*\bluksformat\b", norm, flags=re.IGNORECASE):
