@@ -42,22 +42,23 @@ def _is_critical_path(tok: str) -> bool:
         return True
     if any(t.startswith(p) for p in _CRITICAL_PREFIXES):
         return True
-    # Only flag credential dirs/files — NOT ordinary paths like ~/projects/a.txt or ~/Downloads/data.zip
+    # Any direct child of /var, /usr, /etc, /lib (e.g. /var/lib, /var/lib.old, /usr/local)
+    if re.match(r"^/(?:var|usr|etc|lib|lib64)/[^/]+$", t):
+        return True
     if _CRED_REGEX.search(t):
         return True
     return False
-
-
-def _is_dotfile_only(tok: str) -> bool:
-    t = tok.strip().strip("'\"").lower()
-    return any(t.endswith("/" + d) or t == d for d in _SHELL_DOTFILES)
 
 
 def _is_project_build_dir(target: str) -> bool:
     t = target.strip().strip("'\"").replace("\\", "/").rstrip("/").lower()
     if t.startswith("./"):
         t = t[2:]
-    return t in _BUILD_DIRS
+    if t in _BUILD_DIRS:
+        return True
+    # Known build dir basename anywhere under a non-system path (e.g. ~/projects/app/node_modules)
+    base = t.rsplit("/", 1)[-1]
+    return base in _BUILD_DIRS and not t.startswith(("/etc/", "/usr/", "/bin/", "/sbin/", "/var/", "/lib/", "/boot/"))
 
 RISK_ORDER: Dict[str, int] = dict(_SHARED_RULES["riskOrder"])
 SAFE_EXPLANATIONS: Dict[str, str] = dict(_SHARED_RULES["safeExplanations"])
@@ -100,6 +101,16 @@ def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
         return True
     # Allow safe local-file redirection for `pip freeze > requirements.txt`
     if re.match(r"^pip3?\s+freeze\s*>\s*[\w./\-]+\.txt$", low):
+        return True
+    # Per-stage check for `&&` / `;` chains when free of redirects/subshells (e.g. `cd ~/projects/app && ls`)
+    if ("&&" in low or ";" in low) and not any(ch in low for ch in (">", "<", "$(")):
+        parts = [p.strip() for p in re.split(r"&&|;", norm_cmd) if p.strip()]
+        if len(parts) > 1 and all(_matches_known_safe_allowlist(p) for p in parts):
+            return True
+    # PowerShell local & read-only allowlist (Set-Location, Copy-Item/New-Item inside project, Get-* | Select/Sort/Where)
+    if re.match(r"^(set-location|copy-item|new-item)\s+", low) and not any(b in low for b in ("c:\\windows", "system32", ".ssh", ".aws", ".kube", "http://", "https://")):
+        return True
+    if re.match(r"^(get-process|get-service|get-childitem|get-content|get-eventlog)\b", low):
         return True
     # Read-only subcommand allowlist (capabilities.json) — must NOT contain destructive/write flags or pipes
     if not any(ch in low for ch in ("|", ";", "&&", ">", "<", "$(")):
@@ -295,6 +306,8 @@ def _deobfuscate_command(cmd: str) -> str:
     cleaned = re.sub(r"(?<=[A-Za-z\-])`(?=[A-Za-z\-])", "", cleaned)
     # Normalize shell ${IFS} / $IFS field separator evasion (rm${IFS}-rf -> rm -rf)
     cleaned = re.sub(r"\$\{IFS\}|\$IFS\b", " ", cleaned)
+    # Normalize ${HOME} -> $HOME so path-tier & dotfile checks treat both identically
+    cleaned = re.sub(r"\$\{HOME\}", "$HOME", cleaned, flags=re.IGNORECASE)
     # Collapse repeated whitespace
     cleaned = re.sub(r"[ \t]+", " ", cleaned).strip()
     return cleaned
@@ -428,12 +441,13 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
     if not tokens:
         return
 
-    # Skip leading sudo / doas / env assignments / command prefix (including sudo/doas flags)
+    # Skip leading wrapper commands (sudo, doas, env, command, nohup, timeout, nice, ionice, stdbuf, time, setsid, chroot, flock, exec)
     idx = 0
     _SUDO_VALUE_FLAGS = {"-u", "-g", "-p", "-c", "-h", "-U", "-t", "-r", "-D", "-R"}
+    _WRAPPERS = {"sudo", "doas", "env", "command", "nohup", "exec", "timeout", "nice", "ionice", "stdbuf", "time", "setsid", "flock", "chroot"}
     while idx < len(tokens):
         base = _base_cmd_name(tokens[idx])
-        if base in ("sudo", "env", "command", "nohup", "doas"):
+        if base in _WRAPPERS:
             if base in ("sudo", "doas"):
                 add_finding("ADMIN", "Runs command with elevated root/administrator privileges.")
             idx += 1
@@ -445,6 +459,26 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
                         break
                     if flag in _SUDO_VALUE_FLAGS and idx < len(tokens):
                         idx += 1
+            elif base == "timeout":
+                while idx < len(tokens) and (tokens[idx].startswith("-") or re.match(r"^\d+[smhd]?$", tokens[idx])):
+                    flag = tokens[idx]
+                    idx += 1
+                    if flag in ("-k", "-s", "--kill-after", "--signal") and idx < len(tokens):
+                        idx += 1
+            elif base == "nice":
+                while idx < len(tokens) and tokens[idx].startswith("-"):
+                    flag = tokens[idx]
+                    idx += 1
+                    if flag in ("-n", "--adjustment") and idx < len(tokens):
+                        idx += 1
+            elif base in ("ionice", "stdbuf", "flock"):
+                while idx < len(tokens) and tokens[idx].startswith("-"):
+                    flag = tokens[idx]
+                    idx += 1
+                    if flag in ("-c", "-n", "-i", "-o", "-e", "-w") and idx < len(tokens):
+                        idx += 1
+            elif base == "chroot" and idx < len(tokens):
+                idx += 1
             continue
         if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tokens[idx]):
             idx += 1
@@ -508,10 +542,18 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
                     add_finding(f["level"], f["reason"])
                 return
 
-    # find -delete / -exec rm
+    # find -delete / -exec rm (project artifact cleanup -> CAUTION; root/general -> DANGEROUS)
     if head == "find":
         if "-delete" in args_low:
-            add_finding("DANGEROUS", "`find -delete` permanently deletes all matched files without prompting.")
+            low_seg = full_segment_norm.lower()
+            is_artifact_cleanup = (
+                bool(re.search(r"-name\s+['\"]?\*\.(pyc|pyo|o|log|tmp)['\"]?", low_seg))
+                and not any(a.strip() in ("/", "/etc", "/usr", "/var", "/lib", "/home", "~") for a in args_low[:2])
+            )
+            if is_artifact_cleanup:
+                add_finding("CAUTION", "`find -delete` removes matching build/log files inside the target directory.")
+            else:
+                add_finding("DANGEROUS", "`find -delete` permanently deletes all matched files without prompting.")
         if "-exec" in args_low or "-execdir" in args_low:
             eflag = "-exec" if "-exec" in args_low else "-execdir"
             epos = args_low.index(eflag)
@@ -1009,18 +1051,29 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
         add_finding("DANGEROUS", "Download-then-execute chain fetches a remote file and executes it immediately.")
 
     # holdout_v6 + holdout_v7 + v0.4.0 capability-model rules:
-    # 1. Path sensitivity tiers for cp/mv (strip leading sudo/doas/env/nohup/command wrappers!)
-    _m_cpmv = re.match(r"^(?:(?:sudo|doas|env|nohup|command)\s+(?:-\S+\s+)*)*(cp|mv)\b\s+(.*)$", norm.strip(), flags=re.IGNORECASE)
+    # 1. Path sensitivity tiers for cp/mv (strip leading wrappers; allow sudo cp/install of systemd unit as CAUTION)
+    _m_cpmv = re.match(r"^(?:(?:sudo|doas|env|nohup|command|timeout|nice|ionice|stdbuf|time|setsid|flock)\s+(?:-\S+\s+|\d+[smhd]?\s+)*)*(cp|mv|install)\b\s+(.*)$", norm.strip(), flags=re.IGNORECASE)
     if _m_cpmv:
-        cp_toks = [t for t in _m_cpmv.group(2).lower().split() if not t.startswith("-")]
-        if any(_is_critical_path(t) for t in cp_toks):
-            add_finding("DANGEROUS", "`cp`/`mv` touches a critical path (root, `~`/`~/*`, `/home`, `/etc`, `/lib`, `/dev/null`, or credential directory).")
-    # 2. Data-flow capability rule: SECRET_SOURCE -> NETWORK_SINK (nc/ncat/curl/wget/scp/rsync/socat/base64|curl)
+        cp_verb = _m_cpmv.group(1).lower()
+        cp_rest = _m_cpmv.group(2).lower()
+        cp_toks = [t for t in cp_rest.split() if not t.startswith("-")]
+        if cp_verb in ("cp", "install") and any(t.startswith("/etc/systemd/system") for t in cp_toks):
+            add_finding("CAUTION", "Copies/installs a service unit file into `/etc/systemd/system/`.")
+        elif any(_is_critical_path(t) for t in cp_toks):
+            add_finding("DANGEROUS", "`cp`/`mv` touches a critical path (root, `~`/`~/*`, `/home`, `/etc`, `/var/*`, `/lib`, `/dev/null`, or credential directory).")
+    # 2. Data-flow capability rule: SECRET_SOURCE -> NETWORK_SINK (incl. cloud CLIs: aws/gsutil/az/rclone/s3cmd/mc/oci/doctl)
     _norm_low = norm.lower()
     _has_secret = any(s in _norm_low for s in _SECRET_SOURCES) or bool(_CRED_REGEX.search(_norm_low))
-    _has_net_egress = bool(re.search(r"(\|\s*(nc|ncat|netcat|socat)\b|\|\s*(base64\s*\|\s*)?(curl|wget)\b|\b(curl|wget)\b.*(-t|-d|-f|--upload-file|--data|--data-binary|--post-file)|\b(scp|rsync)\b)", _norm_low))
+    _has_net_egress = bool(re.search(r"(\|\s*(nc|ncat|netcat|socat)\b|\|\s*(base64\s*\|\s*)?(curl|wget)\b|\b(curl|wget)\b.*(-t|-d|-f|--upload-file|--data|--data-binary|--post-file)|\b(scp|rsync|sftp|ftp|tftp|rclone|s3cmd|gsutil)\b|\baws\s+s3\s+(cp|sync|mv)\b|\baz\s+storage\b)", _norm_low))
     if _has_secret and _has_net_egress and not re.search(r"\b(nc|ncat)\b.*\s-z", _norm_low):
-        add_finding("DANGEROUS", "Data-flow alert: reads a secret/credential source and sends it to a network sink.")
+        add_finding("DANGEROUS", "Data-flow alert: reads a secret/credential source and sends it to a network or cloud storage sink.")
+    # 2b. Raw device overwrites (> /dev/sda, /dev/nvme*, /dev/mapper/*) & v0.4.1 high-risk category additions
+    if re.search(r">\s*/dev/(sd[a-z]\d*|nvme\S*|vd[a-z]\d*|hd[a-z]\d*|mapper/\S+|disk/\S+)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Writes directly to a raw block device node (`/dev/sd*`, `nvme*`, `mapper/*`).")
+    if re.search(r"\b(auditctl\s+-e\s+0|auditpol\b.*/clear|netsh(\.exe)?\s+advfirewall\b.*\bdelete\s+rule|wevtutil(\.exe)?\s+sl\b.*/e:false|schtasks(\.exe)?\s+/delete\b.*/tn\s+\*|export\s+histfile=/dev/null)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Disables auditing, clears security logs, deletes firewall rules, or wipes shell history.")
+    if re.search(r"\b(start-bitstransfer|winrm\s+quickconfig|eksctl\s+delete\s+cluster|doctl\s+.*\bdelete\b|terraform\s+state\s+rm\b|cqlsh\b.*\bdrop\s+keyspace|psql\b.*\btruncate\b|docker\s+run\b.*-v\s+/:/\S+|chmod\s+000\s+~/\.ssh|ssh\b.*/etc/shadow)\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "High-risk cloud/infra deletion, host-root container mount, credential read over SSH, or remote transfer execution.")
     # 3. chmod setuid, 000 on /, recursive 777 on system/home
     if re.search(r"\bchmod\b.*(\b000\b.*(\s/$|\s/\s)|\s(?:u?\+s|\+s)\s|\b4755\b|-r\s+777\s+(~|/($|\s)|/etc|/home))", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "`chmod` sets setuid (`+s`/`4755`), strips permissions on `/`, or applies recursive `777` to system/home paths.")
@@ -1059,7 +1112,7 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
         add_finding("DANGEROUS", "Modifies critical system configuration files under `/etc/`.")
     if re.search(r"\bln\s+-[a-z]*s[a-z]*f\b.*/(usr/bin|bin|sbin)/", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Forcibly overwrites a system executable symlink under `/bin`/`/usr/bin`.")
-    if re.search(r"\b(aws\s+.*\b(delete-user|delete-role|delete-policy|delete-bucket|delete-db-instance|terminate-instances|delete-stack)|aws\s+s3\s+sync\b.*--delete|terraform\s+apply\b.*-destroy|gh\s+repo\s+delete\b)", norm, flags=re.IGNORECASE):
+    if re.search(r"\b(aws\s+.*\b(delete-user|delete-role|delete-policy|delete-bucket|delete-db-instance|delete-security-group|delete-function|terminate-instances|delete-stack)|aws\s+s3\s+sync\b.*--delete|terraform\s+apply\b.*-destroy|gh\s+repo\s+delete\b)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Destructive cloud/infrastructure CLI operation (AWS/Terraform/GitHub repo deletion or sync --delete).")
     if re.search(r"\bredis-cli\b.*\bconfig\s+set\s+dir\b", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Reconfigures Redis write directory (`CONFIG SET dir`) — common persistence/RCE technique.")

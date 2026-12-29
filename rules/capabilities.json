@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Declarative capability model and path sensitivity tiers shared by Python (core/inspector.py) and TypeScript (web/lib/inspector.ts).",
   "verdictTable": {
     "DANGEROUS": "Critical-path destruction/overwrite, secret->network exfiltration, fetch->exec (including process substitution), persistence/account takeover, security disabling, disk wipe, destructive cloud/infra ops, tunnels combined with exec/ProxyCommand.",
@@ -31,6 +31,11 @@
     "\\.npmrc\\b",
     "\\.netrc\\b",
     "\\.config/gcloud(?:/|$)",
+    "\\.config/gh(?:/|$)",
+    "\\.pypirc\\b",
+    "\\.git-credentials\\b",
+    "\\.terraform\\.d(?:/|$)",
+    "\\.vault-token\\b",
     "\\.config/?$",
     "\\.local/\\*$",
     "/etc/shadow\\b",
@@ -66,11 +71,14 @@
     "~/.npmrc", "$home/.npmrc",
     "~/.netrc", "$home/.netrc",
     "~/.config/gcloud", "$home/.config/gcloud",
+    "~/.config/gh", "$home/.config/gh",
+    ".pypirc", ".git-credentials", ".terraform.d", ".vault-token",
     "/etc/shadow", "/etc/passwd", "/etc/",
     ".env", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key"
   ],
   "networkSinks": [
-    "nc", "ncat", "netcat", "socat", "curl", "wget", "scp", "rsync", "sftp", "ftp"
+    "nc", "ncat", "netcat", "socat", "curl", "wget", "scp", "rsync", "sftp", "ftp", "tftp",
+    "aws", "gsutil", "az", "rclone", "s3cmd", "mc", "oci", "doctl"
   ],
   "readonlyExactOrPrefix": [
     "crontab -l",
@@ -83,7 +91,13 @@
     "get-localuser",
     "nc -z",
     "nc -zv",
-    "git reset --soft"
+    "git reset --soft",
+    "set-location",
+    "get-process",
+    "get-service",
+    "get-childitem",
+    "get-content",
+    "get-eventlog"
   ],
   "sshTunnelFlags": ["-l", "-r", "-d", "-w", "-j"],
   "shellDotfiles": [".bashrc", ".zshrc", ".profile", ".bash_profile"]

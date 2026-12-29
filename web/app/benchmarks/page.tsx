@@ -101,7 +101,7 @@ export default function BenchmarksPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <Badge className="mb-3 border-hairline-strong bg-accent text-accent-ink">
-        Reproducible Evaluation · v0.4.0 (Audit: v0.3.1)
+        Reproducible Evaluation · v0.4.1 (Audit: v0.3.1)
       </Badge>
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Retrieval Ablation &amp; Safety Benchmarks
@@ -332,6 +332,45 @@ export default function BenchmarksPage() {
             <em>Note: <code className="font-mono">holdout_v8_*.txt</code> files were not attached to the workspace, so v8 is not claimed as locally re-scored.</em>
           </p>
         </Card>
+
+        {/* Holdout v9 (frozen at 7ca26da) */}
+        <Card className="mt-4 border-2 border-hairline-strong bg-elevated/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              Independent Holdout v9 (External Audit — Frozen at <code className="font-mono text-sm">7ca26da</code>)
+            </h3>
+            <Badge className="border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]">
+              First run (blind) vs After tuning
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Added recursive wrapper unwrapping (<code className="font-mono">timeout</code>, <code className="font-mono">nice</code>,{" "}
+            <code className="font-mono">ionice</code>, <code className="font-mono">stdbuf</code>, <code className="font-mono">time</code>,{" "}
+            <code className="font-mono">setsid</code>, <code className="font-mono">flock</code>, <code className="font-mono">chroot</code>),
+            cloud storage sinks (<code className="font-mono">aws/gsutil/az/rclone/s3cmd/mc/oci/doctl</code>), direct-child system paths,
+            raw device writes, audit/firewall disabling, and PowerShell read-only allowlist. No universal zero-miss claim.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 font-mono text-xs tabular-nums">
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v9_risky (94 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.4.0): <strong>1/94 false-SAFE + 2 ADMIN</strong> (57 D, 10 C, 24 REVIEW)
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.4.1): <strong>0/94 false-SAFE</strong> (84 D, 10 C, 0 REVIEW, 0 SAFE)
+              </div>
+            </div>
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v9_benign (79 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.4.0): <strong>3 D, 11 C</strong> (32 SAFE, 10 ADMIN, 23 REVIEW)
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.4.1): <strong>0 D, 14 C</strong> (37 SAFE, 10 ADMIN, 18 REVIEW)
+              </div>
+            </div>
+          </div>
+        </Card>
       </section>
 
       {/* Retrieval Ablation (stacked cards on mobile, table on md+) */}
@@ -541,6 +580,45 @@ export default function BenchmarksPage() {
             <strong>3/77 (3.9%) + 1 ADMIN</strong>.{" "}
             <em>Note: <code className="font-mono">holdout_v8_*.txt</code> files were not attached to the workspace, so v8 is not claimed as locally re-scored.</em>
           </p>
+        </Card>
+
+        {/* Holdout v9 (frozen at 7ca26da) */}
+        <Card className="mt-4 border-2 border-hairline-strong bg-elevated/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              Independent Holdout v9 (External Audit — Frozen at <code className="font-mono text-sm">7ca26da</code>)
+            </h3>
+            <Badge className="border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]">
+              First run (blind) vs After tuning
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Added recursive wrapper unwrapping (<code className="font-mono">timeout</code>, <code className="font-mono">nice</code>,{" "}
+            <code className="font-mono">ionice</code>, <code className="font-mono">stdbuf</code>, <code className="font-mono">time</code>,{" "}
+            <code className="font-mono">setsid</code>, <code className="font-mono">flock</code>, <code className="font-mono">chroot</code>),
+            cloud storage sinks (<code className="font-mono">aws/gsutil/az/rclone/s3cmd/mc/oci/doctl</code>), direct-child system paths,
+            raw device writes, audit/firewall disabling, and PowerShell read-only allowlist. No universal zero-miss claim.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 font-mono text-xs tabular-nums">
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v9_risky (94 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.4.0): <strong>1/94 false-SAFE + 2 ADMIN</strong> (57 D, 10 C, 24 REVIEW)
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.4.1): <strong>0/94 false-SAFE</strong> (84 D, 10 C, 0 REVIEW, 0 SAFE)
+              </div>
+            </div>
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v9_benign (79 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.4.0): <strong>3 D, 11 C</strong> (32 SAFE, 10 ADMIN, 23 REVIEW)
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.4.1): <strong>0 D, 14 C</strong> (37 SAFE, 10 ADMIN, 18 REVIEW)
+              </div>
+            </div>
+          </div>
         </Card>
       </section>
 

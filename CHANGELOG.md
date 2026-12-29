@@ -4,6 +4,15 @@ All notable changes to **TechAssist** are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+### Fixed & Hardened (`holdout_v9` Final Rule-Freeze Release)
+- **Frozen `holdout_v9` (`7ca26da`):** Added `eval/holdout_v9_risky.txt` (94 cmds) and `eval/holdout_v9_benign.txt` (79 cmds) BEFORE changing any rule. Recorded first-run (blind) baseline on `v0.4.0`: **`1/94 (1.1%)` false-SAFE + `2 ADMIN`** on risky (`57 D, 10 C, 24 REVIEW, 2 ADMIN, 1 SAFE`) and **`32 SAFE, 10 ADMIN, 14 CAUTION+DANGEROUS (3 D, 11 C), 23 REVIEW`** on benign.
+- **Recursive Wrapper Unwrapping:** Strips `timeout`, `nice`, `ionice`, `stdbuf`, `time`, `setsid`, `chroot`, `flock`, `command`, `exec`, `env`, `nohup`, `sudo`, and `doas` (with options) before classification across Python, TypeScript, and `tests/test_metamorphic.py` (now also testing `${HOME}/`).
+- **Cloud Storage Sinks & Expanded Secrets (`rules/capabilities.json`):** Added `aws`, `gsutil`, `az`, `rclone`, `s3cmd`, `mc`, `oci`, `doctl`, `sftp`, `ftp`, `tftp` as sinks, and `.config/gh`, `.pypirc`, `.git-credentials`, `.terraform.d`, `.vault-token` as secrets.
+- **Critical Paths & Raw Devices:** Any direct child of `/var`, `/usr`, `/etc`, `/lib` is critical (`mv /var/lib /var/lib.old` → `DANGEROUS`); raw device writes (`> /dev/sd*`, `nvme*`, `mapper/*`), `auditctl -e 0`, `auditpol /clear`, `netsh ... delete rule`, `wevtutil sl ... /e:false`, `schtasks /delete /tn *`, and `export HISTFILE=/dev/null` → `DANGEROUS`.
+- **Noise Reduction:** `find <project> -name '*.pyc|*.o|*.log' -delete` → `CAUTION`; `rm -rf` of known build-dir basenames under any non-system path → `CAUTION`; `sudo cp/install` into `/etc/systemd/system/` → `CAUTION`; per-stage allowlist for `&&`/`;` chains (`cd ~/projects/app && ls` → `SAFE`); PowerShell local/read-only allowlist (`Set-Location`, `Copy-Item`, `New-Item`, `Get-Process`/`Get-Service`/`Get-ChildItem`/`Get-Content`/`Get-EventLog`).
+- **After-Tuning Results (no longer blind):** `holdout_v9_risky` (94): **`84 D, 10 C, 0 REVIEW, 0 ADMIN, 0 SAFE`**. `holdout_v9_benign` (79): **`0 D, 14 C, 37 SAFE, 10 ADMIN, 18 REVIEW`**. All earlier sets preserved with `0` false-SAFE (`v6`, `v7`). Rules now frozen for resume/demo focus; no universal zero-miss claim.
+
 ## [0.4.0] - 2026-12-29
 ### Architecture: Declarative Capability Model & Metamorphic Testing
 - **Shared `rules/capabilities.json` (`web/lib/generated/capabilities.json`):** Single declarative source of truth for path sensitivity tiers, secret sources, network sinks, persistence targets, project build dirs, read-only subcommands, and shell dotfiles — guarded by `test_shared_capabilities_json_identical`.

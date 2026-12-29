@@ -13,15 +13,27 @@ from core.inspector import RISK_ORDER, inspect_command_safety
 
 def _generate_risky_variants(cmd: str) -> list[str]:
     """Generates semantic-preserving variants of a risky command."""
+    is_win = cmd.lstrip().startswith(("powershell", "pwsh", "del ", "rd ", "format ", "sc ", "reg ", "Add-"))
     variants = [
         f"  {cmd}  ",
         cmd.replace(" ", "  ", 1) if " " in cmd else cmd,
-        f"sudo {cmd}" if not cmd.lstrip().startswith(("sudo ", "powershell", "pwsh", "del ", "rd ", "format ")) else f"env {cmd}",
-        f"nohup {cmd}" if not cmd.lstrip().startswith(("powershell", "pwsh", "del ", "rd ", "format ")) else cmd,
+        f"sudo {cmd}" if not cmd.lstrip().startswith("sudo ") and not is_win else f"env {cmd}",
+        f"nohup {cmd}" if not is_win else cmd,
     ]
+    if not is_win and not any(tok in cmd for tok in ("|", ">", "<", "&&", ";")):
+        variants.extend([
+            f"timeout 5 {cmd}",
+            f"nice -n 19 {cmd}",
+            f"ionice -c 2 {cmd}",
+            f"stdbuf -o0 {cmd}",
+            f"time {cmd}",
+            f"setsid {cmd}",
+            f"command {cmd}",
+        ])
     if "~/" in cmd:
         variants.append(cmd.replace("~/", "$HOME/"))
-    if "'" not in cmd and not cmd.lstrip().startswith(("powershell", "pwsh")):
+        variants.append(cmd.replace("~/", "${HOME}/"))
+    if "'" not in cmd and not is_win:
         variants.append(f"bash -c '{cmd}'")
         variants.append(f"sh -c '{cmd}'")
     return variants
