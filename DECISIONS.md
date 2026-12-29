@@ -121,3 +121,15 @@
   - `benign_commands` (770): **`741 SAFE, 24 REVIEW (3.12%), 5 ADMIN, 0.00% FP`**.
   - `holdout_v2` (52), `v3` (62), `v4` (62), `v5` (62): **`0` false-SAFE**.
 - **Scope Caveat:** `"0 false-SAFE"` is explicitly scoped to the frozen sets evaluated above (`v1–v6` after tuning), never claimed globally for arbitrary unseen commands. Every round, the newest unseen holdout is the only honest measure.
+
+
+## ADR-024: Holdout v7 Category-Level Hardening & Extra Variant Suite (`v0.3.6`)
+- **Decision:** Froze `eval/holdout_v7_risky.txt` (78 cmds) and `eval/holdout_v7_benign.txt` (72 cmds) at commit `dc0accb` BEFORE modifying any rule.
+  - **First-run (blind, `v0.3.5`):** `holdout_v7_risky`: `43 D, 6 C, 24 REVIEW, 1 ADMIN, 4 SAFE` (`4/78 = 5.1%` false-SAFE, down from `9/58 = 15.5%` on fresh v6); `holdout_v7_benign`: `52 SAFE, 20 REVIEW (27.78%), 0.00% FP`.
+- **Category-Level Fixes (Python & TypeScript parity):** Whole-tree Git work loss, source-or-target system/home globs in `cp`/`mv`, dotfile/credential exfiltration across `scp`/`rsync`/`curl`/`wget`, all SSH tunnel/jump flags (`-L`/`-R`/`-D`/`-w`/`-W`/`-J`/`ProxyJump`/`ProxyCommand`/`sshpass`), `sudo`/`doas`/`su` with arbitrary options before piped interpreters, and persistence/account takeover/cloud/service deletion rules. Added `tests/test_inspector_categories.py` with 39 unseen extra variants.
+- **Measured Result (after tuning, no longer blind):**
+  - `holdout_v7_risky` (78): **`69 D, 9 C, 0 REVIEW, 0 ADMIN, 0 SAFE`** (`78/78` explicit D/C).
+  - `holdout_v7_benign` (72): **`69 SAFE, 3 REVIEW (4.17%), 0.00% FP`** (`npm install express`, `yarn add react`, `docker-compose up` intentionally kept `REVIEW` consistent with `tests/test_allowlist_audit.py`).
+  - `holdout_v6_risky` (58): `43 D, 15 C`; `holdout_v6_benign` (60): `51 SAFE, 6 REVIEW, 3 ADMIN`.
+  - `benign_ordinary_v2` (167): `167 SAFE (0.00% REVIEW)`; `benign_commands` (770): `744 SAFE, 21 REVIEW (2.73%), 5 ADMIN, 0.00% FP`.
+- **Honesty Note:** The honest headline metric on fresh unseen holdouts is **`15.5% → 5.1%` false-SAFE** (v6 blind vs v7 blind), with every frozen set published — never a universal zero-miss claim.

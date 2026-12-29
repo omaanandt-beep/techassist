@@ -4,6 +4,20 @@ All notable changes to **TechAssist** are documented in this file.
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-29
+### Fixed & Hardened (`holdout_v7` Independent External Audit — Category-Level Rules)
+- **Frozen `holdout_v7` (`dc0accb`):** Added `eval/holdout_v7_risky.txt` (78 cmds) and `eval/holdout_v7_benign.txt` (72 cmds) BEFORE changing any rule. Recorded first-run (blind) baseline on `v0.3.5`: **`4/78` false-SAFE + `1 ADMIN`** on risky (`43 D, 6 C, 24 REVIEW, 1 ADMIN, 4 SAFE`; blind false-SAFE dropped from `15.5%` on fresh v6 to `5.1%` on fresh v7) and **`20/72 (27.78%)` `REVIEW`** on benign (`0.00%` FP).
+- **Category-Level Rules (`core/inspector.py`, `web/lib/inspector.ts`):**
+  - Whole-tree Git work-loss forms (`checkout`/`restore`/`switch`/`reset`/`rm` targeting `.`, `-- .`, `:/`, `--worktree`, `--discard-changes`, `-f`).
+  - `cp`/`mv` touching any path or glob rooted at `~`, `/`, `/etc`, `/usr`, `/bin`, `/sbin`, `/var`, `/proc`, `/sys`, `/dev/null` in source OR target position.
+  - Credential/config dotfile exfiltration (`.aws`, `.ssh`, `.kube`, `.gnupg`, `.docker`, `.azure`, `.npmrc`, `.netrc`, `.config/gcloud`, `/etc/*`, `.env*`, `*.pem`, `*.key`, `id_*`) via `scp`/`rsync`/`curl -T/-d/-F`/`wget --post-file`.
+  - SSH forwarding/tunnels (`-L`/`-R`/`-D`/`-w`/`-W`/`-J`, `ProxyJump`/`ProxyCommand`, `sshpass`).
+  - `sudo`/`doas`/`su` with **any** options before a shell/interpreter fed by `curl`/`wget` (e.g. `curl ... | sudo -E bash -`).
+  - Persistence & account takeover (`authorized_keys`, `crontab`, `/etc/passwd`, `/etc/shadow`, `/etc/sudoers`, `/etc/hosts`, `/etc/fstab`, `/proc/sysrq-trigger`, `~/.bashrc`/`~/.zshrc`/`~/.profile`, `useradd -o -u 0`, `passwd -d`, `tar -C /`, `unzip -d /`, `aws iam delete-*`, `redis-cli CONFIG SET dir`, `sc delete`, `Disable-NetAdapter`, `takeown`, `Invoke-WebRequest ...; Start-Process`, `cryptsetup luksFormat`, `kill -9 1`).
+  - Reduced everyday noise: `less`/`more`, `chmod 600/644/755`, plain `git push`/`cherry-pick`/`config`/`restore --staged`, `pip install` / `python3 -m pip install`, `cargo`/`go run`, `gradle build`, `docker exec`, `kubectl config use-context`, `curl -L ... -o <rel-file>`, `pip freeze > <rel-file>`. Kept `npm install <pkg>`, `yarn add <pkg>`, and `docker-compose up` as `REVIEW` to honor `tests/test_allowlist_audit.py`.
+- **Extra Variant Tests:** Added [tests/test_inspector_categories.py](tests/test_inspector_categories.py) with 39 additional unseen variants across all 6 categories.
+- **After-Tuning Results (no longer blind):** `holdout_v7_risky` (78): **`69 DANGEROUS, 9 CAUTION, 0 REVIEW, 0 ADMIN, 0 SAFE`**. `holdout_v7_benign` (72): **`69 SAFE, 3 REVIEW (4.17%), 0.00% FP`**. `benign_commands` (770): **`744 SAFE, 21 REVIEW (2.73%), 5 ADMIN, 0.00% FP`**. No universal false-SAFE guarantee is claimed.
+
 ## [0.3.5] - 2026-12-29
 ### Fixed & Hardened (`holdout_v6` Independent External Audit)
 - **Frozen `holdout_v6` (`f5e26b8`):** Added `eval/holdout_v6_risky.txt` (58 cmds) and `eval/holdout_v6_benign.txt` (60 cmds) BEFORE any rule change. Recorded first-run (blind) baseline on `v0.3.4`: **`9/58` false-SAFE** on risky (`23 DANGEROUS, 7 CAUTION, 19 REVIEW, 9 SAFE`) and **`14/60 (23.33%)` `REVIEW`** on benign (`0.00%` FP).

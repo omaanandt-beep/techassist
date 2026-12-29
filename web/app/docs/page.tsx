@@ -176,7 +176,7 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
         </Card>
 
         <Card>
-          <h2 className="font-display text-lg font-bold text-ink">Download Windows Executable (v0.3.5)</h2>
+          <h2 className="font-display text-lg font-bold text-ink">Download Windows Executable (v0.3.6)</h2>
           <p className="mt-2 text-sm text-ink-secondary">
             Single-file PyInstaller build with SHA-256 checksum attached to the GitHub Release (built in CI on{" "}
             <code className="font-mono font-semibold text-ink">v*</code> tags).
@@ -187,12 +187,12 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
             <code className="font-mono">Get-FileHash .\techassist.exe -Algorithm SHA256</code>).
           </p>
           <a
-            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.3.5"
+            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.3.6"
             target="_blank"
             rel="noreferrer"
             className="mt-4 inline-flex min-h-[44px] items-center rounded-sm border-2 border-hairline-strong bg-accent px-4 py-2 font-mono text-xs font-bold text-accent-ink shadow-[2px_2px_0_var(--border-strong)] hover:brightness-95"
           >
-            Download techassist.exe + SHA-256 (v0.3.5) →
+            Download techassist.exe + SHA-256 (v0.3.6) →
           </a>
         </Card>
 

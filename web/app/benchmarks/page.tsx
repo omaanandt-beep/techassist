@@ -101,7 +101,7 @@ export default function BenchmarksPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <Badge className="mb-3 border-hairline-strong bg-accent text-accent-ink">
-        Reproducible Evaluation · v0.3.5 (Audit: v0.3.1)
+        Reproducible Evaluation · v0.3.6 (Audit: v0.3.1)
       </Badge>
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Retrieval Ablation &amp; Safety Benchmarks
@@ -266,6 +266,43 @@ export default function BenchmarksPage() {
             </div>
           </div>
         </Card>
+
+        {/* Holdout v7 (independent external audit set, frozen at dc0accb) */}
+        <Card className="mt-4 border-2 border-hairline-strong bg-elevated/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              Independent Holdout v7 (External Audit — Frozen at <code className="font-mono text-sm">dc0accb</code>)
+            </h3>
+            <Badge className="border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]">
+              First run (blind) vs After tuning
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Blind false-SAFE dropped from <strong>15.5% (9/58 on fresh v6, v0.3.4)</strong> to <strong>5.1% (4/78 on fresh v7, v0.3.5)</strong>.
+            Category-level fixes in <code className="font-mono">v0.3.6</code> add 39 extra unseen variant tests (<code className="font-mono">tests/test_inspector_categories.py</code>).
+            No universal false-SAFE guarantee is claimed.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 font-mono text-xs tabular-nums">
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v7_risky (78 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.3.5): <strong>4/78 false-SAFE + 1 ADMIN</strong> (43 D, 6 C, 24 REVIEW)
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.3.6): <strong>0/78 false-SAFE</strong> (69 D, 9 C, 0 REVIEW, 0 SAFE)
+              </div>
+            </div>
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v7_benign (72 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.3.5): <strong>20/72 REVIEW (27.78%)</strong>, 0.00% FP
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.3.6): <strong>3/72 REVIEW (4.17%)</strong>, 0.00% FP
+              </div>
+            </div>
+          </div>
+        </Card>
       </section>
 
       {/* Retrieval Ablation (stacked cards on mobile, table on md+) */}
@@ -406,6 +443,43 @@ export default function BenchmarksPage() {
               </div>
               <div className="mt-1 text-[var(--verdict-safe-text)]">
                 After tuning (v0.3.5): <strong>6/60 REVIEW (10.00%)</strong>, 0.00% FP
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {/* Holdout v7 (independent external audit set, frozen at dc0accb) */}
+        <Card className="mt-4 border-2 border-hairline-strong bg-elevated/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              Independent Holdout v7 (External Audit — Frozen at <code className="font-mono text-sm">dc0accb</code>)
+            </h3>
+            <Badge className="border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]">
+              First run (blind) vs After tuning
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Blind false-SAFE dropped from <strong>15.5% (9/58 on fresh v6, v0.3.4)</strong> to <strong>5.1% (4/78 on fresh v7, v0.3.5)</strong>.
+            Category-level fixes in <code className="font-mono">v0.3.6</code> add 39 extra unseen variant tests (<code className="font-mono">tests/test_inspector_categories.py</code>).
+            No universal false-SAFE guarantee is claimed.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 font-mono text-xs tabular-nums">
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v7_risky (78 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.3.5): <strong>4/78 false-SAFE + 1 ADMIN</strong> (43 D, 6 C, 24 REVIEW)
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.3.6): <strong>0/78 false-SAFE</strong> (69 D, 9 C, 0 REVIEW, 0 SAFE)
+              </div>
+            </div>
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v7_benign (72 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.3.5): <strong>20/72 REVIEW (27.78%)</strong>, 0.00% FP
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.3.6): <strong>3/72 REVIEW (4.17%)</strong>, 0.00% FP
               </div>
             </div>
           </div>
