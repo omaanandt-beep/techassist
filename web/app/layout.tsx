@@ -81,6 +81,26 @@ export const metadata: Metadata = {
 
 const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('techassist-theme');var d=s?s==='dark':true;document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark';}})();`;
 
+const SOFTWARE_JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "TechAssist",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Windows, Linux, macOS",
+  softwareVersion: "0.4.2",
+  license: "https://opensource.org/licenses/MIT",
+  url: "https://omaanandt-beep.github.io/techassist/",
+  downloadUrl: "https://pypi.org/project/techassist/",
+  codeRepository: "https://github.com/omaanandt-beep/techassist",
+  description:
+    "Offline, rule-based command safety linter, stdio MCP server for AI coding agents, and local PC crash scanner. Never executes scanned commands.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+});
+
 export default function RootLayout({
   children,
 }: {
@@ -94,6 +114,10 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: SOFTWARE_JSON_LD }}
+        />
         <script
           data-goatcounter="https://techassist.goatcounter.com/count"
           async

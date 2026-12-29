@@ -1,0 +1,44 @@
+# TechAssist
+
+> Offline, rule-based command safety linter, MCP server, and local PC crash scanner (v0.4.2, MIT).
+
+TechAssist checks shell and PowerShell commands before execution, protects AI coding agents via a stdio MCP server, decodes Windows BSOD/error logs, and publishes reproducible blind-holdout benchmarks. Scanned commands are NEVER executed; zero cloud LLM APIs are used.
+
+## Key Links
+- Live Web Studio: https://omaanandt-beep.github.io/techassist/
+- Command Security Studio: https://omaanandt-beep.github.io/techassist/app/command/
+- Benchmarks: https://omaanandt-beep.github.io/techassist/benchmarks/
+- Documentation & MCP Setup: https://omaanandt-beep.github.io/techassist/docs/
+- Security & Read-Only Guarantee: https://omaanandt-beep.github.io/techassist/security/
+- GitHub Repository: https://github.com/omaanandt-beep/techassist
+- PyPI Package: https://pypi.org/project/techassist/
+
+## Install
+```bash
+pipx install techassist                  # Slim core (CLI, inspector, decoder, scan, MCP, hook)
+pipx install "techassist[retrieval]"     # Optional TF-IDF + ONNX bge-small-en-v1.5 search
+pipx install "techassist[serve]"         # Optional FastAPI + uvicorn local web studio
+```
+
+## Core CLI Commands
+- `techassist check "<cmd>"` — Static risk inspection (`SAFE`, `ADMIN`, `REVIEW`, `CAUTION`, `DANGEROUS`)
+- `techassist check-file <path>` — Scan scripts, Dockerfiles, workflows, and Markdown code fences
+- `techassist decode "<error>"` — Decode Windows BugCheck / error signatures (42 YAML rules)
+- `techassist scan --diff` — Read-only Windows collectors + scan history diff
+- `techassist mcp` — Stdio MCP server exposing `check_command`, `check_blob`, `decode_error`
+- `techassist hook install --shell bash|powershell` — Opt-in pre-exec hook with byte-for-byte backup/uninstall
+- `techassist serve` — Serves the static web studio + 127.0.0.1 loopback API
+
+## Honest Benchmarks (Successive Fresh Blind Holdouts)
+Each figure comes from a separate newly written blind holdout set tested once before tuning:
+- `holdout_v6_risky.txt` (58 cmds, tested on v0.3.4): 9/58 (15.5%) blind false-SAFE
+- `holdout_v7_risky.txt` (78 cmds, tested on v0.3.5): 4/78 (5.1%) + 1 ADMIN blind false-SAFE
+- `holdout_v8_risky` (77 cmds, external reviewer on v0.3.6): 3/77 (3.9%) + 1 ADMIN blind false-SAFE
+- `holdout_v9_risky.txt` (94 cmds, tested on v0.4.0): 1/94 (1.1%) + 2 ADMIN blind false-SAFE (0/94 after tuning on v0.4.1)
+- `benign_commands.txt` (770 cmds): 0.00% CAUTION+DANGEROUS FP, 2.73% REVIEW
+- `v0.4.2` regression checks: 59/59 passing (metamorphic + Python/TypeScript parity)
+
+## Known Limitations (v0.4.2)
+- `flock /tmp/lock -c '<cmd>'` and `flock --fd 9 -c '<cmd>'` return `REVIEW` (fail-closed, never `SAFE`) because `-c` shell strings are not yet recursively unwrapped.
+- Rule-based linter, not a sandbox; no universal zero-miss guarantee is claimed.
+- Windows release `.exe` is unsigned (verify SHA-256 on GitHub Releases).
