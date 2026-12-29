@@ -371,6 +371,8 @@ export default function BenchmarksPage() {
             </div>
           </div>
         </Card>
+
+        {/* Known Limitations (v0.4.2) — see #known-limitations below */}
       </section>
 
       {/* Retrieval Ablation (stacked cards on mobile, table on md+) */}
@@ -619,6 +621,39 @@ export default function BenchmarksPage() {
               </div>
             </div>
           </div>
+        </Card>
+
+        {/* Known Limitations (v0.4.2) */}
+        <Card id="known-limitations" className="mt-4 border border-[var(--verdict-review-border)] bg-[var(--verdict-review-bg)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              Known Limitations (v0.4.2 — Frozen Release)
+            </h3>
+            <Badge className="border-[var(--verdict-review-border)] bg-surface text-[var(--verdict-review-text)]">
+              Fail-closed: REVIEW
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Direct <code className="font-mono font-semibold text-ink">flock /tmp/lock rm -rf /</code>,{" "}
+            <code className="font-mono font-semibold text-ink">time -p rm -rf /</code>, and{" "}
+            <code className="font-mono font-semibold text-ink">setsid -f rm -rf /</code> are flagged{" "}
+            <code className="font-mono font-semibold text-[var(--verdict-dangerous-text)]">DANGEROUS</code> in{" "}
+            <code className="font-mono">v0.4.2</code>. However, shell-string execution via <code className="font-mono">-c</code>{" "}
+            is not yet recursively unwrapped:
+          </p>
+          <ul className="mt-2.5 space-y-1 font-mono text-xs text-ink">
+            <li>
+              <code>flock /tmp/lock -c &apos;&lt;cmd&gt;&apos;</code> →{" "}
+              <span className="font-semibold text-[var(--verdict-review-text)]">REVIEW</span> (never auto-SAFE)
+            </li>
+            <li>
+              <code>flock --fd 9 -c &apos;&lt;cmd&gt;&apos;</code> →{" "}
+              <span className="font-semibold text-[var(--verdict-review-text)]">REVIEW</span> (never auto-SAFE)
+            </li>
+          </ul>
+          <p className="mt-2 text-[11px] text-ink-muted">
+            Both fail closed and require manual review. No universal zero-miss guarantee is claimed for any rule-based linter.
+          </p>
         </Card>
       </section>
 

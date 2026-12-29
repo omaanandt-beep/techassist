@@ -29,7 +29,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home-desktop-1366-light.png" alt="TechAssist light-first command safety studio" width="840" />
+  <img src="docs/screenshots/home-desktop-1366-dark.png" alt="TechAssist default dark graphite command security studio" width="840" />
+</p>
+<p align="center">
+  <sub><em>Default experience: Dark graphite theme · Secondary preview: Cool-slate light theme (toggle in header)</em></sub>
+</p>
+<p align="center">
+  <img src="docs/screenshots/home-desktop-1366-light.png" alt="TechAssist cool-slate light theme preview" width="840" />
 </p>
 
 ---

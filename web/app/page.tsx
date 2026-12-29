@@ -145,57 +145,71 @@ export default function HomePage() {
           </TiltCard>
         </div>
 
-        {/* PROOF STRIP (read directly from eval/results.json at build time) */}
-        <div className="mx-auto mt-6 max-w-4xl rounded-lg border border-hairline bg-surface p-4 shadow-[var(--shadow-card)] sm:mt-8 sm:p-5">
+        {/* PROOF STRIP (separate labeled suites — never presented as one combined benchmark) */}
+        <div className="mx-auto mt-6 max-w-4xl rounded-xl border border-hairline bg-surface p-4 shadow-[var(--shadow-card)] sm:mt-8 sm:p-5">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Link
               href="/benchmarks/#inspector"
-              className="group min-w-0 rounded-sm p-1 transition-colors hover:bg-elevated"
+              className="group min-w-0 rounded-lg p-1.5 transition-colors hover:bg-elevated"
             >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                Evasions (after tuning)
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
+                Blind false-SAFE
               </div>
               <div className="mt-1 tabular-nums font-display text-xl font-bold text-ink group-hover:underline sm:text-2xl">
-                {totalCaught} / {totalCmds}
+                1.1%
+              </div>
+              <div className="mt-0.5 font-mono text-[10px] text-ink-muted">
+                holdout_v9 · v0.4.0 1st run
+              </div>
+            </Link>
+            <Link
+              href="/benchmarks/#inspector"
+              className="group min-w-0 rounded-lg p-1.5 transition-colors hover:bg-elevated"
+            >
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
+                After tuning (v9)
+              </div>
+              <div className="mt-1 tabular-nums font-display text-xl font-bold text-ink group-hover:underline sm:text-2xl">
+                0 / 94
+              </div>
+              <div className="mt-0.5 font-mono text-[10px] text-ink-muted">
+                holdout_v9 · v0.4.1
+              </div>
+            </Link>
+            <Link
+              href="/benchmarks/#inspector"
+              className="group min-w-0 rounded-lg p-1.5 transition-colors hover:bg-elevated"
+            >
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
+                Regression checks
+              </div>
+              <div className="mt-1 tabular-nums font-display text-xl font-bold text-ink group-hover:underline sm:text-2xl">
+                59 / 59
+              </div>
+              <div className="mt-0.5 font-mono text-[10px] text-ink-muted">
+                v0.4.2 · metamorphic + parity
               </div>
             </Link>
             <Link
               href="/benchmarks/#benign-fp"
-              className="group min-w-0 rounded-sm p-1 transition-colors hover:bg-elevated"
+              className="group min-w-0 rounded-lg p-1.5 transition-colors hover:bg-elevated"
             >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
                 Benign FP ({bfp.total})
               </div>
               <div className="mt-1 tabular-nums font-display text-xl font-bold text-ink group-hover:underline sm:text-2xl">
                 {bfp.fp_rate_pct.toFixed(1)}%
               </div>
-            </Link>
-            <Link
-              href="/benchmarks/#retrieval"
-              className="group min-w-0 rounded-sm p-1 transition-colors hover:bg-elevated"
-            >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                Top-3 recall (test)
-              </div>
-              <div className="mt-1 tabular-nums font-display text-xl font-bold text-ink group-hover:underline sm:text-2xl">
-                {wMetrics ? `${wMetrics.top3_recall.toFixed(1)}%` : "—"}
-              </div>
-            </Link>
-            <Link
-              href="/benchmarks/#retrieval"
-              className="group min-w-0 rounded-sm p-1 transition-colors hover:bg-elevated"
-            >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                OOD rejection
-              </div>
-              <div className="mt-1 tabular-nums font-display text-xl font-bold text-ink group-hover:underline sm:text-2xl">
-                {wMetrics ? `${wMetrics.ood_rejection_rate.toFixed(1)}%` : "—"}
+              <div className="mt-0.5 font-mono text-[10px] text-ink-muted">
+                770-cmd benign suite
               </div>
             </Link>
           </div>
           <div className="mt-3 flex flex-col gap-2 border-t border-hairline pt-3 text-xs text-ink-secondary sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <span className="wrap-anywhere">
-              Source: <code className="font-mono font-semibold text-ink">eval/results.json</code> · Holdout v4 (after tuning): 0 false-SAFE (1st run blind had {ho4First.false_safe_count}) · REVIEW rate: {bfp.review_rate_pct.toFixed(2)}%
+              Each tile is a <strong>separate suite</strong> (not one combined benchmark). Core retrieval Top-3 recall:{" "}
+              <code className="font-mono font-semibold text-ink">{wMetrics ? `${wMetrics.top3_recall.toFixed(1)}%` : "—"}</code> · OOD rejection:{" "}
+              <code className="font-mono font-semibold text-ink">{wMetrics ? `${wMetrics.ood_rejection_rate.toFixed(1)}%` : "—"}</code>. No zero-miss guarantee.
             </span>
             <Link
               href="/benchmarks/#misses"
