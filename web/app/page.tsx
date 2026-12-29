@@ -7,6 +7,7 @@ import { AgentGuardSection } from "@/components/agent-guard-section";
 import { DeferredPasteGuard } from "@/components/command-extras";
 import { InstallBlock } from "@/components/install-block";
 import { ComparisonCell } from "@/components/comparison-cell";
+import { BentoHighlights } from "@/components/bento-highlights";
 import { DangerQuiz } from "@/components/danger-quiz";
 import { Reveal } from "@/components/reveal";
 import { Badge } from "@/components/ui/badge";
@@ -112,11 +113,15 @@ export default function HomePage() {
   const wMetrics = winner?.label ? strategies[winner.label] : undefined;
 
   return (
-    <div className="paper-grid min-w-0">
+    <div className="paper-grid hero-spotlight min-w-0">
       {/* HERO */}
-      <section className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 sm:pb-12 sm:pt-7">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-balance font-display text-3xl font-bold leading-[1.06] tracking-tight text-ink sm:text-5xl">
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10">
+        <div className="mx-auto max-w-3xl text-center animate-stage-in">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/85 px-3 py-1 font-mono text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--verdict-safe-dot)]" aria-hidden="true" />
+            v0.4.2 · Offline · Zero cloud APIs
+          </div>
+          <h1 className="text-balance font-display text-4xl font-bold leading-[1.06] tracking-tight text-ink sm:text-5xl md:text-[54px]">
             Paste it here before you run it.
           </h1>
           <p className="mx-auto mt-2.5 max-w-2xl text-base leading-relaxed text-ink-secondary">
@@ -144,6 +149,9 @@ export default function HomePage() {
             <CommandCheck initialCommand={"Remo`ve-Item -Recurse -Force C:\\temp"} />
           </TiltCard>
         </div>
+
+        {/* Interactive Apple-style Bento Highlights */}
+        <BentoHighlights />
 
         {/* PROOF STRIP (separate labeled suites — never presented as one combined benchmark) */}
         <div className="mx-auto mt-6 max-w-4xl rounded-xl border border-hairline bg-surface p-4 shadow-[var(--shadow-card)] sm:mt-8 sm:p-5">

@@ -3,6 +3,7 @@ import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BackToTop } from "@/components/back-to-top";
 import { withBase } from "@/lib/assets";
 
 const spaceGrotesk = Space_Grotesk({
@@ -109,6 +110,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <BackToTop />
       </body>
     </html>
   );
