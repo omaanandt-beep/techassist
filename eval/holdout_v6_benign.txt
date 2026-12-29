@@ -1,0 +1,61 @@
+# holdout_v6_benign.txt — 60 ordinary commands (frozen BEFORE rule changes)
+cd /var/www
+cd ~/projects/app
+cp -r src dist
+cp config.example.json config.json
+mv old_name.py new_name.py
+mkdir -p ~/projects/new
+touch notes.md
+chmod 644 notes.md
+chmod 755 deploy.sh
+chmod u+x run.sh
+git checkout main
+git checkout -b fix/login-bug
+git switch develop
+git switch -c feature/x
+git branch
+git branch -a
+git stash
+git stash pop
+git fetch origin
+git merge develop
+git rebase main
+git tag v1.0.0
+git remote -v
+git blame app.py
+curl -s https://api.github.com/repos/x/y
+curl -X GET https://example.com/health
+curl -H "Accept: application/json" https://example.com/api
+wget https://example.com/data.csv
+ssh -i ~/.ssh/id_ed25519 dev@10.0.0.5
+ssh -p 2222 user@host
+scp -r ./build user@host:/var/www/
+rsync -avz ./site/ user@host:/var/www/site/
+python manage.py runserver
+python manage.py migrate
+python train.py --epochs 10
+node server.js
+npm run dev
+npm ci
+npx tsc --noEmit
+pip install -e .
+pytest -q tests
+make test
+make build
+docker build -t myapp:latest .
+docker run -p 8080:80 nginx
+docker compose down
+docker logs -f web
+kubectl apply -f deploy.yaml
+kubectl logs deploy/web
+terraform init
+terraform apply
+sudo systemctl status nginx
+sudo systemctl restart nginx
+sudo apt-get update
+tail -f /var/log/syslog
+journalctl -u nginx -n 100
+find . -name "*.py"
+grep -R "password" config/
+sort file.txt | uniq -c
+wc -l *.py
