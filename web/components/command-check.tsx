@@ -52,6 +52,22 @@ const SURPRISE_COMMANDS = [
 
 type InspectFn = (command: string) => InspectorResult;
 
+function deriveCapabilities(res: InspectorResult): string[] {
+  if (res.level === "SAFE") return ["SAFE_ALLOWLIST", "READ_ONLY_OR_LOCAL"];
+  const joined = res.findings.map((f) => f.reason).join(" ").toLowerCase();
+  const caps: string[] = [];
+  if (/delet|rm |remove-item|shred|truncate|wipe|format|drop |erase/.test(joined)) caps.push("FS_DELETE");
+  if (/curl|wget|remote|download|network|cloud|bucket|s3|upload|exfil|scp|rsync|nc /.test(joined)) caps.push("NET_EGRESS");
+  if (/credential|secret|ssh|aws|kube|shadow|passwd|token|env|key/.test(joined)) caps.push("CRED_READ");
+  if (/sudo|doas|admin|elevated|root|setuid|privilege/.test(joined)) caps.push("PRIV_ESC");
+  if (/git|history|reflog|stash|branch|mirror/.test(joined)) caps.push("HISTORY_LOSS");
+  if (/obfuscat|backtick|encoded|base64|unparseable/.test(joined)) caps.push("DEOBFUSCATED");
+  if (/pipe|interpreter|iex|invoke-expression|process substitution|exec/.test(joined)) caps.push("REMOTE_EXEC");
+  if (/persist|cron|authorized_keys|run-key|bashrc|service|firewall|defender|audit/.test(joined)) caps.push("PERSIST_OR_SEC");
+  if (res.level === "REVIEW" && caps.length === 0) caps.push("UNKNOWN_REVIEW");
+  return caps.slice(0, 5);
+}
+
 function VerdictIcon({ level }: { level: RiskLevel }) {
   const cls = cn("h-5 w-5 shrink-0", SEVERITY_STYLES[level].text);
   if (level === "DANGEROUS") return <ShieldAlert className={cls} aria-hidden="true" />;
@@ -71,6 +87,8 @@ export function CommandCheck({
   const [hasChecked, setHasChecked] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedResult, setCopiedResult] = useState(false);
+  const [copiedPr, setCopiedPr] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const prevLevel = useRef<RiskLevel>(STATIC_DEFAULT_RESULT.level);
   const inspectRef = useRef<InspectFn | null>(null);
   const loadingRef = useRef<Promise<InspectFn> | null>(null);
@@ -121,6 +139,25 @@ export function CommandCheck({
     const applied = applyHash();
     window.addEventListener("hashchange", applyHash);
 
+    // Raycast-style shortcuts: `/` focuses input, `1`-`4` switches presets when not typing
+    const onShortcut = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) {
+        return;
+      }
+      if (e.key === "/") {
+        e.preventDefault();
+        textareaRef.current?.focus();
+      } else if (["1", "2", "3", "4"].includes(e.key)) {
+        const preset = HERO_PRESETS[Number(e.key) - 1];
+        if (preset) {
+          setInput(preset.cmd);
+          void evaluate(preset.cmd, true);
+        }
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
@@ -139,6 +176,7 @@ export function CommandCheck({
     }
     return () => {
       window.removeEventListener("hashchange", applyHash);
+      window.removeEventListener("keydown", onShortcut);
       if (idleId !== null && typeof win.cancelIdleCallback === "function") {
         win.cancelIdleCallback(idleId);
       }
@@ -224,6 +262,7 @@ export function CommandCheck({
                 $
               </span>
               <textarea
+                ref={textareaRef}
                 id="live-command-input"
                 rows={2}
                 value={input}
@@ -373,7 +412,7 @@ export function CommandCheck({
                   setCopiedResult(true);
                   setTimeout(() => setCopiedResult(false), 1800);
                 }}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-hairline bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-hairline bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink active:scale-95"
               >
                 {copiedResult ? (
                   <>
@@ -387,6 +426,63 @@ export function CommandCheck({
                   </>
                 )}
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const md = [
+                    `### TechAssist Command Check: **${result.level}**`,
+                    "```sh",
+                    result.command,
+                    "```",
+                    ...result.findings.map((f) => `- **[${f.level}]** ${f.reason}`),
+                    result.saferAlternative ? `\n> **Safer alternative:** ${result.saferAlternative}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join("\n");
+                  void navigator.clipboard?.writeText(md);
+                  setCopiedPr(true);
+                  setTimeout(() => setCopiedPr(false), 1800);
+                }}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-hairline bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent-border hover:text-accent-text active:scale-95"
+              >
+                {copiedPr ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--verdict-safe-text)]" aria-hidden="true" />
+                    Copied PR Markdown
+                  </>
+                ) : (
+                  <>
+                    <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                    Copy PR comment
+                  </>
+                )}
+              </button>
+
+              <span className="hidden font-mono text-[10px] text-ink-muted sm:inline">
+                Shortcuts: <kbd className="rounded border border-hairline bg-surface px-1">/</kbd> focus ·{" "}
+                <kbd className="rounded border border-hairline bg-surface px-1">1-4</kbd> presets
+              </span>
+            </div>
+
+            {/* Real capability tags derived directly from inspector findings */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Capabilities:</span>
+              {deriveCapabilities(result).map((cap) => (
+                <span
+                  key={cap}
+                  className={cn(
+                    "rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                    result.level === "SAFE"
+                      ? "border-[var(--verdict-safe-border)] bg-[var(--verdict-safe-bg)] text-[var(--verdict-safe-text)]"
+                      : result.level === "DANGEROUS"
+                      ? "border-accent-border/50 bg-accent-soft text-accent-text"
+                      : "border-hairline bg-surface text-ink-secondary"
+                  )}
+                >
+                  {cap}
+                </span>
+              ))}
             </div>
 
             <details className="rounded-sm border border-hairline bg-canvas/70 px-3 py-2 text-xs">

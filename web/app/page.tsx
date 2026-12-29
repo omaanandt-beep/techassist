@@ -8,6 +8,8 @@ import { DeferredPasteGuard } from "@/components/command-extras";
 import { InstallBlock } from "@/components/install-block";
 import { ComparisonCell } from "@/components/comparison-cell";
 import { BentoHighlights } from "@/components/bento-highlights";
+import { AttackSplitDemo } from "@/components/attack-split-demo";
+import { TerminalReplay } from "@/components/terminal-replay";
 import { SectionDock } from "@/components/section-dock";
 import { DangerQuiz } from "@/components/danger-quiz";
 import { Reveal } from "@/components/reveal";
@@ -231,6 +233,8 @@ export default function HomePage() {
       </section>
 
       {/* APPLE-STYLE INTERACTIVE FEATURE TOUR */}
+      <AttackSplitDemo />
+      <TerminalReplay />
       <AppleShowcase />
 
       {/* SECOND HERO: PROTECT YOUR AI CODING AGENT */}
