@@ -8,6 +8,7 @@ import { DeferredPasteGuard } from "@/components/command-extras";
 import { InstallBlock } from "@/components/install-block";
 import { ComparisonCell } from "@/components/comparison-cell";
 import { BentoHighlights } from "@/components/bento-highlights";
+import { SectionDock } from "@/components/section-dock";
 import { DangerQuiz } from "@/components/danger-quiz";
 import { Reveal } from "@/components/reveal";
 import { Badge } from "@/components/ui/badge";
@@ -115,7 +116,7 @@ export default function HomePage() {
   return (
     <div className="hero-spotlight min-w-0">
       {/* HERO */}
-      <section className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10">
+      <section id="hero" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10">
         <div className="mx-auto max-w-3xl text-center animate-stage-in">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/85 px-3 py-1 font-mono text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--verdict-safe-dot)]" aria-hidden="true" />
@@ -154,7 +155,7 @@ export default function HomePage() {
         <BentoHighlights />
 
         {/* PROOF STRIP (separate labeled suites — never presented as one combined benchmark) */}
-        <div className="mx-auto mt-6 max-w-4xl rounded-xl border border-hairline bg-surface p-4 shadow-[var(--shadow-card)] sm:mt-8 sm:p-5">
+        <div id="proof" className="mx-auto mt-6 max-w-4xl scroll-mt-24 rounded-xl border border-hairline bg-surface p-4 shadow-[var(--shadow-card)] sm:mt-8 sm:p-5">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Link
               href="/benchmarks/#inspector"
@@ -661,6 +662,7 @@ if ($DryRun) { Write-Host "[DRY-RUN] Clear-DnsClientCache" }
           </div>
         </div>
       </section>
+      <SectionDock />
     </div>
   );
 }

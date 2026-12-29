@@ -126,7 +126,7 @@
   --verdict-dangerous-text: #fca5a5;
   --verdict-dangerous-dot: #f87171;
 
-  --shadow-card: 0 16px 40px -20px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 16px 40px -20px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04);
   --shadow-stamp: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
