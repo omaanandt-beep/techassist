@@ -11,7 +11,7 @@ _LEVEL_MAP = {
 }
 
 
-def findings_to_sarif(findings: List[Dict[str, Any]], version: str = "0.4.1") -> Dict[str, Any]:
+def findings_to_sarif(findings: List[Dict[str, Any]], version: str = "0.4.2") -> Dict[str, Any]:
     results = []
     for item in findings:
         lvl = str(item.get("level", "CAUTION")).upper()

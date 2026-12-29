@@ -70,7 +70,7 @@ def handle_jsonrpc(req: Dict[str, Any]) -> Dict[str, Any]:
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "techassist-mcp", "version": "0.4.1"},
+                "serverInfo": {"name": "techassist-mcp", "version": "0.4.2"},
             },
         }
     if method == "tools/list":

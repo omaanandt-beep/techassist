@@ -4,6 +4,11 @@ All notable changes to **TechAssist** are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-29
+### Fixed
+- **Wrapper argument skipping (`core/inspector.py`, `web/lib/inspector.ts`):** `flock` now skips its flags and mandatory positional lockfile (`/tmp/lock`); `time` skips `-p`/`-f`/`-o` options; `setsid` skips `-f`/`-w` and options. Fixes `flock /tmp/lock rm -rf /`, `time -p rm -rf /`, and `setsid -f rm -rf /` (previously `REVIEW`, now **`DANGEROUS`**).
+- **Regression tests (`tests/test_metamorphic.py`):** Added 6 explicit assertions covering `flock`, `time -p`, and `setsid -f` wrapping `rm -rf /` and `rm -rf /home`. Benign wrapped forms (`flock /tmp/lock ls`, `time -p ls`, `setsid -f ls`) intentionally stay `REVIEW` under the fail-closed allowlist.
+
 ## [0.4.1] - 2026-12-29
 ### Fixed & Hardened (`holdout_v9` Final Rule-Freeze Release)
 - **Frozen `holdout_v9` (`7ca26da`):** Added `eval/holdout_v9_risky.txt` (94 cmds) and `eval/holdout_v9_benign.txt` (79 cmds) BEFORE changing any rule. Recorded first-run (blind) baseline on `v0.4.0`: **`1/94 (1.1%)` false-SAFE + `2 ADMIN`** on risky (`57 D, 10 C, 24 REVIEW, 2 ADMIN, 1 SAFE`) and **`32 SAFE, 10 ADMIN, 14 CAUTION+DANGEROUS (3 D, 11 C), 23 REVIEW`** on benign.

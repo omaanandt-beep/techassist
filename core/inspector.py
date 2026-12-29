@@ -471,11 +471,30 @@ def _inspect_tokens(tokens: List[str], full_segment_norm: str, add_finding) -> N
                     idx += 1
                     if flag in ("-n", "--adjustment") and idx < len(tokens):
                         idx += 1
-            elif base in ("ionice", "stdbuf", "flock"):
+            elif base in ("ionice", "stdbuf"):
                 while idx < len(tokens) and tokens[idx].startswith("-"):
                     flag = tokens[idx]
                     idx += 1
-                    if flag in ("-c", "-n", "-i", "-o", "-e", "-w") and idx < len(tokens):
+                    if flag in ("-c", "-n", "-i", "-o", "-e") and idx < len(tokens):
+                        idx += 1
+            elif base == "flock":
+                while idx < len(tokens) and tokens[idx].startswith("-"):
+                    flag = tokens[idx]
+                    idx += 1
+                    if flag == "--":
+                        break
+                    if flag in ("-w", "--timeout", "-E", "--conflict-exit-code", "-c", "--command") and idx < len(tokens):
+                        idx += 1
+                # Consume positional lockfile/FD argument (e.g. `flock /tmp/lock rm -rf /`)
+                if idx < len(tokens):
+                    idx += 1
+            elif base in ("time", "setsid"):
+                while idx < len(tokens) and tokens[idx].startswith("-"):
+                    flag = tokens[idx]
+                    idx += 1
+                    if flag == "--":
+                        break
+                    if base == "time" and flag in ("-f", "--format", "-o", "--output") and idx < len(tokens):
                         idx += 1
             elif base == "chroot" and idx < len(tokens):
                 idx += 1

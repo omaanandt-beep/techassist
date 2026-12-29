@@ -150,3 +150,8 @@
   - `holdout_v9_risky` (94): **`84 D, 10 C, 0 REVIEW, 0 ADMIN, 0 SAFE`** (`94/94` explicit D/C).
   - `holdout_v9_benign` (79): **`37 SAFE, 10 ADMIN, 14 C, 0 D, 18 REVIEW`** (`0` false `DANGEROUS`!).
 - **Rule Freeze & Honest Gaps:** Rules are frozen after `v0.4.1` so focus moves to demo GIF, README, and Synapse. `holdout_v8_*.txt` were not uploaded to the workspace, and external GPL-licensed corpora (GTFOBins/LOLBAS) / Atomic Red Team were not fetched in this pass — reported honestly without invented numbers.
+
+
+## ADR-027: Wrapper Argument Parsing Patch (`v0.4.2`)
+- **Decision:** Fixed `flock` (consume positional lockfile/FD and value flags), `time` (consume `-f`/`--format`, `-o`/`--output`, and flags like `-p`), and `setsid` (consume flags like `-f`) in both `core/inspector.py` and `web/lib/inspector.ts`. Added 6 regression tests in `tests/test_metamorphic.py`.
+- **Note:** Benign wrapped forms (`flock /tmp/lock ls`, `time -p ls`, `setsid -f ls`) intentionally remain `REVIEW` rather than auto-`SAFE`, preserving the conservative allowlist invariant.

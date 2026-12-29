@@ -454,11 +454,27 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
             idx++;
             if (["-n", "--adjustment"].includes(flag) && idx < tokens.length) idx++;
           }
-        } else if (["ionice", "stdbuf", "flock"].includes(b)) {
+        } else if (["ionice", "stdbuf"].includes(b)) {
           while (idx < tokens.length && tokens[idx].startsWith("-")) {
             const flag = tokens[idx];
             idx++;
-            if (["-c", "-n", "-i", "-o", "-e", "-w"].includes(flag) && idx < tokens.length) idx++;
+            if (["-c", "-n", "-i", "-o", "-e"].includes(flag) && idx < tokens.length) idx++;
+          }
+        } else if (b === "flock") {
+          while (idx < tokens.length && tokens[idx].startsWith("-")) {
+            const flag = tokens[idx];
+            idx++;
+            if (flag === "--") break;
+            if (["-w", "--timeout", "-E", "--conflict-exit-code", "-c", "--command"].includes(flag) && idx < tokens.length) idx++;
+          }
+          // Consume positional lockfile/FD argument
+          if (idx < tokens.length) idx++;
+        } else if (b === "time" || b === "setsid") {
+          while (idx < tokens.length && tokens[idx].startsWith("-")) {
+            const flag = tokens[idx];
+            idx++;
+            if (flag === "--") break;
+            if (b === "time" && ["-f", "--format", "-o", "--output"].includes(flag) && idx < tokens.length) idx++;
           }
         } else if (b === "chroot" && idx < tokens.length) {
           idx++;

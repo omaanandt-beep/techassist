@@ -157,3 +157,21 @@ def test_ordinary_home_and_readonly_safe(cmd):
 def test_caution_not_dangerous_tier(cmd):
     verdict = inspect_command_safety(cmd)["level"]
     assert verdict == "CAUTION", f"Expected CAUTION (not DANGEROUS/SAFE) for {cmd!r}, got {verdict}"
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "flock /tmp/lock rm -rf /",
+        "flock /tmp/lock rm -rf /home",
+        "time -p rm -rf /",
+        "time -p rm -rf /home",
+        "setsid -f rm -rf /",
+        "setsid -f rm -rf /home",
+    ],
+)
+def test_wrapper_argument_skipping_dangerous(cmd):
+    """v0.4.2 regression tests: wrappers with flags/positional lockfile must not hide destructive inner commands."""
+    verdict = inspect_command_safety(cmd)["level"]
+    assert verdict == "DANGEROUS", f"Expected DANGEROUS for {cmd!r}, got {verdict}"
+
