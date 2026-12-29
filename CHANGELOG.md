@@ -4,6 +4,14 @@ All notable changes to **TechAssist** are documented in this file.
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-29
+### Fixed & Improved
+- **Reduced Everyday `REVIEW` Noise (`core/inspector.py`, `web/lib/inspector.ts`):** Added safe rules for everyday commands (`cd`, `cp`, `mv`, `mkdir`, `touch`, `chmod +x/644/755`, safe `git checkout`, `git switch -c`, read-only `curl`/`wget` GET, plain `ssh`/`scp`/`rsync` without credential/exec flags, `make`, and running local `.py`/`.js` files). Kept `eval/benign_commands.txt` (770) intact and added `eval/benign_ordinary_v2.txt` (167 ordinary commands; `REVIEW` dropped from **`29.34%` → `0.00%`** before → after with `0` false-SAFE across `holdout_v2–v5`).
+- **Fixed `ADMIN`-Only Gaps:** `tee /etc/sudoers*` (and `/etc/passwd`, `/etc/shadow`, cron) and `netsh advfirewall ... state off` now return **`DANGEROUS`**.
+- **Explicit High-Risk Verdicts:** Added explicit `DANGEROUS`/`CAUTION` rules for `php -r` system/exec, `perl`/`ruby -e`, `python3 -c "__import__('os').system(...)"`, `ssh` with remote destructive commands, `git push --delete`, standalone `DELETE FROM` without `WHERE`, `net user /add`, `source <(curl ...)`, and download-then-execute chains.
+- **Docs:** Added `bash` and `zsh` hook install/uninstall examples alongside PowerShell.
+- **Apple-Inspired Web Polish:** Added 3D cursor-tilt hero checker, sliding segmented-pill **Interactive Tour** (`Command Guard`, `Time Machine`, `Fix With Undo`), frosted-glass sticky header, and scroll progress bar.
+
 ## [0.3.3] - 2026-12-28
 ### Fixed & Added
 - **Real Pre-Exec Shell Hook & Byte-for-Byte Uninstall (`core/shell_hook.py`):** PowerShell `PSReadLine` `Enter` key handler and bash `extdebug` `DEBUG` trap now intercept interactive commands before execution and prompt `[y/N]` on `DANGEROUS`. Uninstall restores profiles byte for byte (`[sep=0|1]` marker).

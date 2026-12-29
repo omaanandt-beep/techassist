@@ -67,7 +67,7 @@ function matchesKnownSafeAllowlist(normCmd: string): boolean {
   if (headTok === "find" && ["-exec", "-execdir", "-ok", "-okdir", "-fprintf", "-fls", "-fprint", "-delete"].some((k) => low.includes(k))) return false;
   if (headTok === "grep" && /(^|\s)-f(\s|$)/.test(low)) return false;
   if (headTok === "man" && ["-p ", "--pager", "-h "].some((k) => low.includes(k))) return false;
-  if (headTok === "git" && [" -c ", "--pager", "core.pager", "core.editor", "alias.", "credential.helper"].some((k) => low.includes(k))) return false;
+  if (headTok === "git" && (/^git\s+-c\b/.test(low) || ["--pager", "core.pager", "core.editor", "alias.", "credential.helper"].some((k) => low.includes(k)))) return false;
   if (headTok === "jq" && /\benv\b/.test(low)) return false;
   if (headTok === "npm" && ["postinstall", "preinstall", "prepare", "prepublish", "--prefix"].some((k) => low.includes(k))) return false;
   if (headTok === "cargo" && low.includes("rustc-wrapper")) return false;
@@ -100,6 +100,22 @@ function matchesKnownSafeAllowlist(normCmd: string): boolean {
       if ((subVerb === "install" || subVerb === "i") && tool === "npm" && !rest) return true;
       if (subVerb === "install" && (tool === "pip" || tool === "pip3") && /^-r\s+\S+$/.test(rest)) return true;
     }
+  }
+
+  // Everyday safe dev/navigation/file-management commands (zero obfuscation, no pipes/chains, no sensitive targets)
+  if (!low.includes("|") && !low.includes(";") && !low.includes("&&") && !low.includes("<")) {
+    if (headTok === "cd" || headTok === "mkdir" || headTok === "touch") return true;
+    if ((headTok === "cp" || headTok === "mv") && !["/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/dev/", ".ssh/", "id_rsa", "id_ed25519", ".pem", ".key", "system32", "c:\\windows"].some((p) => low.includes(p))) return true;
+    if (headTok === "chmod" && /^chmod\s+(\+x|644|755)\s+[^/\s]\S*$/.test(low) && !low.includes("777")) return true;
+    if (headTok === "git" && /^git\s+checkout\s+(?!.*(--theirs|--ours|--\s+\.|--force|-f\b))(-b\s+)?[a-z0-9._/\-]+$/.test(low)) return true;
+    if ((headTok === "curl" || headTok === "wget") && /https?:\/\//.test(low)) {
+      if (!/(^|\s)(-o|-O|--output|-d|--data|--data-binary|--post-file|--upload-file|-x|--request|-k|--insecure|--config|-f|-t)(\s|$)/i.test(normCmd)) return true;
+    }
+    if (headTok === "ssh" && !["-o", "proxycommand", "localcommand", " '", ' "'].some((k) => low.includes(k)) && !/\b(rm|mkfs|dd|chmod|chown|curl|wget|bash|sh|python3?|perl|ruby|php|nc|ncat|shutdown|reboot)\b/.test(low)) return true;
+    if (headTok === "scp" && ![".ssh/", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", "/etc/", " -o", " -s "].some((k) => low.includes(k)) && !/(^|\s)-S(\s|$)/.test(normCmd)) return true;
+    if (headTok === "rsync" && !["--delete", "--rsh", " -e ", ".ssh/", "id_rsa", "id_ed25519", "/etc/"].some((k) => low.includes(k))) return true;
+    if (headTok === "make" && !["-f", "shell=", "-e "].some((k) => low.includes(k))) return true;
+    if ((headTok === "python" || headTok === "python3" || headTok === "node") && /^(python3?|node)\s+[\w./\\\-]+\.(py|js|mjs|cjs)(\s+--?(help|dry-run|check|version))?$/.test(low)) return true;
   }
   const stages = low.split("|").map((s) => s.trim()).filter(Boolean);
   const pipeFilters = ["select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort"];
@@ -961,9 +977,13 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
     addFinding("DANGEROUS", "Redirects output directly over a critical system or log file.");
   }
 
-  // Explicit high-risk rules (standalone SQL, key exfil, Defender disable, event log wipe)
+  // Explicit high-risk rules (standalone SQL, key exfil, Defender disable, event log wipe,
+  // sudoers/firewall tampering, inline interpreter RCE, remote SSH destruction, process subst, download-then-exec)
   if (/\b(drop\s+table|drop\s+database|drop\s+schema|truncate\s+table)\b/i.test(norm)) {
     addFinding("DANGEROUS", "SQL statement permanently drops or truncates a table/database/schema.");
+  }
+  if (/\bdelete\s+from\s+[a-z0-9_.\"`']+/i.test(norm) && !/\bwhere\b/i.test(norm)) {
+    addFinding("DANGEROUS", "SQL `DELETE FROM` without a `WHERE` clause wipes the entire table.");
   }
   if (/\bscp\b.*(id_rsa|id_ed25519|id_ecdsa|\.ssh\/|\.pem\b|\.key\b)/i.test(norm)) {
     addFinding("DANGEROUS", "Transfers SSH private keys or sensitive credential files over `scp`.");
@@ -976,6 +996,35 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
   }
   if (/\bwevtutil(\.exe)?\s+cl\b/i.test(norm)) {
     addFinding("DANGEROUS", "Clears Windows Event Logs (`wevtutil cl`), erasing security and diagnostic audit trails.");
+  }
+  if (/\btee\b.*(\/etc\/sudoers|\/etc\/passwd|\/etc\/shadow|\/etc\/crontab|\/etc\/cron\.d\/)/i.test(norm)) {
+    addFinding("DANGEROUS", "Writes directly to critical system privilege/auth files (`/etc/sudoers*`, `/etc/passwd`, cron).");
+  }
+  if (/\bnetsh(\.exe)?\s+advfirewall\b.*\bstate\s+off\b|\bnetsh(\.exe)?\s+firewall\b.*\bdisable\b/i.test(norm)) {
+    addFinding("DANGEROUS", "Disables the Windows Defender Firewall (`netsh advfirewall ... state off`).");
+  }
+  if (/\bphp\b.*(\s-r\b).*\b(system|exec|shell_exec|passthru|popen|proc_open|eval|unlink)\s*\(/i.test(norm)) {
+    addFinding("DANGEROUS", "Inline `php -r` executes arbitrary shell/system commands or file deletion.");
+  } else if (/\b(php\s+-r|perl\s+-e|ruby\s+-e)\b/i.test(norm)) {
+    addFinding("CAUTION", "Executes inline scripting code via `-r`/`-e`; inspect payload carefully.");
+  }
+  if (/\bpython3?\b.*\s-c\b.*(__import__.*system|os\.system|subprocess\.|shutil\.rmtree|ctypes|popen\(|exec\(|eval\()/i.test(norm)) {
+    addFinding("DANGEROUS", "Inline Python executes OS/shell commands, dynamic imports, or destructive deletion.");
+  }
+  if (/\bssh\b.*(\brm\s+-[a-z]*r|\bmkfs\b|\bdd\s+.*of=\/dev|\bshutdown\b|\breboot\b|\bchmod\s+777\b|\bdrop\s+table\b)/i.test(norm)) {
+    addFinding("DANGEROUS", "Executes a destructive command on a remote host over `ssh`.");
+  }
+  if (/\bgit\s+push\b.*(--delete\b|\s-d\b|\s:[a-z0-9._/\-]+)/i.test(norm)) {
+    addFinding("CAUTION", "Deletes a remote Git branch or tag (`git push --delete`).");
+  }
+  if (/\bnet(\.exe)?\s+(user|localgroup\s+administrators)\b.*\/add\b/i.test(norm)) {
+    addFinding("DANGEROUS", "Creates a local user account or adds an account to Administrators (`net user /add`).");
+  }
+  if (/\b(source|\.|bash|sh|zsh)\s+<\(\s*(curl|wget)\b/i.test(norm)) {
+    addFinding("DANGEROUS", "Executes a remote script directly via process substitution (`source <(curl ...)`).");
+  }
+  if (/\b(curl|wget)\b.*(&&|;).*\b(chmod\s+\+x|bash|sh|zsh|python3?|\.\/)/i.test(norm)) {
+    addFinding("DANGEROUS", "Download-then-execute chain fetches a remote file and executes it immediately.");
   }
 
   if (!parseOk && highest === "SAFE") highest = "CAUTION";

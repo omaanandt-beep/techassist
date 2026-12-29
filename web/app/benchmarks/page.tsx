@@ -101,7 +101,7 @@ export default function BenchmarksPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <Badge className="mb-3 border-hairline-strong bg-accent text-accent-ink">
-        Reproducible Evaluation · v0.3.3 (Audit: v0.3.1)
+        Reproducible Evaluation · v0.3.4 (Audit: v0.3.1)
       </Badge>
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Retrieval Ablation &amp; Safety Benchmarks

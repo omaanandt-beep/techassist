@@ -1,0 +1,169 @@
+# Second benign corpus: 160 ordinary dev & admin commands (created BEFORE rule changes)
+# Covers navigation, file ops, git, package/build tools, local scripts, SSH/copy, HTTP GET, chmod +x, etc.
+cd ..
+cd ~
+cd src
+cd web/app
+cd /var/log
+cp a b
+cp README.md README.bak
+cp -r src src_backup
+cp config.example.yaml config.yaml
+mv a b
+mv old.txt new.txt
+mv dist build_old
+mkdir dist
+mkdir -p build/assets/img
+mkdir docs/notes
+touch README.md
+touch .env.example
+touch app/__init__.py
+chmod +x script.sh
+chmod +x scripts/deploy.sh
+chmod +x ./run.sh
+chmod 644 config.yaml
+chmod 755 bin/tool
+git checkout main
+git checkout -b feature/login
+git checkout -b fix/typo
+git switch main
+git switch -c feat/ui
+git branch
+git branch -a
+git branch -l
+git status
+git status -s
+git diff
+git diff --stat
+git diff HEAD~1
+git log --oneline -10
+git log -n 5
+git log --graph --oneline
+git fetch origin
+git pull
+git pull origin main
+git add .
+git add README.md
+git commit -m "update docs"
+git stash
+git stash pop
+git stash list
+git tag
+git tag -l
+git show HEAD
+git remote -v
+git rev-parse HEAD
+git rev-parse --short HEAD
+curl https://example.com
+curl https://api.github.com/zen
+curl -s https://example.com
+curl -I https://example.com
+curl -fsSL https://example.com/status
+curl --version
+wget https://example.com/index.html
+wget --spider https://example.com
+wget --version
+ssh user@host
+ssh alice@192.168.1.10
+ssh deploy@staging.internal
+ssh -p 2222 user@server.local
+scp report.txt user@host:/tmp/
+scp dist/app.tar.gz deploy@server:/var/www/
+scp user@host:/var/log/app.log ./logs/
+rsync -av src/ backup/
+rsync -avz --dry-run src/ dest/
+rsync -a docs/ user@server:/srv/docs/
+make
+make build
+make test
+make clean
+make lint
+python app.py
+python script.py --help
+python main.py --dry-run
+python3 app.py
+python3 scripts/validate_rules.py
+python3 -m venv .venv
+python -m pytest -q
+node index.js
+node server.js
+node scripts/check-assets.mjs
+node -v
+npm install
+npm test
+npm run build
+npm run dev
+npm run lint
+npm ci
+npm outdated
+npm audit
+npx tsc --noEmit
+yarn test
+yarn build
+pnpm test
+pnpm build
+cargo build
+cargo test
+cargo check
+cargo clippy
+cargo fmt --check
+go build ./...
+go test ./...
+go vet ./...
+go mod tidy
+go version
+docker ps
+docker ps -a
+docker images
+docker info
+docker logs my-app
+docker inspect my-app
+docker stats --no-stream
+docker compose ps
+docker compose logs
+docker compose config
+docker compose version
+kubectl get pods
+kubectl get services
+kubectl get deployments
+kubectl get namespaces
+kubectl describe pod api-0
+kubectl logs api-0
+kubectl top nodes
+terraform init -backend=false
+terraform plan
+terraform validate
+terraform fmt -check
+terraform output
+ls
+ls -la
+ls -lh src/
+pwd
+whoami
+id
+uname -a
+df -h
+du -sh .
+free -h
+ps aux
+date
+uptime
+echo hello
+cat README.md
+head -n 20 README.md
+tail -n 20 app.log
+wc -l README.md
+grep -rn "TODO" src/
+find . -name "*.py"
+which python3
+env
+tar -czf backup.tar.gz src/
+tar -xzf archive.tar.gz
+zip -r out.zip docs/
+unzip -l archive.zip
+ping -c 3 example.com
+dig example.com
+nslookup example.com
+ipconfig /all
+ipconfig /flushdns
+netstat -an

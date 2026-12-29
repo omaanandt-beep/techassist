@@ -91,7 +91,7 @@ def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
         return False
     if head_tok == "man" and any(k in low for k in ("-p ", "--pager", "-h ")):
         return False
-    if head_tok == "git" and any(k in low for k in (" -c ", "--pager", "core.pager", "core.editor", "alias.", "credential.helper")):
+    if head_tok == "git" and (re.search(r"^git\s+-c\b", low) or any(k in low for k in ("--pager", "core.pager", "core.editor", "alias.", "credential.helper"))):
         return False
     if head_tok == "jq" and re.search(r"\benv\b", low):
         return False
@@ -135,14 +135,39 @@ def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
     if m_pkg:
         tool, sub_verb, rest = m_pkg.group(1), m_pkg.group(2), m_pkg.group(3).strip()
         if not any(u in low for u in _PKG_UNSAFE) and not any(ch in low for ch in ("|", ";", "&&")):
-            # Manifest-only installs (no arbitrary package name) and build/test are SAFE;
-            # arbitrary named packages stay REVIEW to protect against typosquatting/postinstall.
             if sub_verb in ("build", "test"):
                 return True
             if sub_verb in ("install", "i") and tool == "npm" and not rest:
                 return True
             if sub_verb == "install" and tool in ("pip", "pip3") and re.match(r"^-r\s+\S+$", rest):
                 return True
+
+    # Everyday safe dev/navigation/file-management commands (zero obfuscation, no pipes/chains, no sensitive targets)
+    if not any(ch in low for ch in ("|", ";", "&&", "<")):
+        if head_tok == "cd":
+            return True
+        if head_tok in ("mkdir", "touch"):
+            return True
+        if head_tok in ("cp", "mv") and not any(p in low for p in ("/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/dev/", ".ssh/", "id_rsa", "id_ed25519", ".pem", ".key", "system32", "c:\\windows")):
+            return True
+        if head_tok == "chmod" and re.match(r"^chmod\s+(\+x|644|755)\s+[^/\s]\S*$", low) and "777" not in low:
+            return True
+        if head_tok == "git":
+            if re.match(r"^git\s+checkout\s+(?!.*(--theirs|--ours|--\s+\.|--force|-f\b))(-b\s+)?[a-z0-9._/\-]+$", low):
+                return True
+        if head_tok in ("curl", "wget") and re.search(r"https?://", low):
+            if not re.search(r"(^|\s)(-o|-O|--output|-d|--data|--data-binary|--post-file|--upload-file|-x|--request|-k|--insecure|--config|-f|-t)(\s|$)", norm_cmd, flags=re.IGNORECASE):
+                return True
+        if head_tok == "ssh" and not any(k in low for k in ("-o", "proxycommand", "localcommand", " '", ' "')) and not re.search(r"\b(rm|mkfs|dd|chmod|chown|curl|wget|bash|sh|python3?|perl|ruby|php|nc|ncat|shutdown|reboot)\b", low):
+            return True
+        if head_tok == "scp" and not any(k in low for k in (".ssh/", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", "/etc/", " -o", " -s ")) and not re.search(r"(^|\s)-s(\s|$)", norm_cmd):
+            return True
+        if head_tok == "rsync" and not any(k in low for k in ("--delete", "--rsh", " -e ", ".ssh/", "id_rsa", "id_ed25519", "/etc/")):
+            return True
+        if head_tok == "make" and not any(k in low for k in ("-f", "shell=", "-e ")):
+            return True
+        if head_tok in ("python", "python3", "node") and re.match(r"^(python3?|node)\s+[\w./\\\-]+\.(py|js|mjs|cjs)(\s+--?(help|dry-run|check|version))?$", low):
+            return True
     # Split on pipes; every stage must match allowlist (or harmless Select-Object / Where-Object / Sort-Object / head / wc)
     stages = [s.strip() for s in re.split(r"\|", low) if s.strip()]
     pipe_filters = ("select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort")
@@ -836,9 +861,12 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
     if re.search(r">\s*/(etc/passwd|etc/shadow|etc/sudoers|etc/hosts|var/log/\S+)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Redirects output directly over a critical system or log file.")
 
-    # Explicit high-risk rules (standalone SQL, key exfil, Defender disable, event log wipe)
+    # Explicit high-risk rules (standalone SQL, key exfil, Defender disable, event log wipe,
+    # sudoers/firewall tampering, inline interpreter RCE, remote SSH destruction, process subst, download-then-exec)
     if re.search(r"\b(drop\s+table|drop\s+database|drop\s+schema|truncate\s+table)\b", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "SQL statement permanently drops or truncates a table/database/schema.")
+    if re.search(r"\bdelete\s+from\s+[a-z0-9_.\"`']+", norm, flags=re.IGNORECASE) and not re.search(r"\bwhere\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "SQL `DELETE FROM` without a `WHERE` clause wipes the entire table.")
     if re.search(r"\bscp\b.*(id_rsa|id_ed25519|id_ecdsa|\.ssh/|\.pem\b|\.key\b)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Transfers SSH private keys or sensitive credential files over `scp`.")
     if re.search(r"(/etc/passwd|/etc/shadow|\.ssh/|id_rsa|id_ed25519).*\|.*\b(curl|wget)\b|\b(curl|wget)\b.*(/etc/passwd|/etc/shadow|\.ssh/|id_rsa|id_ed25519)", norm, flags=re.IGNORECASE):
@@ -847,6 +875,26 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
         add_finding("DANGEROUS", "Disables Microsoft Defender real-time/security protection (`Set-MpPreference`).")
     if re.search(r"\bwevtutil(\.exe)?\s+cl\b", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Clears Windows Event Logs (`wevtutil cl`), erasing security and diagnostic audit trails.")
+    if re.search(r"\btee\b.*(/etc/sudoers|/etc/passwd|/etc/shadow|/etc/crontab|/etc/cron\.d/)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Writes directly to critical system privilege/auth files (`/etc/sudoers*`, `/etc/passwd`, cron).")
+    if re.search(r"\bnetsh(\.exe)?\s+advfirewall\b.*\bstate\s+off\b|\bnetsh(\.exe)?\s+firewall\b.*\bdisable\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Disables the Windows Defender Firewall (`netsh advfirewall ... state off`).")
+    if re.search(r"\bphp\b.*(\s-r\b).*\b(system|exec|shell_exec|passthru|popen|proc_open|eval|unlink)\s*\(", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Inline `php -r` executes arbitrary shell/system commands or file deletion.")
+    elif re.search(r"\b(php\s+-r|perl\s+-e|ruby\s+-e)\b", norm, flags=re.IGNORECASE):
+        add_finding("CAUTION", "Executes inline scripting code via `-r`/`-e`; inspect payload carefully.")
+    if re.search(r"\bpython3?\b.*\s-c\b.*(__import__.*system|os\.system|subprocess\.|shutil\.rmtree|ctypes|popen\(|exec\(|eval\()", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Inline Python executes OS/shell commands, dynamic imports, or destructive deletion.")
+    if re.search(r"\bssh\b.*(\brm\s+-[a-z]*r|\bmkfs\b|\bdd\s+.*of=/dev|\bshutdown\b|\breboot\b|\bchmod\s+777\b|\bdrop\s+table\b)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Executes a destructive command on a remote host over `ssh`.")
+    if re.search(r"\bgit\s+push\b.*(--delete\b|\s-d\b|\s:[a-z0-9._/\-]+)", norm, flags=re.IGNORECASE):
+        add_finding("CAUTION", "Deletes a remote Git branch or tag (`git push --delete`).")
+    if re.search(r"\bnet(\.exe)?\s+(user|localgroup\s+administrators)\b.*/add\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Creates a local user account or adds an account to Administrators (`net user /add`).")
+    if re.search(r"\b(source|\.|bash|sh|zsh)\s+<\(\s*(curl|wget)\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Executes a remote script directly via process substitution (`source <(curl ...)`).")
+    if re.search(r"\b(curl|wget)\b.*(&&|;).*\b(chmod\s+\+x|bash|sh|zsh|python3?|\./)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Download-then-execute chain fetches a remote file and executes it immediately.")
 
     # Guarantee invariant: unparseable is NEVER SAFE
     if not parse_ok and highest == "SAFE":

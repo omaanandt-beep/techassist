@@ -166,7 +166,9 @@ techassist benchmark                        # Source-checkout only (requires eva
 
 # Opt-in reversible shell hook (always creates a timestamped backup first)
 techassist hook install --shell powershell
-techassist hook uninstall --shell powershell
+techassist hook install --shell bash
+techassist hook install --shell zsh
+techassist hook uninstall --shell bash
 
 # SARIF 2.1.0 + per-repo .techassist.yml policy
 techassist check-file deploy.sh --policy .techassist.yml --sarif`}
@@ -174,7 +176,7 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
         </Card>
 
         <Card>
-          <h2 className="font-display text-lg font-bold text-ink">Download Windows Executable (v0.3.3)</h2>
+          <h2 className="font-display text-lg font-bold text-ink">Download Windows Executable (v0.3.4)</h2>
           <p className="mt-2 text-sm text-ink-secondary">
             Single-file PyInstaller build with SHA-256 checksum attached to the GitHub Release (built in CI on{" "}
             <code className="font-mono font-semibold text-ink">v*</code> tags).
@@ -185,12 +187,12 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
             <code className="font-mono">Get-FileHash .\techassist.exe -Algorithm SHA256</code>).
           </p>
           <a
-            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.3.3"
+            href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.3.4"
             target="_blank"
             rel="noreferrer"
             className="mt-4 inline-flex min-h-[44px] items-center rounded-sm border-2 border-hairline-strong bg-accent px-4 py-2 font-mono text-xs font-bold text-accent-ink shadow-[2px_2px_0_var(--border-strong)] hover:brightness-95"
           >
-            Download techassist.exe + SHA-256 (v0.3.3) →
+            Download techassist.exe + SHA-256 (v0.3.4) →
           </a>
         </Card>
 
