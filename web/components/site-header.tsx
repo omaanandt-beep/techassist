@@ -7,6 +7,7 @@ import { Menu, X, WifiOff, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ScrollProgress } from "@/components/scroll-progress";
 
 const PRIMARY_NAV = [
   { href: "/app/command/", label: "Command", external: false },
@@ -22,7 +23,7 @@ export function SiteHeader() {
   const insideApp = pathname.startsWith("/app/");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-canvas/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-hairline bg-canvas/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-6">
           <Link
@@ -135,6 +136,7 @@ export function SiteHeader() {
           </div>
         </nav>
       )}
+      <ScrollProgress />
     </header>
   );
 }

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Clock, FileCode2, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { CommandCheck } from "@/components/command-check";
+import { TiltCard } from "@/components/tilt-card";
+import { AppleShowcase } from "@/components/apple-showcase";
 import { AgentGuardSection } from "@/components/agent-guard-section";
 import { DeferredPasteGuard } from "@/components/command-extras";
 import { InstallBlock } from "@/components/install-block";
@@ -123,7 +125,9 @@ export default function HomePage() {
         </div>
 
         <div className="mx-auto mt-5 max-w-4xl">
-          <CommandCheck initialCommand={"Remo`ve-Item -Recurse -Force C:\\temp"} />
+          <TiltCard>
+            <CommandCheck initialCommand={"Remo`ve-Item -Recurse -Force C:\\temp"} />
+          </TiltCard>
         </div>
 
         {/* PROOF STRIP (read directly from eval/results.json at build time) */}
@@ -187,6 +191,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* APPLE-STYLE INTERACTIVE FEATURE TOUR */}
+      <AppleShowcase />
 
       {/* SECOND HERO: PROTECT YOUR AI CODING AGENT */}
       <AgentGuardSection />
