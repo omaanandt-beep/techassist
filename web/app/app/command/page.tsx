@@ -4,22 +4,44 @@ import { Badge } from "@/components/ui/badge";
 
 export default function CommandPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
-      <div>
-        <Badge className="mb-2 border-hairline-strong bg-accent text-accent-ink">
-          Shared JSON rules · client-side + API
-        </Badge>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
-          Command Check, Paste-Guard &amp; Blast Radius
+    <div className="space-y-8">
+      <div className="rounded-xl border border-hairline bg-surface p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge className="border-accent-border bg-accent-soft text-accent-text">
+            v0.4.2 · Client-side parity · Never executes
+          </Badge>
+          <span className="font-mono text-[11px] text-ink-muted">
+            Press <kbd className="rounded border border-hairline bg-elevated px-1.5 py-0.5">Ctrl+K</kbd> to jump anywhere
+          </span>
+        </div>
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          Command Security Studio
         </h1>
-        <p className="mt-1.5 text-sm text-ink-secondary">
-          Inspect single commands token by token, audit pasted multi-line scripts, and preview read-only glob file counts.
+        <p className="mt-1.5 max-w-2xl text-sm text-ink-secondary">
+          Inspect shell and PowerShell commands token by token, audit pasted multi-line scripts with Paste-Guard,
+          and estimate read-only glob file counts with Blast Radius.
         </p>
       </div>
 
-      <CommandCheck />
-      <DeferredPasteGuard />
-      <BlastRadiusClient />
+      <section aria-label="Single command inspector">
+        <CommandCheck />
+      </section>
+
+      <section aria-label="Multi-line paste guard" className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
+        <h2 className="font-display text-lg font-bold text-ink">Multi-Line Paste-Guard</h2>
+        <p className="mb-4 mt-1 text-xs text-ink-secondary">
+          Paste a full script or AI answer to analyze every command line independently.
+        </p>
+        <DeferredPasteGuard />
+      </section>
+
+      <section aria-label="Blast radius estimator" className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
+        <h2 className="font-display text-lg font-bold text-ink">Read-Only Blast Radius</h2>
+        <p className="mb-4 mt-1 text-xs text-ink-secondary">
+          Preview file counts and sizes affected by a glob pattern when connected to the local backend (`127.0.0.1:8000`).
+        </p>
+        <BlastRadiusClient />
+      </section>
     </div>
   );
 }

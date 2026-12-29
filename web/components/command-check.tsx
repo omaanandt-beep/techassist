@@ -70,6 +70,7 @@ export function CommandCheck({
   const [stampKey, setStampKey] = useState(0);
   const [hasChecked, setHasChecked] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedResult, setCopiedResult] = useState(false);
   const prevLevel = useRef<RiskLevel>(STATIC_DEFAULT_RESULT.level);
   const inspectRef = useRef<InspectFn | null>(null);
   const loadingRef = useRef<Promise<InspectFn> | null>(null);
@@ -354,6 +355,69 @@ export function CommandCheck({
                 </span>
               </div>
             )}
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const summary = [
+                    `Command: ${result.command}`,
+                    `Verdict: ${result.level}`,
+                    `Advice: ${result.recommendation}`,
+                    ...result.findings.map((f) => `- [${f.level}] ${f.reason}`),
+                    result.saferAlternative ? `Safer alternative: ${result.saferAlternative}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join("\n");
+                  void navigator.clipboard?.writeText(summary);
+                  setCopiedResult(true);
+                  setTimeout(() => setCopiedResult(false), 1800);
+                }}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-hairline bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink"
+              >
+                {copiedResult ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--verdict-safe-text)]" aria-hidden="true" />
+                    Copied result
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Copy result
+                  </>
+                )}
+              </button>
+            </div>
+
+            <details className="rounded-sm border border-hairline bg-canvas/70 px-3 py-2 text-xs">
+              <summary className="cursor-pointer select-none font-mono text-[11px] font-semibold text-ink-muted hover:text-ink">
+                Technical details ({result.findings.length} finding{result.findings.length === 1 ? "" : "s"} · {result.tokens.length} token{result.tokens.length === 1 ? "" : "s"})
+              </summary>
+              <div className="mt-2 space-y-2 border-t border-hairline pt-2 font-mono text-[11px] text-ink-secondary">
+                <div>
+                  <span className="text-ink-muted">Parse status: </span>
+                  <span className="text-ink">{result.parseOk ? "clean" : "failed → fail-closed CAUTION"}</span>
+                </div>
+                <div>
+                  <span className="text-ink-muted">Normalized command: </span>
+                  <span className="wrap-anywhere text-ink">
+                    {result.tokens.map((t) => t.text).join(" ") || result.command}
+                  </span>
+                </div>
+                {result.findings.length > 0 && (
+                  <ul className="space-y-1">
+                    {result.findings.map((f, idx) => (
+                      <li key={idx} className="wrap-anywhere">
+                        <span className="font-semibold text-ink">[{f.level}]</span> {f.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="text-[10px] text-ink-muted">
+                  Static text analysis only — TechAssist never executes inspected commands.
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </div>

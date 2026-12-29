@@ -122,6 +122,21 @@ export default function HomePage() {
           <p className="mx-auto mt-2.5 max-w-2xl text-base leading-relaxed text-ink-secondary">
             Checks shell and PowerShell commands, decodes Windows crashes, and protects AI coding agents — runs locally.
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              href="/app/command/"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
+            >
+              Try Command Studio
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/benchmarks/"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-hairline bg-surface px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink"
+            >
+              View Benchmarks
+            </Link>
+          </div>
         </div>
 
         <div className="mx-auto mt-5 max-w-4xl">

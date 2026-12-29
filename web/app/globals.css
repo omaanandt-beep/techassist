@@ -4,37 +4,38 @@
 
 /* ==========================================================================
    TechAssist Design Tokens (Single Source of Truth)
-   Light-first editorial safety inspector:
-   Warm off-white paper (#FAF8F3) · Ink black (#141210) · Hazard yellow (#FACC15)
+   Dark-first developer-security workspace (graphite/obsidian inspired by
+   Linear, Raycast, Warp, Socket.dev, and Vercel):
+   #0A0B0E canvas · #111318 surface · #38BDF8 cyan-blue accent.
    Semantic verdict colors are reserved strictly for verdict states.
-   Dark mode is a dedicated warm-obsidian palette, never a blind inversion.
+   Light mode remains fully supported via the theme toggle.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Background / Surface scale (Light paper) */
-  --bg: #faf8f3;
+  /* Background / Surface scale (Light mode) */
+  --bg: #fafaf9;
   --surface: #ffffff;
-  --elevated: #f3efe6;
-  --panel: #e9e3d5;
+  --elevated: #f3f4f6;
+  --panel: #e5e7eb;
 
   /* Hairlines & borders */
-  --border-subtle: #e7e1d4;
-  --border: #d8d0c1;
-  --border-strong: #141210;
+  --border-subtle: #eceef2;
+  --border: #d7dce4;
+  --border-strong: #111318;
 
   /* Typography */
-  --text: #141210;
-  --text-secondary: #403b36;
-  --text-muted: #5c564e;
+  --text: #0d1117;
+  --text-secondary: #374151;
+  --text-muted: #5b6472;
 
-  /* Primary brand accent (Hazard Yellow) */
-  --accent: #facc15;
-  --accent-ink: #141210;
-  --accent-soft: #fef6c7;
-  --accent-border: #ca8a04;
-  --accent-text: #854d0e;
+  /* Primary brand accent (Cyan-Blue) */
+  --accent: #0284c7;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f2fe;
+  --accent-border: #0369a1;
+  --accent-text: #0369a1;
 
   /* Verdict colors (light mode — WCAG AA+ contrast) */
   --verdict-safe-bg: #dcfce7;
@@ -64,11 +65,11 @@
 
   /* Radius & elevation tokens */
   --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 
-  --shadow-card: 0 2px 0 rgba(20, 18, 16, 0.06), 0 12px 32px -18px rgba(20, 18, 16, 0.14);
-  --shadow-stamp: 0 4px 0 rgba(20, 18, 16, 0.12);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 28px -18px rgba(15, 23, 42, 0.14);
+  --shadow-stamp: 0 4px 0 rgba(15, 23, 42, 0.10);
 
   /* Motion tokens */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -78,54 +79,55 @@
 .dark {
   color-scheme: dark;
 
-  /* Dedicated warm-obsidian dark palette */
-  --bg: #11100e;
-  --surface: #181613;
-  --elevated: #211e1a;
-  --panel: #292520;
+  /* Premium graphite / near-black developer-security palette */
+  --bg: #0a0b0e;
+  --surface: #111318;
+  --elevated: #171a21;
+  --panel: #1d212a;
 
-  --border-subtle: rgba(245, 242, 235, 0.08);
-  --border: rgba(245, 242, 235, 0.14);
-  --border-strong: rgba(245, 242, 235, 0.32);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.24);
 
-  --text: #f5f2eb;
-  --text-secondary: #d4cec3;
-  --text-muted: #aba499;
+  --text: #f3f5f8;
+  --text-secondary: #c2c8d3;
+  --text-muted: #8b94a5;
 
-  --accent: #facc15;
-  --accent-ink: #141210;
-  --accent-soft: rgba(250, 204, 21, 0.14);
-  --accent-border: rgba(250, 204, 21, 0.52);
-  --accent-text: #fde047;
+  /* Restrained cyan-blue accent */
+  --accent: #38bdf8;
+  --accent-ink: #07131d;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-border: rgba(56, 189, 248, 0.48);
+  --accent-text: #7dd3fc;
 
   /* Verdict colors (dark mode — WCAG AA+ contrast) */
-  --verdict-safe-bg: rgba(34, 197, 94, 0.16);
-  --verdict-safe-border: rgba(74, 222, 128, 0.55);
+  --verdict-safe-bg: rgba(34, 197, 94, 0.14);
+  --verdict-safe-border: rgba(74, 222, 128, 0.48);
   --verdict-safe-text: #86efac;
   --verdict-safe-dot: #4ade80;
 
-  --verdict-admin-bg: rgba(59, 130, 246, 0.16);
-  --verdict-admin-border: rgba(96, 165, 250, 0.55);
+  --verdict-admin-bg: rgba(59, 130, 246, 0.14);
+  --verdict-admin-border: rgba(96, 165, 250, 0.48);
   --verdict-admin-text: #93c5fd;
   --verdict-admin-dot: #60a5fa;
 
-  --verdict-review-bg: rgba(139, 92, 246, 0.18);
-  --verdict-review-border: rgba(167, 139, 250, 0.6);
+  --verdict-review-bg: rgba(139, 92, 246, 0.16);
+  --verdict-review-border: rgba(167, 139, 250, 0.52);
   --verdict-review-text: #c4b5fd;
   --verdict-review-dot: #a78bfa;
 
-  --verdict-caution-bg: rgba(245, 158, 11, 0.16);
-  --verdict-caution-border: rgba(251, 191, 36, 0.55);
+  --verdict-caution-bg: rgba(245, 158, 11, 0.14);
+  --verdict-caution-border: rgba(251, 191, 36, 0.48);
   --verdict-caution-text: #fcd34d;
   --verdict-caution-dot: #fbbf24;
 
-  --verdict-dangerous-bg: rgba(239, 68, 68, 0.18);
-  --verdict-dangerous-border: rgba(248, 113, 113, 0.62);
+  --verdict-dangerous-bg: rgba(239, 68, 68, 0.15);
+  --verdict-dangerous-border: rgba(248, 113, 113, 0.55);
   --verdict-dangerous-text: #fca5a5;
   --verdict-dangerous-dot: #f87171;
 
-  --shadow-card: 0 18px 44px -22px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 242, 235, 0.06);
-  --shadow-stamp: 0 4px 0 rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 16px 40px -20px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-stamp: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 html {

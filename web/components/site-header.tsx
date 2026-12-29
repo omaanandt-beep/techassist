@@ -7,6 +7,7 @@ import { Menu, X, WifiOff, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { CommandPalette } from "@/components/command-palette";
 import { ScrollProgress } from "@/components/scroll-progress";
 
 const PRIMARY_NAV = [
@@ -82,6 +83,7 @@ export function SiteHeader() {
             </span>
           )}
 
+          <CommandPalette />
           <ThemeToggle />
 
           <button
