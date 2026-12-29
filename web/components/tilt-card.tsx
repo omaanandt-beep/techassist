@@ -55,10 +55,10 @@ export function TiltCard({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px z-10 rounded-lg opacity-0 transition-opacity duration-300"
+        className="pointer-events-none absolute -inset-px z-10 rounded-xl opacity-0 transition-opacity duration-300"
         style={{
           opacity: glow.active ? 1 : 0,
-          background: `radial-gradient(480px circle at ${glow.x}% ${glow.y}%, rgba(250, 204, 21, 0.14), transparent 55%)`,
+          background: `radial-gradient(480px circle at ${glow.x}% ${glow.y}%, rgba(56, 189, 248, 0.16), transparent 55%)`,
         }}
       />
       {children}
