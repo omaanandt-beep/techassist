@@ -231,12 +231,12 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hidden h-9 items-center gap-2 rounded-md border border-hairline bg-surface/80 px-2.5 text-xs text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink lg:inline-flex"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-hairline bg-surface/80 text-xs text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink lg:h-9 lg:w-auto lg:gap-2 lg:px-2.5"
         aria-label="Open command palette (Ctrl+K)"
       >
-        <Search className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Search</span>
-        <kbd className="rounded border border-hairline bg-elevated px-1.5 py-0.5 font-mono text-[10px] text-ink-secondary">
+        <Search className="h-4 w-4 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
+        <span className="hidden lg:inline">Search</span>
+        <kbd className="hidden rounded border border-hairline bg-elevated px-1.5 py-0.5 font-mono text-[10px] text-ink-secondary lg:inline">
           Ctrl K
         </kbd>
       </button>

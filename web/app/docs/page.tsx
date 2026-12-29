@@ -190,7 +190,7 @@ techassist check-file deploy.sh --policy .techassist.yml --sarif`}
             href="https://github.com/omaanandt-beep/techassist/releases/tag/v0.4.2"
             target="_blank"
             rel="noreferrer"
-            className="mt-4 inline-flex min-h-[44px] items-center rounded-sm border-2 border-hairline-strong bg-accent px-4 py-2 font-mono text-xs font-bold text-accent-ink shadow-[2px_2px_0_var(--border-strong)] hover:brightness-95"
+            className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-accent px-4 py-2 font-mono text-xs font-bold text-accent-ink transition-opacity hover:opacity-90"
           >
             Download techassist.exe + SHA-256 (v0.4.2) →
           </a>

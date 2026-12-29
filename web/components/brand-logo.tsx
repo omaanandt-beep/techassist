@@ -17,7 +17,7 @@ export function BrandLogo({
         alt="TechAssist shield logo"
         width={size}
         height={size}
-        className="shrink-0 rounded-[7px] border border-hairline-strong"
+        className="shrink-0"
       />
       {showWordmark && (
         <span className="font-display text-[17px] font-bold tracking-tight text-ink">

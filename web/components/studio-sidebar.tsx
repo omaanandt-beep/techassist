@@ -12,6 +12,7 @@ import {
   BarChart3,
   BookOpen,
   ShieldCheck,
+  ArrowLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -62,15 +63,26 @@ export function StudioSidebar() {
 
       {/* Desktop Linear-style left sidebar */}
       <aside className="hidden w-56 shrink-0 md:block" aria-label="Studio workspace navigation">
-        <div className="sticky top-20 space-y-6 rounded-xl border border-hairline bg-surface/60 p-3 backdrop-blur-sm">
+        <div className="sticky top-20 space-y-5 rounded-xl border border-hairline bg-surface/80 p-3 shadow-[var(--shadow-card)] backdrop-blur-sm">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-lg border border-hairline bg-elevated/60 px-2.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Back to Home
+          </Link>
+
           <div>
             <div className="mb-2 flex items-center justify-between px-2">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                 Workspace
               </span>
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--verdict-safe-text)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--verdict-safe-dot)]" />
-                Ready
+              <span
+                className="inline-flex items-center gap-1 font-mono text-[10px] text-accent-text"
+                title="Shared JSON rules execute locally in your browser; backend optional"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                Browser rules
               </span>
             </div>
             <div className="space-y-0.5">

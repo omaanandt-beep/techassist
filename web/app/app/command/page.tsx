@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { CommandCheck } from "@/components/command-check";
 import { DeferredPasteGuard, BlastRadiusClient } from "@/components/command-extras";
 import { Badge } from "@/components/ui/badge";
@@ -5,11 +7,20 @@ import { Badge } from "@/components/ui/badge";
 export default function CommandPage() {
   return (
     <div className="space-y-8">
-      <div className="rounded-xl border border-hairline bg-surface p-5 sm:p-6">
+      <div className="rounded-xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge className="border-accent-border bg-accent-soft text-accent-text">
-            v0.4.2 · Client-side parity · Never executes
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-elevated px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink md:hidden"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Home
+            </Link>
+            <Badge className="border-accent-border bg-accent-soft text-accent-text">
+              v0.4.2 · Client-side parity · Never executes
+            </Badge>
+          </div>
           <span className="font-mono text-[11px] text-ink-muted">
             Press <kbd className="rounded border border-hairline bg-elevated px-1.5 py-0.5">Ctrl+K</kbd> to jump anywhere
           </span>

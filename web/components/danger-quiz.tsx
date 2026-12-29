@@ -81,7 +81,7 @@ export function DangerQuiz() {
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-lg border-2 border-hairline-strong bg-surface p-5 shadow-[4px_4px_0_var(--border-strong)] sm:p-6">
+        <div className="mt-6 overflow-hidden rounded-xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
           {done ? (
             <div className="space-y-4 text-center py-4">
               <div className="font-display text-3xl font-bold text-ink">
@@ -93,7 +93,7 @@ export function DangerQuiz() {
               <button
                 type="button"
                 onClick={restart}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border-2 border-hairline-strong bg-accent px-5 font-mono text-xs font-bold text-accent-ink shadow-[2px_2px_0_var(--border-strong)]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-accent-border bg-accent px-5 font-mono text-xs font-bold text-accent-ink transition-opacity hover:opacity-90"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 Play again

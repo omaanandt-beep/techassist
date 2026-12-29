@@ -170,9 +170,9 @@ export function CommandCheck({
   const sev = SEVERITY_STYLES[result.level];
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border-2 border-hairline-strong bg-surface shadow-[4px_4px_0_var(--border-strong)]">
-      {/* Hazard top strip */}
-      <div className="h-1.5 w-full hazard-stripe" aria-hidden="true" />
+    <div className="min-w-0 overflow-hidden rounded-xl border border-hairline bg-surface shadow-[var(--shadow-card)]">
+      {/* Subtle cyan top accent hairline */}
+      <div className="h-[2px] w-full hazard-stripe" aria-hidden="true" />
 
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-elevated/70 px-4 py-2.5 sm:px-5">
@@ -266,7 +266,7 @@ export function CommandCheck({
                     className={cn(
                       "inline-flex min-h-[44px] items-center justify-center rounded-sm border px-3 py-1.5 font-mono text-xs font-semibold transition-colors",
                       active
-                        ? "border-hairline-strong bg-accent text-accent-ink shadow-[2px_2px_0_var(--border-strong)]"
+                        ? "border-accent-border bg-accent-soft text-accent-text"
                         : "border-hairline bg-elevated text-ink hover:border-hairline-strong"
                     )}
                   >
@@ -283,7 +283,7 @@ export function CommandCheck({
               key={`${result.level}-${stampKey}`}
               aria-live="polite"
               className={cn(
-                "-rotate-6 select-none rounded-md border-[3px] px-4 py-2.5 text-center font-display text-xl font-bold uppercase tracking-wider shadow-[var(--shadow-stamp)] sm:text-2xl",
+                "-rotate-3 select-none rounded-lg border-2 px-4 py-2.5 text-center font-display text-xl font-bold uppercase tracking-wider shadow-[var(--shadow-stamp)] sm:text-2xl",
                 hasChecked && "animate-stamp-slam",
                 sev.stamp
               )}

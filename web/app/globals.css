@@ -14,21 +14,21 @@
 :root {
   color-scheme: light;
 
-  /* Background / Surface scale (Light mode) */
-  --bg: #fafaf9;
+  /* Background / Surface scale (Clean cool-slate light mode — Linear/Vercel inspired) */
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --elevated: #f3f4f6;
-  --panel: #e5e7eb;
+  --elevated: #f1f5f9;
+  --panel: #e2e8f0;
 
-  /* Hairlines & borders */
-  --border-subtle: #eceef2;
-  --border: #d7dce4;
-  --border-strong: #111318;
+  /* Soft crisp hairlines (no harsh black outlines) */
+  --border-subtle: #eef2f6;
+  --border: #e2e8f0;
+  --border-strong: #94a3b8;
 
   /* Typography */
-  --text: #0d1117;
-  --text-secondary: #374151;
-  --text-muted: #5b6472;
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
 
   /* Primary brand accent (Cyan-Blue) */
   --accent: #0284c7;
@@ -176,8 +176,8 @@ select {
 }
 
 ::selection {
-  background: #facc15;
-  color: #141210;
+  background: rgba(56, 189, 248, 0.28);
+  color: var(--text);
 }
 
 /* Accessible focus rings */
@@ -205,14 +205,13 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hazard stripe accent bar (restrained decorative detail) */
+/* Subtle cyan brand accent bar (replaces legacy yellow/black hazard stripe) */
 .hazard-stripe {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    #facc15,
-    #facc15 10px,
-    #141210 10px,
-    #141210 20px
+  background-image: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.15) 0%,
+    #38bdf8 48%,
+    rgba(74, 222, 128, 0.8) 100%
   );
 }
 

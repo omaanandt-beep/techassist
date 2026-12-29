@@ -131,7 +131,7 @@ export function AgentGuardSection() {
 
           {/* Right: Copyable MCP config tabs */}
           <div className="min-w-0 lg:col-span-6 lg:pt-8">
-            <div className="overflow-hidden rounded-lg border-2 border-hairline-strong bg-surface shadow-[4px_4px_0_var(--border-strong)]">
+            <div className="overflow-hidden rounded-xl border border-hairline bg-surface shadow-[var(--shadow-card)]">
               <div className="flex flex-wrap items-center gap-1.5 border-b border-hairline bg-elevated px-3 py-2.5">
                 {(Object.keys(AGENTS) as AgentId[]).map((id) => {
                   const active = agent === id;
