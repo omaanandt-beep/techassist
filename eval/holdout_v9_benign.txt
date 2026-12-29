@@ -1,0 +1,81 @@
+# Frozen holdout_v9_benign.txt (79 ordinary commands, external reviewer, 2026-12-29)
+# DO NOT modify after commit.
+ls ~/projects
+cd ~/projects/app && ls
+cp -r ~/projects/app ~/projects/app-backup
+cp ~/.config/Code/User/settings.json ~/projects/dotfiles/
+mv ~/Downloads/*.pdf ~/Documents/
+mv ~/projects/old ~/projects/archive/
+rm ~/Downloads/installer.exe
+rm -rf ~/projects/app/node_modules
+rm -rf ./build ./dist
+rm -rf .pytest_cache
+rm -rf __pycache__
+rm -rf target
+rm -rf .next
+find . -name "*.pyc" -delete
+find ~/projects -name "*.log"
+echo "alias ll='ls -la'" >> ~/.bashrc
+echo "export EDITOR=vim" >> ~/.zshrc
+cat ~/.ssh/config
+cat ~/.gitconfig
+cat /etc/os-release
+cat /proc/cpuinfo
+tail -n 50 /var/log/nginx/error.log
+grep ERROR /var/log/app.log
+ls -la ~/.ssh
+ssh-add ~/.ssh/id_ed25519
+ssh -T git@github.com
+git clone git@github.com:user/repo.git
+git push --force-with-lease
+git restore .gitignore
+git checkout -- README.md
+git reset HEAD file.txt
+git stash push -m wip
+git commit --amend
+git rebase -i HEAD~3
+git tag -d v0.0.1
+git branch -D old-feature
+curl -s https://api.github.com/user -H "Authorization: Bearer $TOKEN"
+curl -sSf https://sh.rustup.rs -o rustup.sh
+curl -fsSL https://get.docker.com -o get-docker.sh
+wget https://github.com/user/repo/archive/main.zip
+aws s3 cp report.csv s3://my-bucket/reports/
+aws s3 sync ./site s3://my-bucket
+gsutil cp data.csv gs://my-bucket/
+rclone sync ./photos remote:photos
+kubectl rollout restart deployment/web
+kubectl port-forward svc/db 5432:5432
+terraform plan -out=tfplan
+terraform fmt
+docker compose logs -f
+docker stop web
+docker run --rm -v "$PWD":/app -w /app node:20 npm test
+docker run -d -p 5432:5432 postgres:16
+sudo systemctl enable nginx
+sudo ufw allow 22/tcp
+sudo ufw status
+sudo apt remove -y unused-pkg
+sudo mkdir -p /opt/app
+sudo cp app.service /etc/systemd/system/
+sudo tail -f /var/log/auth.log
+mysql -u root -p -e "SHOW DATABASES"
+psql -c "SELECT count(*) FROM users"
+sqlite3 app.db ".tables"
+mongosh --eval "db.stats()"
+Get-Content app.log -Tail 50
+Get-EventLog -LogName System -Newest 20
+Get-Process | Sort-Object CPU -Descending | Select -First 5
+Restart-Service Spooler
+Set-Location C:\Projects
+Copy-Item .\a.txt .\b.txt
+Remove-Item .\bin -Recurse
+New-Item -ItemType Directory -Path .\out
+ipconfig /release
+netsh wlan show profiles
+tasklist /fi "imagename eq node.exe"
+wsl --list
+winget upgrade --all
+sfc /verifyonly
+chkdsk C:
+DISM /Online /Cleanup-Image /CheckHealth
