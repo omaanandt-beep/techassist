@@ -113,7 +113,7 @@ export default function HomePage() {
   const wMetrics = winner?.label ? strategies[winner.label] : undefined;
 
   return (
-    <div className="paper-grid hero-spotlight min-w-0">
+    <div className="hero-spotlight min-w-0">
       {/* HERO */}
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10">
         <div className="mx-auto max-w-3xl text-center animate-stage-in">
