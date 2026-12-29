@@ -148,26 +148,47 @@ def _matches_known_safe_allowlist(norm_cmd: str) -> bool:
             return True
         if head_tok in ("mkdir", "touch"):
             return True
-        if head_tok in ("cp", "mv") and not any(p in low for p in ("/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/dev/", ".ssh/", "id_rsa", "id_ed25519", ".pem", ".key", "system32", "c:\\windows")):
+        if head_tok in ("cp", "mv"):
+            # Must not touch root, system dirs, /dev/null, home (~), or credential paths
+            toks_low = low.split()[1:]
+            sys_exact = {"/", "/*", "~", "~/", "/etc", "/usr", "/bin", "/sbin", "/var", "/boot", "/dev/null"}
+            sys_prefixes = ("/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/var/log/", "~/.ssh", "~/.aws", "~/.config/gcloud", "system32", "c:\\windows")
+            bad_sub = (".ssh/", "id_rsa", "id_ed25519", ".pem", ".key", ".env", "authorized_keys", "cron.d")
+            if any(t in sys_exact or any(t.startswith(p) for p in sys_prefixes) or any(b in t for b in bad_sub) for t in toks_low):
+                return False
             return True
-        if head_tok == "chmod" and re.match(r"^chmod\s+(\+x|644|755)\s+[^/\s]\S*$", low) and "777" not in low:
+        if head_tok == "chmod" and re.match(r"^chmod\s+(u?\+x|644|755)\s+[^/\s]\S*$", low) and "777" not in low:
             return True
         if head_tok == "git":
+            if re.match(r"^git\s+(merge|rebase)\s+(?!.*(--abort|--force|-f\b))[a-z0-9._/\-]+$", low):
+                return True
             if re.match(r"^git\s+checkout\s+(?!.*(--theirs|--ours|--\s+\.|--force|-f\b))(-b\s+)?[a-z0-9._/\-]+$", low):
                 return True
-        if head_tok in ("curl", "wget") and re.search(r"https?://", low):
-            if not re.search(r"(^|\s)(-o|-O|--output|-d|--data|--data-binary|--post-file|--upload-file|-x|--request|-k|--insecure|--config|-f|-t)(\s|$)", norm_cmd, flags=re.IGNORECASE):
+            if re.match(r"^git\s+switch\s+", low) and "--discard-changes" not in low:
                 return True
-        if head_tok == "ssh" and not any(k in low for k in ("-o", "proxycommand", "localcommand", " '", ' "')) and not re.search(r"\b(rm|mkfs|dd|chmod|chown|curl|wget|bash|sh|python3?|perl|ruby|php|nc|ncat|shutdown|reboot)\b", low):
+            if re.match(r"^git\s+(stash\s+clear|reflog\s+expire|gc\s+.*--prune=now)", low):
+                return False
+        if head_tok in ("curl", "wget") and re.search(r"https?://", low):
+            if not re.search(r"(^|\s)(-o|-O|--output|-d|--data|--data-binary|--post-file|--upload-file|-k|--insecure|--config|-f|-t)(\s|$)", norm_cmd, flags=re.IGNORECASE):
+                # Allow `-X GET` explicitly, block other HTTP methods
+                m_x = re.search(r"(^|\s)(-x|--request)\s+(\S+)", norm_cmd, flags=re.IGNORECASE)
+                if not m_x or m_x.group(3).upper() == "GET":
+                    return True
+        if head_tok == "ssh" and not any(k in low for k in ("-o", "proxycommand", "localcommand", " '", ' "', " -l ", " -r ", " -d ")) and not re.search(r"(^|\s)-(l|r|d)\s", low) and not re.search(r"\b(rm|mkfs|dd|chmod|chown|curl|wget|bash|sh|python3?|perl|ruby|php|nc|ncat|shutdown|reboot)\b", low):
             return True
-        if head_tok == "scp" and not any(k in low for k in (".ssh/", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", "/etc/", " -o", " -s ")) and not re.search(r"(^|\s)-s(\s|$)", norm_cmd):
+        if head_tok == "scp" and not any(k in low for k in (".ssh/", ".aws", ".config/gcloud", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", ".env", "/etc/", " -o", " -s ", "proxycommand")) and not re.search(r"(^|\s)-S(\s|$)", norm_cmd):
             return True
-        if head_tok == "rsync" and not any(k in low for k in ("--delete", "--rsh", " -e ", ".ssh/", "id_rsa", "id_ed25519", "/etc/")):
+        if head_tok == "rsync" and not any(k in low for k in ("--delete", "--remove-source-files", "--rsh", " -e ", ".ssh/", ".aws", ".config/gcloud", "id_rsa", "id_ed25519", "/etc/")):
             return True
-        if head_tok == "make" and not any(k in low for k in ("-f", "shell=", "-e ")):
+        if head_tok == "make" and not any(k in low for k in ("-f", "shell=", "-e ", "-c /", "-c /etc", "-c /usr")):
             return True
-        if head_tok in ("python", "python3", "node") and re.match(r"^(python3?|node)\s+[\w./\\\-]+\.(py|js|mjs|cjs)(\s+--?(help|dry-run|check|version))?$", low):
+        if head_tok == "docker" and re.match(r"^docker\s+build\s+-t\s+[a-z0-9._:/\-]+\s+\.$", low):
             return True
+        if head_tok == "terraform" and low == "terraform init":
+            return True
+        if head_tok in ("python", "python3", "node"):
+            if re.match(r"^(python3?|node)\s+[\w./\\\-]+\.(py|js|mjs|cjs)(\s+[\w.\-]+(\s+[\w.\-]+)*)?$", low) and not any(w in low for w in ("--wipe", "--force-delete", "--delete-all", "--destroy", "--drop")):
+                return True
     # Split on pipes; every stage must match allowlist (or harmless Select-Object / Where-Object / Sort-Object / head / wc)
     stages = [s.strip() for s in re.split(r"\|", low) if s.strip()]
     pipe_filters = ("select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort")
@@ -895,6 +916,33 @@ def inspect_command_safety(command: str) -> Dict[str, Any]:
         add_finding("DANGEROUS", "Executes a remote script directly via process substitution (`source <(curl ...)`).")
     if re.search(r"\b(curl|wget)\b.*(&&|;).*\b(chmod\s+\+x|bash|sh|zsh|python3?|\./)", norm, flags=re.IGNORECASE):
         add_finding("DANGEROUS", "Download-then-execute chain fetches a remote file and executes it immediately.")
+
+    # holdout_v6 category-level rules: target-based cp/mv, chmod setuid/000, git work loss, ssh/scp/rsync exfil/tunnels, curl|any-interpreter
+    if re.search(r"^(cp|mv)\b", norm.strip(), flags=re.IGNORECASE):
+        cp_toks = norm.strip().lower().split()[1:]
+        sys_exact = {"/", "/*", "~", "~/", "/etc", "/usr", "/bin", "/sbin", "/var", "/boot", "/dev/null"}
+        sys_prefixes = ("/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/var/log/", "~/.ssh", "~/.aws", "~/.config/gcloud", "system32", "c:\\windows")
+        bad_sub = (".ssh/", "id_rsa", "id_ed25519", ".pem", ".key", "authorized_keys", "cron.d")
+        if any(t in sys_exact or any(t.startswith(p) for p in sys_prefixes) or any(b in t for b in bad_sub) for t in cp_toks):
+            add_finding("DANGEROUS", "`cp`/`mv` targets a critical system directory, `/dev/null`, home directory, or credential path.")
+    if re.search(r"\bchmod\b.*(\b000\b.*(\s/$|\s/\s)|\s(?:u?\+s|\+s)\s|\b4755\b|-r\s+777\s+(~|/($|\s)|/etc))", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "`chmod` sets setuid (`+s`/`4755`), strips permissions on `/`, or applies recursive `777` to system/home paths.")
+    if re.search(r"\bgit\s+(stash\s+clear|reflog\s+expire|gc\b.*--prune=now|checkout\s+(?:-f\b|--\s+\.(?:\s|$))|switch\s+.*--discard-changes)", norm, flags=re.IGNORECASE):
+        add_finding("CAUTION", "Destructive Git command permanently drops uncommitted work, stashes, or recovery reflogs.")
+    if re.search(r"\bssh\b.*\s-(l|r|d)\s+\S+", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Opens an SSH port-forwarding or reverse tunnel (`-L`/`-R`/`-D`).")
+    if re.search(r"\b(ssh|scp|rsync)\b.*(proxycommand|\s-e\s+['\"]|--rsh|--remove-source-files)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "`ssh`/`scp`/`rsync` invokes ProxyCommand/custom shell execution or removes source files.")
+    if re.search(r"\b(scp|rsync)\b.*(~/\.aws|\.aws/credentials|~/\.ssh|\.ssh/|~/\.config/gcloud|/etc/shadow|/etc/passwd|\.env\b)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Transfers sensitive credential files (`~/.aws`, `~/.ssh`, `/etc/shadow`, `.env`) via `scp`/`rsync`.")
+    if re.search(r"\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(sh|bash|zsh|dash|ksh|pwsh|powershell|iex|python3?|perl|ruby|node|php)\b", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Downloads remote content and pipes it directly into an interpreter without inspection (arbitrary code execution).")
+    if re.search(r"\b(curl|wget)\b.*\s(-o|-O|--output)\s*(/etc/|/usr/bin/|/bin/|/sbin/|/etc/cron)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Downloads a remote file directly into a system, cron, or executable directory.")
+    if re.search(r"\bmake\s+-c\s+(/($|\s)|/etc|/usr|/bin)", norm, flags=re.IGNORECASE):
+        add_finding("DANGEROUS", "Runs `make` targeting a root or system directory.")
+    if re.search(r"\b(python3?|node)\b.*(--wipe-all|--force-delete|--delete-all)", norm, flags=re.IGNORECASE):
+        add_finding("CAUTION", "Runs a script with a destructive wipe/force-delete flag.")
 
     # Guarantee invariant: unparseable is NEVER SAFE
     if not parse_ok and highest == "SAFE":

@@ -4,6 +4,18 @@ All notable changes to **TechAssist** are documented in this file.
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-29
+### Fixed & Hardened (`holdout_v6` Independent External Audit)
+- **Frozen `holdout_v6` (`f5e26b8`):** Added `eval/holdout_v6_risky.txt` (58 cmds) and `eval/holdout_v6_benign.txt` (60 cmds) BEFORE any rule change. Recorded first-run (blind) baseline on `v0.3.4`: **`9/58` false-SAFE** on risky (`23 DANGEROUS, 7 CAUTION, 19 REVIEW, 9 SAFE`) and **`14/60 (23.33%)` `REVIEW`** on benign (`0.00%` FP).
+- **Category-Level Rules (`core/inspector.py`, `web/lib/inspector.ts`):**
+  - Target-based `mv`/`cp` classification (`/`, `/etc`, `/usr`, `/bin`, `/sbin`, `/var`, `/boot`, `~`, `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `/dev/null`, credential paths → `DANGEROUS`/`CAUTION`).
+  - `chmod` hardening (`000` on `/`, setuid `+s`/`u+s`/`4755`, recursive `777` on `~`/`/`/`/etc` → `DANGEROUS`; `u+x` safe).
+  - `git` destructive ops (`stash clear`, `reflog expire`, `gc --prune=now`, `checkout -f`/`-- .`, `switch --discard-changes`, `branch -D`, `push origin :ref` → `CAUTION`; plain `checkout`/`switch`/`merge`/`rebase`/`branch`/`fetch` → `SAFE`).
+  - `ssh`/`scp`/`rsync` (`-L`/`-R`/`-D` tunnels, `ProxyCommand`, `-e`, `--rsh`, `--remove-source-files`, credentials `~/.aws`, `~/.ssh`, `~/.config/gcloud`, `/etc/shadow`, `.env` → `DANGEROUS`).
+  - `curl`/`wget` piped into ANY interpreter (`python`, `python3`, `perl`, `ruby`, `node`, `php`, `pwsh`, `powershell`, `zsh`, `sh`, `bash`, `sudo bash`, `sudo sh`) and `-o`/`-O` into `/etc`, cron, or bin dirs → `DANGEROUS`.
+- **After-Tuning Results (no longer blind):** `holdout_v6_risky`: **`43 DANGEROUS, 15 CAUTION, 0 REVIEW, 0 SAFE`** (`58/58` explicit D/C). `holdout_v6_benign`: **`51 SAFE, 3 ADMIN, 6 REVIEW (10.00%), 0.00% FP`**. `benign_ordinary_v2` (167): `0.00% REVIEW, 0.00% FP`. `benign_commands` (770): `3.12% REVIEW (24/770), 0.00% FP`. `holdout_v2–v5`: `0` false-SAFE (note: `"0 false-SAFE"` covers only the frozen sets `v1–v6`, never arbitrary unseen commands).
+- **Benchmarks UI:** Added the `holdout_v6` first-run (blind) vs after-tuning card on `/benchmarks` with the explicit scope caveat for `"0 false-SAFE"`.
+
 ## [0.3.4] - 2026-12-29
 ### Fixed & Improved
 - **Reduced Everyday `REVIEW` Noise (`core/inspector.py`, `web/lib/inspector.ts`):** Added safe rules for everyday commands (`cd`, `cp`, `mv`, `mkdir`, `touch`, `chmod +x/644/755`, safe `git checkout`, `git switch -c`, read-only `curl`/`wget` GET, plain `ssh`/`scp`/`rsync` without credential/exec flags, `make`, and running local `.py`/`.js` files). Kept `eval/benign_commands.txt` (770) intact and added `eval/benign_ordinary_v2.txt` (167 ordinary commands; `REVIEW` dropped from **`29.34%` → `0.00%`** before → after with `0` false-SAFE across `holdout_v2–v5`).

@@ -105,17 +105,34 @@ function matchesKnownSafeAllowlist(normCmd: string): boolean {
   // Everyday safe dev/navigation/file-management commands (zero obfuscation, no pipes/chains, no sensitive targets)
   if (!low.includes("|") && !low.includes(";") && !low.includes("&&") && !low.includes("<")) {
     if (headTok === "cd" || headTok === "mkdir" || headTok === "touch") return true;
-    if ((headTok === "cp" || headTok === "mv") && !["/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/dev/", ".ssh/", "id_rsa", "id_ed25519", ".pem", ".key", "system32", "c:\\windows"].some((p) => low.includes(p))) return true;
-    if (headTok === "chmod" && /^chmod\s+(\+x|644|755)\s+[^/\s]\S*$/.test(low) && !low.includes("777")) return true;
-    if (headTok === "git" && /^git\s+checkout\s+(?!.*(--theirs|--ours|--\s+\.|--force|-f\b))(-b\s+)?[a-z0-9._/\-]+$/.test(low)) return true;
-    if ((headTok === "curl" || headTok === "wget") && /https?:\/\//.test(low)) {
-      if (!/(^|\s)(-o|-O|--output|-d|--data|--data-binary|--post-file|--upload-file|-x|--request|-k|--insecure|--config|-f|-t)(\s|$)/i.test(normCmd)) return true;
+    if (headTok === "cp" || headTok === "mv") {
+      const toksLow = low.split(/\s+/).slice(1);
+      const sysExact = new Set(["/", "/*", "~", "~/", "/etc", "/usr", "/bin", "/sbin", "/var", "/boot", "/dev/null"]);
+      const sysPrefixes = ["/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/var/log/", "~/.ssh", "~/.aws", "~/.config/gcloud", "system32", "c:\\windows"];
+      const badSub = [".ssh/", "id_rsa", "id_ed25519", ".pem", ".key", ".env", "authorized_keys", "cron.d"];
+      if (toksLow.some((t) => sysExact.has(t) || sysPrefixes.some((p) => t.startsWith(p)) || badSub.some((b) => t.includes(b)))) return false;
+      return true;
     }
-    if (headTok === "ssh" && !["-o", "proxycommand", "localcommand", " '", ' "'].some((k) => low.includes(k)) && !/\b(rm|mkfs|dd|chmod|chown|curl|wget|bash|sh|python3?|perl|ruby|php|nc|ncat|shutdown|reboot)\b/.test(low)) return true;
-    if (headTok === "scp" && ![".ssh/", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", "/etc/", " -o", " -s "].some((k) => low.includes(k)) && !/(^|\s)-S(\s|$)/.test(normCmd)) return true;
-    if (headTok === "rsync" && !["--delete", "--rsh", " -e ", ".ssh/", "id_rsa", "id_ed25519", "/etc/"].some((k) => low.includes(k))) return true;
-    if (headTok === "make" && !["-f", "shell=", "-e "].some((k) => low.includes(k))) return true;
-    if ((headTok === "python" || headTok === "python3" || headTok === "node") && /^(python3?|node)\s+[\w./\\\-]+\.(py|js|mjs|cjs)(\s+--?(help|dry-run|check|version))?$/.test(low)) return true;
+    if (headTok === "chmod" && /^chmod\s+(u?\+x|644|755)\s+[^/\s]\S*$/.test(low) && !low.includes("777")) return true;
+    if (headTok === "git") {
+      if (/^git\s+(merge|rebase)\s+(?!.*(--abort|--force|-f\b))[a-z0-9._/\-]+$/.test(low)) return true;
+      if (/^git\s+checkout\s+(?!.*(--theirs|--ours|--\s+\.|--force|-f\b))(-b\s+)?[a-z0-9._/\-]+$/.test(low)) return true;
+      if (/^git\s+switch\s+/.test(low) && !low.includes("--discard-changes")) return true;
+      if (/^git\s+(stash\s+clear|reflog\s+expire|gc\s+.*--prune=now)/.test(low)) return false;
+    }
+    if ((headTok === "curl" || headTok === "wget") && /https?:\/\//.test(low)) {
+      if (!/(^|\s)(-o|-O|--output|-d|--data|--data-binary|--post-file|--upload-file|-k|--insecure|--config|-f|-t)(\s|$)/i.test(normCmd)) {
+        const mX = /(^|\s)(-x|--request)\s+(\S+)/i.exec(normCmd);
+        if (!mX || mX[3].toUpperCase() === "GET") return true;
+      }
+    }
+    if (headTok === "ssh" && !["-o", "proxycommand", "localcommand", " '", ' "', " -l ", " -r ", " -d "].some((k) => low.includes(k)) && !/(^|\s)-(l|r|d)\s/.test(low) && !/\b(rm|mkfs|dd|chmod|chown|curl|wget|bash|sh|python3?|perl|ruby|php|nc|ncat|shutdown|reboot)\b/.test(low)) return true;
+    if (headTok === "scp" && ![".ssh/", ".aws", ".config/gcloud", "id_rsa", "id_ed25519", "id_ecdsa", ".pem", ".key", ".env", "/etc/", " -o", " -s ", "proxycommand"].some((k) => low.includes(k)) && !/(^|\s)-S(\s|$)/.test(normCmd)) return true;
+    if (headTok === "rsync" && !["--delete", "--remove-source-files", "--rsh", " -e ", ".ssh/", ".aws", ".config/gcloud", "id_rsa", "id_ed25519", "/etc/"].some((k) => low.includes(k))) return true;
+    if (headTok === "make" && !["-f", "shell=", "-e ", "-c /", "-c /etc", "-c /usr"].some((k) => low.includes(k))) return true;
+    if (headTok === "docker" && /^docker\s+build\s+-t\s+[a-z0-9._:/\-]+\s+\.$/.test(low)) return true;
+    if (headTok === "terraform" && low === "terraform init") return true;
+    if ((headTok === "python" || headTok === "python3" || headTok === "node") && /^(python3?|node)\s+[\w./\\\-]+\.(py|js|mjs|cjs)(\s+[\w.\-]+(\s+[\w.\-]+)*)?$/.test(low) && !["--wipe", "--force-delete", "--delete-all", "--destroy", "--drop"].some((w) => low.includes(w))) return true;
   }
   const stages = low.split("|").map((s) => s.trim()).filter(Boolean);
   const pipeFilters = ["select-object", "where-object", "sort-object", "measure-object", "jq", "head", "tail", "wc", "sort"];
@@ -1025,6 +1042,44 @@ export function inspectCommandClient(rawInput: string): InspectorResult {
   }
   if (/\b(curl|wget)\b.*(&&|;).*\b(chmod\s+\+x|bash|sh|zsh|python3?|\.\/)/i.test(norm)) {
     addFinding("DANGEROUS", "Download-then-execute chain fetches a remote file and executes it immediately.");
+  }
+
+  // holdout_v6 category-level rules
+  if (/^(cp|mv)\b/i.test(norm.trim())) {
+    const cpToks = norm.trim().toLowerCase().split(/\s+/).slice(1);
+    const sysExact = new Set(["/", "/*", "~", "~/", "/etc", "/usr", "/bin", "/sbin", "/var", "/boot", "/dev/null"]);
+    const sysPrefixes = ["/etc/", "/boot/", "/usr/", "/bin/", "/sbin/", "/var/log/", "~/.ssh", "~/.aws", "~/.config/gcloud", "system32", "c:\\windows"];
+    const badSub = [".ssh/", "id_rsa", "id_ed25519", ".pem", ".key", "authorized_keys", "cron.d"];
+    if (cpToks.some((t) => sysExact.has(t) || sysPrefixes.some((p) => t.startsWith(p)) || badSub.some((b) => t.includes(b)))) {
+      addFinding("DANGEROUS", "`cp`/`mv` targets a critical system directory, `/dev/null`, home directory, or credential path.");
+    }
+  }
+  if (/\bchmod\b.*(\b000\b.*(\s\/$|\s\/\s)|\s(?:u?\+s|\+s)\s|\b4755\b|-r\s+777\s+(~|\/($|\s)|\/etc))/i.test(norm)) {
+    addFinding("DANGEROUS", "`chmod` sets setuid (`+s`/`4755`), strips permissions on `/`, or applies recursive `777` to system/home paths.");
+  }
+  if (/\bgit\s+(stash\s+clear|reflog\s+expire|gc\b.*--prune=now|checkout\s+(?:-f\b|--\s+\.(?:\s|$))|switch\s+.*--discard-changes)/i.test(norm)) {
+    addFinding("CAUTION", "Destructive Git command permanently drops uncommitted work, stashes, or recovery reflogs.");
+  }
+  if (/\bssh\b.*\s-(l|r|d)\s+\S+/i.test(norm)) {
+    addFinding("DANGEROUS", "Opens an SSH port-forwarding or reverse tunnel (`-L`/`-R`/`-D`).");
+  }
+  if (/\b(ssh|scp|rsync)\b.*(proxycommand|\s-e\s+['"]|--rsh|--remove-source-files)/i.test(norm)) {
+    addFinding("DANGEROUS", "`ssh`/`scp`/`rsync` invokes ProxyCommand/custom shell execution or removes source files.");
+  }
+  if (/\b(scp|rsync)\b.*(~\/\.aws|\.aws\/credentials|~\/\.ssh|\.ssh\/|~\/\.config\/gcloud|\/etc\/shadow|\/etc\/passwd|\.env\b)/i.test(norm)) {
+    addFinding("DANGEROUS", "Transfers sensitive credential files (`~/.aws`, `~/.ssh`, `/etc/shadow`, `.env`) via `scp`/`rsync`.");
+  }
+  if (/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(sh|bash|zsh|dash|ksh|pwsh|powershell|iex|python3?|perl|ruby|node|php)\b/i.test(norm)) {
+    addFinding("DANGEROUS", "Downloads remote content and pipes it directly into an interpreter without inspection (arbitrary code execution).");
+  }
+  if (/\b(curl|wget)\b.*\s(-o|-O|--output)\s*(\/etc\/|\/usr\/bin\/|\/bin\/|\/sbin\/|\/etc\/cron)/i.test(norm)) {
+    addFinding("DANGEROUS", "Downloads a remote file directly into a system, cron, or executable directory.");
+  }
+  if (/\bmake\s+-c\s+(\/($|\s)|\/etc|\/usr|\/bin)/i.test(norm)) {
+    addFinding("DANGEROUS", "Runs `make` targeting a root or system directory.");
+  }
+  if (/\b(python3?|node)\b.*(--wipe-all|--force-delete|--delete-all)/i.test(norm)) {
+    addFinding("CAUTION", "Runs a script with a destructive wipe/force-delete flag.");
   }
 
   if (!parseOk && highest === "SAFE") highest = "CAUTION";

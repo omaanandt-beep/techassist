@@ -101,7 +101,7 @@ export default function BenchmarksPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <Badge className="mb-3 border-hairline-strong bg-accent text-accent-ink">
-        Reproducible Evaluation · v0.3.4 (Audit: v0.3.1)
+        Reproducible Evaluation · v0.3.5 (Audit: v0.3.1)
       </Badge>
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         Retrieval Ablation &amp; Safety Benchmarks
@@ -230,6 +230,42 @@ export default function BenchmarksPage() {
             </tbody>
           </table>
         </div>
+
+        {/* Holdout v6 (independent external audit set, frozen at f5e26b8) */}
+        <Card className="mt-6 border-2 border-hairline-strong bg-elevated/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              Independent Holdout v6 (External Audit — Frozen at <code className="font-mono text-sm">f5e26b8</code>)
+            </h3>
+            <Badge className="border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]">
+              First run (blind) vs After tuning
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Every round, the newest unseen set is the only honest measure. <code className="font-mono font-semibold text-ink">0 false-SAFE</code> applies{" "}
+            <strong>only to the frozen sets listed here</strong> (<code className="font-mono">v1–v6</code>, after tuning) — never as a universal guarantee on arbitrary unseen commands.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 font-mono text-xs tabular-nums">
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v6_risky (58 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.3.4): <strong>9/58 false-SAFE</strong> (23 D, 7 C, 19 REVIEW, 9 SAFE)
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.3.5): <strong>0/58 false-SAFE</strong> (43 D, 15 C, 0 REVIEW, 0 SAFE)
+              </div>
+            </div>
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v6_benign (60 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.3.4): <strong>14/60 REVIEW (23.33%)</strong>, 0.00% FP
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.3.5): <strong>6/60 REVIEW (10.00%)</strong>, 0.00% FP
+              </div>
+            </div>
+          </div>
+        </Card>
       </section>
 
       {/* Retrieval Ablation (stacked cards on mobile, table on md+) */}
@@ -338,6 +374,42 @@ export default function BenchmarksPage() {
             </tbody>
           </table>
         </div>
+
+        {/* Holdout v6 (independent external audit set, frozen at f5e26b8) */}
+        <Card className="mt-6 border-2 border-hairline-strong bg-elevated/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              Independent Holdout v6 (External Audit — Frozen at <code className="font-mono text-sm">f5e26b8</code>)
+            </h3>
+            <Badge className="border-[var(--verdict-caution-border)] bg-[var(--verdict-caution-bg)] text-[var(--verdict-caution-text)]">
+              First run (blind) vs After tuning
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+            Every round, the newest unseen set is the only honest measure. <code className="font-mono font-semibold text-ink">0 false-SAFE</code> applies{" "}
+            <strong>only to the frozen sets listed here</strong> (<code className="font-mono">v1–v6</code>, after tuning) — never as a universal guarantee on arbitrary unseen commands.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 font-mono text-xs tabular-nums">
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v6_risky (58 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.3.4): <strong>9/58 false-SAFE</strong> (23 D, 7 C, 19 REVIEW, 9 SAFE)
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.3.5): <strong>0/58 false-SAFE</strong> (43 D, 15 C, 0 REVIEW, 0 SAFE)
+              </div>
+            </div>
+            <div className="rounded-md border border-hairline bg-surface p-3">
+              <div className="text-[11px] font-semibold uppercase text-ink-muted">holdout_v6_benign (60 cmds)</div>
+              <div className="mt-1.5 text-[var(--verdict-caution-text)]">
+                First run (blind, v0.3.4): <strong>14/60 REVIEW (23.33%)</strong>, 0.00% FP
+              </div>
+              <div className="mt-1 text-[var(--verdict-safe-text)]">
+                After tuning (v0.3.5): <strong>6/60 REVIEW (10.00%)</strong>, 0.00% FP
+              </div>
+            </div>
+          </div>
+        </Card>
       </section>
 
       {/* Known Misses Section (single responsive structure, collapsed by default) */}

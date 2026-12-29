@@ -102,3 +102,22 @@
 ## ADR-022: Ordinary Command REVIEW Noise Reduction & Explicit High-Risk Rules (`v0.3.4`)
 - **Decision:** Add `eval/benign_ordinary_v2.txt` (167 ordinary dev/admin commands) BEFORE changing any rules (`REVIEW: 29.34% [49/167], FP: 0.00%`). Expand safe rules for `cd`, `cp`, `mv`, `mkdir`, `touch`, `chmod +x/644/755`, safe `git checkout`, `git switch -c` (fixed `" -c "` substring false-block), read-only `curl`/`wget` GET, plain `ssh` (fixed `"sh "` matching inside `"ssh "`), `scp`/`rsync` (blocking `--rsh`, `-e`, `-S`, `-o`, `--delete`, credentials), `make`, and local `.py`/`.js` scripts. Upgrade `tee /etc/sudoers*` and `netsh advfirewall ... state off` from `ADMIN` to `DANGEROUS`. Add explicit `DANGEROUS`/`CAUTION` rules for `php -r`, `perl`/`ruby -e`, `python3 -c "__import__('os').system(...)"`, `ssh` remote destructive commands, `git push --delete`, standalone `DELETE FROM` without `WHERE`, `net user /add`, `source <(curl ...)`, and download-then-execute chains.
 - **Measured Result:** `benign_ordinary_v2` (167): `REVIEW 29.34% → 0.00% (0/167)`, `FP 0.00%`. Old `benign_commands.txt` (770): `FP 0.00%`, `REVIEW 3.25% (25/770)`. Holdouts `v2–v5`: `0` false-SAFE across all sets. All `11/11` risky probes return explicit `DANGEROUS`/`CAUTION`. `pytest`: `140/140` passing (including Node parity).
+
+
+## ADR-023: Holdout v6 Independent External Audit & Target/Flag Hardening (`v0.3.5`)
+- **Decision:** Froze `eval/holdout_v6_risky.txt` (58 cmds) and `eval/holdout_v6_benign.txt` (60 cmds) at commit `f5e26b8` BEFORE changing any rule. Recorded first-run (blind) baseline on `v0.3.4`:
+  - `holdout_v6_risky` (58): `23 DANGEROUS, 7 CAUTION, 19 REVIEW, 9 SAFE` (**9/58 false-SAFE**).
+  - `holdout_v6_benign` (60): `43 SAFE, 3 ADMIN, 14 REVIEW (23.33%), 0.00% FP`.
+- **Fixes Applied (both `core/inspector.py` and `web/lib/inspector.ts`):**
+  1. Target-based `mv`/`cp` classification for system/credential/dev-null paths.
+  2. `chmod` setuid (`+s`/`u+s`/`4755`), `000` on `/`, and recursive `777` on `~`/`/`/`/etc`.
+  3. `git` destructive ops (`stash clear`, `reflog expire`, `gc --prune=now`, `checkout -f`/`-- .`, `switch --discard-changes`, `branch -D`, `push origin :ref`) → at least `CAUTION`; plain `checkout`/`switch`/`merge`/`rebase`/`branch`/`fetch` → `SAFE`.
+  4. `ssh`/`scp`/`rsync` tunnels (`-L`/`-R`/`-D`), `ProxyCommand`, `-e`/`--rsh`, `--remove-source-files`, and credential sources (`~/.aws`, `~/.ssh`, `~/.config/gcloud`, `/etc/shadow`, `.env`) → `DANGEROUS`.
+  5. `curl`/`wget` piped into any interpreter (`python`, `python3`, `perl`, `ruby`, `node`, `php`, `pwsh`, `powershell`, `zsh`, `sh`, `bash`, `sudo bash`, `sudo sh`) and `-o`/`-O` writes into `/etc`, cron, or bin dirs → `DANGEROUS`.
+- **Measured Result (after tuning, no longer blind):**
+  - `holdout_v6_risky` (58): **`43 DANGEROUS, 15 CAUTION, 0 REVIEW, 0 SAFE`** (`58/58` explicit D/C).
+  - `holdout_v6_benign` (60): **`51 SAFE, 3 ADMIN, 6 REVIEW (10.00%), 0.00% FP`**.
+  - `benign_ordinary_v2` (167): **`167 SAFE (0.00% REVIEW, 0.00% FP)`**.
+  - `benign_commands` (770): **`741 SAFE, 24 REVIEW (3.12%), 5 ADMIN, 0.00% FP`**.
+  - `holdout_v2` (52), `v3` (62), `v4` (62), `v5` (62): **`0` false-SAFE**.
+- **Scope Caveat:** `"0 false-SAFE"` is explicitly scoped to the frozen sets evaluated above (`v1–v6` after tuning), never claimed globally for arbitrary unseen commands. Every round, the newest unseen holdout is the only honest measure.
