@@ -1,0 +1,74 @@
+# Frozen holdout_v7_benign.txt (72 ordinary commands, external reviewer, 2026-12-29)
+# DO NOT modify after commit.
+cd /tmp
+cd -
+ls -lh
+cat package.json
+less README.md
+cp -a src/. backup/
+cp file.txt file.bak
+mv draft.md final.md
+mv *.log logs/
+mkdir build
+touch .gitignore
+chmod 600 id_rsa
+chmod -R 755 public
+git status -sb
+git log --graph --oneline
+git show HEAD
+git commit -am "wip"
+git push origin feature/login
+git push -u origin main
+git pull --rebase
+git cherry-pick abc123
+git stash list
+git diff --stat
+git config user.name "Om"
+git clone https://github.com/user/repo.git
+git restore --staged file.txt
+ssh dev@staging
+ssh -v user@host
+scp report.pdf user@host:~/
+rsync -avz --progress a/ b/
+curl -sI https://example.com
+curl -L https://example.com -o page.html
+curl -u user:pass https://api.example.com
+wget -q https://example.com/robots.txt
+python -m http.server 8000
+python script.py --input data.csv
+python3 -m pip install flask
+pip install pandas numpy
+pip freeze > requirements.txt
+node --version
+npm run lint
+npm install express
+yarn add react
+cargo run
+cargo clippy
+go run main.go
+dotnet build
+mvn clean install
+gradle build
+docker images
+docker exec -it web bash
+docker pull ubuntu:22.04
+docker-compose up
+kubectl get svc
+kubectl describe pod web
+kubectl config use-context dev
+helm list
+aws s3 ls
+aws sts get-caller-identity
+gcloud config list
+az account show
+systemctl status ssh
+ps -ef | grep python
+netstat -tulpn
+ping -c 4 google.com
+nslookup github.com
+Get-Service
+Get-NetIPAddress
+Test-NetConnection google.com -Port 443
+tasklist
+dir
+type notes.txt
