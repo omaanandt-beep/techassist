@@ -4,6 +4,8 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BackToTop } from "@/components/back-to-top";
+import { RouteBreadcrumb } from "@/components/route-breadcrumb";
+import { SpotlightTracker } from "@/components/spotlight-tracker";
 import { withBase } from "@/lib/assets";
 
 const spaceGrotesk = Space_Grotesk({
@@ -105,8 +107,10 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <SpotlightTracker />
         <SiteHeader />
-        <main id="main-content" className="min-h-[calc(100vh-9rem)] min-w-0">
+        <RouteBreadcrumb />
+        <main id="main-content" className="min-h-[calc(100vh-9rem)] min-w-0 animate-stage-in">
           {children}
         </main>
         <SiteFooter />

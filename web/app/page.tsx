@@ -155,7 +155,7 @@ export default function HomePage() {
         <BentoHighlights />
 
         {/* PROOF STRIP (separate labeled suites — never presented as one combined benchmark) */}
-        <div id="proof" className="mx-auto mt-6 max-w-4xl scroll-mt-24 rounded-xl border border-hairline bg-surface p-4 shadow-[var(--shadow-card)] sm:mt-8 sm:p-5">
+        <div id="proof" className="spotlight-card mx-auto mt-6 max-w-4xl scroll-mt-24 rounded-xl border border-hairline bg-surface p-4 shadow-[var(--shadow-card)] sm:mt-8 sm:p-5">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Link
               href="/benchmarks/#inspector"

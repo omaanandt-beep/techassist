@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 export default function CommandPage() {
   return (
     <div className="space-y-8">
-      <div className="rounded-xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <div className="spotlight-card rounded-xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -38,7 +38,7 @@ export default function CommandPage() {
         <CommandCheck />
       </section>
 
-      <section aria-label="Multi-line paste guard" className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
+      <section aria-label="Multi-line paste guard" className="spotlight-card rounded-xl border border-hairline bg-surface p-4 sm:p-6">
         <h2 className="font-display text-lg font-bold text-ink">Multi-Line Paste-Guard</h2>
         <p className="mb-4 mt-1 text-xs text-ink-secondary">
           Paste a full script or AI answer to analyze every command line independently.
@@ -46,7 +46,7 @@ export default function CommandPage() {
         <DeferredPasteGuard />
       </section>
 
-      <section aria-label="Blast radius estimator" className="rounded-xl border border-hairline bg-surface p-4 sm:p-6">
+      <section aria-label="Blast radius estimator" className="spotlight-card rounded-xl border border-hairline bg-surface p-4 sm:p-6">
         <h2 className="font-display text-lg font-bold text-ink">Read-Only Blast Radius</h2>
         <p className="mb-4 mt-1 text-xs text-ink-secondary">
           Preview file counts and sizes affected by a glob pattern when connected to the local backend (`127.0.0.1:8000`).

@@ -65,7 +65,7 @@ export function BentoHighlights() {
 
       <div className="grid gap-4 md:grid-cols-12">
         {/* Card 1: Blind Holdout Trend Visual (7 cols) */}
-        <div className="group relative overflow-hidden rounded-2xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] transition-all duration-300 hover:border-accent-border/60 md:col-span-7 sm:p-6">
+        <div className="spotlight-card group relative rounded-2xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] md:col-span-7 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
@@ -121,7 +121,7 @@ export function BentoHighlights() {
         </div>
 
         {/* Card 2: One-command install + MCP (5 cols) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] transition-all duration-300 hover:border-accent-border/60 md:col-span-5 sm:p-6">
+        <div className="spotlight-card flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] md:col-span-5 sm:p-6">
           <div>
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
               <Cpu className="h-3.5 w-3.5 text-accent-text" aria-hidden="true" />
@@ -206,7 +206,7 @@ export function BentoHighlights() {
         </div>
 
         {/* Card 3: Zero-execution guarantee strip (12 cols) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface/80 px-5 py-3.5 text-xs text-ink-secondary shadow-[var(--shadow-card)] md:col-span-12">
+        <div className="spotlight-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface/80 px-5 py-3.5 text-xs text-ink-secondary shadow-[var(--shadow-card)] md:col-span-12">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--verdict-safe-text)]" aria-hidden="true" />
             <span>

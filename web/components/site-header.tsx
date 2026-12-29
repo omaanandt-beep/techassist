@@ -59,10 +59,10 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center rounded-sm px-3 text-sm font-medium transition-colors",
+                    "inline-flex min-h-[38px] items-center rounded-full px-3.5 text-sm font-medium transition-all duration-200 active:scale-[0.97]",
                     active
-                      ? "bg-accent-soft text-ink underline decoration-accent-border decoration-2 underline-offset-4"
-                      : "text-ink-secondary hover:bg-elevated hover:text-ink"
+                      ? "bg-accent-soft text-accent-text shadow-[inset_0_0_0_1px_var(--accent-border)]"
+                      : "text-ink-secondary hover:bg-elevated/90 hover:text-ink"
                   )}
                 >
                   {item.label}
