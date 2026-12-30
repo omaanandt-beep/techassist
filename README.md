@@ -15,7 +15,13 @@
 </p>
 
 <p align="center">
-  <a href="https://omaanandt-beep.github.io/techassist/"><strong>Try the Live Web Studio →</strong></a>
+  <a href="https://omaanandt-beep.github.io/techassist/"><strong>Try the Live Checker →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://omaanandt-beep.github.io/techassist/app/command/">Studio</a>
+  &nbsp;·&nbsp;
+  <a href="https://omaanandt-beep.github.io/techassist/play/">Play</a>
+  &nbsp;·&nbsp;
+  <a href="https://omaanandt-beep.github.io/techassist/features/">Features</a>
   &nbsp;·&nbsp;
   <a href="https://omaanandt-beep.github.io/techassist/benchmarks/">Benchmarks</a>
   &nbsp;·&nbsp;
@@ -29,13 +35,19 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home-desktop-1366-dark.png" alt="TechAssist default dark graphite command security studio" width="840" />
+  <img src="docs/screenshots/home-desktop-1366-light.png" alt="TechAssist light-first homepage command checker" width="840" />
 </p>
 <p align="center">
-  <sub><em>Default experience: Dark graphite theme · Secondary preview: Cool-slate light theme (toggle in header)</em></sub>
+  <sub><em>Default experience: Light-first theme (verdict colors carry meaning) · Toggle to dark graphite in header</em></sub>
 </p>
 <p align="center">
-  <img src="docs/screenshots/home-desktop-1366-light.png" alt="TechAssist cool-slate light theme preview" width="840" />
+  <img src="docs/screenshots/home-desktop-1366-dark.png" alt="TechAssist dark graphite theme preview" width="840" />
+</p>
+<p align="center">
+  <sub><em>Command Studio (<code>/app/command/</code>) with Paste-Guard &amp; Blast Radius</em></sub>
+</p>
+<p align="center">
+  <img src="docs/screenshots/command-desktop-1366-light.png" alt="TechAssist Command Studio light theme" width="840" />
 </p>
 
 ---
