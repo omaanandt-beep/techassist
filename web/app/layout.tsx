@@ -79,7 +79,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('techassist-theme');var d=s?s==='dark':true;document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark';}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('techassist-theme');var d=s?s==='dark':false;document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.classList.remove('dark');document.documentElement.dataset.theme='light';}})();`;
 
 const SOFTWARE_JSON_LD = JSON.stringify({
   "@context": "https://schema.org",

@@ -28,14 +28,14 @@
   /* Typography */
   --text: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text-muted: #475569;
 
-  /* Primary brand accent (Cyan-Blue) */
-  --accent: #0284c7;
+  /* Single neutral accent (verdict colors are the only saturated colors) */
+  --accent: #0f172a;
   --accent-ink: #ffffff;
-  --accent-soft: #e0f2fe;
-  --accent-border: #0369a1;
-  --accent-text: #0369a1;
+  --accent-soft: #f1f5f9;
+  --accent-border: #334155;
+  --accent-text: #0f172a;
 
   /* Verdict colors (light mode — WCAG AA+ contrast) */
   --verdict-safe-bg: #dcfce7;
@@ -91,14 +91,14 @@
 
   --text: #f3f5f8;
   --text-secondary: #c2c8d3;
-  --text-muted: #8b94a5;
+  --text-muted: #94a3b8;
 
-  /* Restrained cyan-blue accent */
-  --accent: #38bdf8;
-  --accent-ink: #07131d;
-  --accent-soft: rgba(56, 189, 248, 0.12);
-  --accent-border: rgba(56, 189, 248, 0.48);
-  --accent-text: #7dd3fc;
+  /* Single neutral accent (verdict colors are the only saturated colors) */
+  --accent: #f3f5f8;
+  --accent-ink: #0a0b0e;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --accent-border: rgba(255, 255, 255, 0.4);
+  --accent-text: #f3f5f8;
 
   /* Verdict colors (dark mode — WCAG AA+ contrast) */
   --verdict-safe-bg: rgba(34, 197, 94, 0.14);

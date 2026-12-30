@@ -48,6 +48,13 @@ const STATIC_DEFAULT: InspectorResult = {
   ],
 };
 
+// Auto-demo sequence: safe -> not sure -> curl | sudo bash
+const AUTO_DEMO_SEQUENCE = [
+  "ipconfig /flushdns",
+  "my-custom-tool --sync",
+  DEFAULT_CMD,
+];
+
 function plainSentence(res: InspectorResult): string {
   const cmd = res.command.toLowerCase();
   if (res.level === "DANGEROUS") {
@@ -120,9 +127,22 @@ export function HeroChecker() {
   const [copiedSafer, setCopiedSafer] = useState(false);
   const [stampKey, setStampKey] = useState(0);
   const [hasChecked, setHasChecked] = useState(false);
+  const [demoStopped, setDemoStopped] = useState(false);
+  const stoppedRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inspectRef = useRef<InspectFn | null>(null);
   const loadingRef = useRef<Promise<InspectFn> | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const stopDemo = () => {
+    if (stoppedRef.current) return;
+    stoppedRef.current = true;
+    setDemoStopped(true);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
 
   const loadInspector = (): Promise<InspectFn> => {
     if (inspectRef.current) return Promise.resolve(inspectRef.current);
@@ -149,6 +169,7 @@ export function HeroChecker() {
     const onLoadCommand = (e: Event) => {
       const detail = (e as CustomEvent<string>).detail;
       if (typeof detail === "string" && detail.trim()) {
+        stopDemo();
         setInput(detail);
         void evaluate(detail);
         containerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -156,27 +177,26 @@ export function HeroChecker() {
     };
     window.addEventListener("techassist:load-command", onLoadCommand);
 
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    let idleId: number | null = null;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const warm = () => {
-      void loadInspector();
-    };
-    if (typeof win.requestIdleCallback === "function") {
-      idleId = win.requestIdleCallback(warm, { timeout: 2500 });
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    if (reducedMotion) {
+      stopDemo();
     } else {
-      timer = setTimeout(warm, 1500);
+      let stepIdx = 0;
+      const tick = () => {
+        if (stoppedRef.current) return;
+        const cmd = AUTO_DEMO_SEQUENCE[stepIdx % AUTO_DEMO_SEQUENCE.length];
+        stepIdx += 1;
+        setInput(cmd);
+        void evaluate(cmd);
+        timerRef.current = setTimeout(tick, 3200);
+      };
+      // Start auto-demo after initial paint so static curl|sudo stays visible on load
+      timerRef.current = setTimeout(tick, 3000);
     }
 
     return () => {
       window.removeEventListener("techassist:load-command", onLoadCommand);
-      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
-        win.cancelIdleCallback(idleId);
-      }
-      if (timer) clearTimeout(timer);
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -188,6 +208,7 @@ export function HeroChecker() {
 
   const handleCopySafer = async () => {
     if (!safer) return;
+    stopDemo();
     try {
       await navigator.clipboard.writeText(safer);
       setCopiedSafer(true);
@@ -200,6 +221,7 @@ export function HeroChecker() {
   return (
     <div
       ref={containerRef}
+      data-autodemo-state={demoStopped ? "stopped" : "running"}
       className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-hairline bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5"
     >
       <label
@@ -212,6 +234,7 @@ export function HeroChecker() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          stopDemo();
           void evaluate(input);
         }}
         className="flex flex-col gap-2 sm:flex-row"
@@ -220,17 +243,25 @@ export function HeroChecker() {
           id="hero-command-input"
           type="text"
           value={input}
-          onFocus={() => void loadInspector()}
-          onChange={(e) => setInput(e.target.value)}
+          onFocus={() => {
+            stopDemo();
+            void loadInspector();
+          }}
+          onPointerDown={stopDemo}
+          onChange={(e) => {
+            stopDemo();
+            setInput(e.target.value);
+          }}
           placeholder="Paste a command here..."
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"
-          className="min-h-[44px] w-full min-w-0 flex-1 rounded-lg border border-hairline-strong bg-canvas px-3.5 font-mono text-[15px] text-ink placeholder:text-ink-muted focus:border-accent-border focus:outline-none focus:ring-2 focus:ring-accent/30"
+          className="min-h-[44px] w-full min-w-0 flex-1 rounded-lg border border-hairline-strong bg-canvas px-3.5 font-mono text-[15px] text-ink placeholder:text-ink-muted focus:border-accent-border focus:outline-none focus:ring-2 focus:ring-accent/20"
         />
         <button
           type="submit"
+          onClick={stopDemo}
           className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
         >
           Check
@@ -245,6 +276,7 @@ export function HeroChecker() {
               key={preset.label}
               type="button"
               onClick={() => {
+                stopDemo();
                 setInput(preset.cmd);
                 void evaluate(preset.cmd);
               }}
@@ -261,11 +293,11 @@ export function HeroChecker() {
         })}
       </div>
 
-      {/* Verdict card: sentence -> label -> Copy safer version -> collapsed Why? */}
+      {/* Verdict card: fixed min-height to eliminate layout shift during auto-demo */}
       <div
         aria-live="polite"
         className={cn(
-          "mt-4 rounded-xl border p-4 text-left",
+          "mt-4 min-h-[126px] rounded-xl border p-4 text-left transition-colors sm:min-h-[118px]",
           sev.token
         )}
       >
@@ -275,7 +307,7 @@ export function HeroChecker() {
             <p className="text-sm font-semibold leading-snug text-ink">
               {sentence}
             </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <div className="mt-1.5 flex min-h-[36px] flex-wrap items-center gap-2">
               <span
                 key={`${result.level}-${stampKey}`}
                 className={cn(
@@ -309,7 +341,7 @@ export function HeroChecker() {
           </div>
         </div>
 
-        <details className="mt-3 border-t border-hairline/70 pt-2.5 text-xs">
+        <details className="mt-3 border-t border-hairline/70 pt-2.5 text-xs" onToggle={stopDemo}>
           <summary className="cursor-pointer select-none font-semibold text-ink-secondary hover:text-ink">
             Why?
           </summary>

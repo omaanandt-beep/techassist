@@ -54,6 +54,17 @@ export default function HomePage() {
         <WhereItBites />
       </section>
 
+      {/* Teaser row to /play/ */}
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-hairline px-4 py-4 text-center text-sm text-ink-secondary sm:px-6">
+        <span>Think you&apos;re faster than TechAssist?</span>
+        <Link
+          href="/play/"
+          className="inline-flex min-h-[36px] items-center gap-1 font-semibold text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink"
+        >
+          Try the 6-second challenge <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+
       {/* 3. MAKE IT AUTOMATIC */}
       <section className="mx-auto max-w-4xl border-t border-hairline px-4 py-10 sm:px-6 sm:py-12">
         <h2 className="mb-4 font-display text-2xl font-bold tracking-tight text-ink">
