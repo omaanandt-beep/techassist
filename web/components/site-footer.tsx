@@ -11,9 +11,11 @@ const STUDIO_LINKS = [
 ];
 
 const PROJECT_LINKS = [
+  { href: "/features/", label: "Features" },
+  { href: "/play/", label: "Interactive Lab" },
   { href: "/benchmarks/", label: "Benchmarks & Misses" },
   { href: "/security/", label: "Security Guarantee" },
-  { href: "/docs/", label: "Docs & MCP Config" },
+  { href: "/docs/", label: "Docs & Agent Setup" },
   { href: "https://pypi.org/project/techassist/", label: "PyPI Package", external: true },
   { href: "https://github.com/omaanandt-beep/techassist", label: "GitHub Repository", external: true },
 ];
@@ -25,7 +27,7 @@ export function SiteFooter() {
         <div className="min-w-0 space-y-3 md:col-span-5">
           <BrandLogo size={26} />
           <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
-            Rule-based command safety linter, MCP guard for AI coding agents, and read-only PC diagnostics. Runs locally.
+            Rule-based command safety checker, guard for AI coding agents, and read-only PC diagnostics. Runs locally.
           </p>
           <p className="font-mono text-xs text-ink-muted">
             MIT License · v0.4.2 · Never executes scanned commands

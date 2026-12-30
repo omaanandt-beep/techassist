@@ -155,3 +155,19 @@
 ## ADR-027: Wrapper Argument Parsing Patch (`v0.4.2`)
 - **Decision:** Fixed `flock` (consume positional lockfile/FD and value flags), `time` (consume `-f`/`--format`, `-o`/`--output`, and flags like `-p`), and `setsid` (consume flags like `-f`) in both `core/inspector.py` and `web/lib/inspector.ts`. Added 6 regression tests in `tests/test_metamorphic.py`.
 - **Note:** Benign wrapped forms (`flock /tmp/lock ls`, `time -p ls`, `setsid -f ls`) intentionally remain `REVIEW` rather than auto-`SAFE`, preserving the conservative allowlist invariant.
+
+
+## 2026-12-30 — Homepage Subtraction Redesign (`/`, `/features`, `/play`)
+
+- **Context:** A UX audit showed the homepage had grown to 14 sections with multiple competing widgets, jargon (`holdout`, `blind`, `MCP`, `OOD`, `parity`, etc.), and too many decisions for visitors with short attention spans.
+- **Decision:** Archived the previous homepage as git tag `homepage-v0.4.1` (`96a7e36`). Rebuilt `/` strictly via subtraction into 5 `<section>` blocks + `<footer>` (`scrollHeight` 3686px at `390×844`):
+  1. Hero (`"Is that command safe to run?"`, zero-upload claim verified via Playwright network canary with 0 leaked requests, plain-English verdict labels, 4 presets, 1 primary `"Check"` button, collapsed `"Why?"`).
+  2. `"Where it bites"` (3 scenario cards with `"Try it"` loading directly into the hero checker).
+  3. `"Make it automatic"` (1 block, 3 tabs: `Terminal hook`, `AI agents`, `GitHub pull requests`).
+  4. `"Honest numbers"` (plain-English summary derived from `eval/results.json`, technical details inside `<details className="engineers">`).
+  5. Install (`pipx install techassist`) + 3-question FAQ.
+  6. Footer.
+- **Moved, not deleted:** `VerdictStreak`, `InteractiveHub` (`AttackSplitDemo`, `TerminalReplay`, `AppleShowcase`, `AgentGuardSection`, `DangerQuiz`), and `CommandPalette` moved to `/play/`. `DeferredPasteGuard`, Sample Scan Report + Crash Time Machine, Fix-With-Undo diff, PR #1 bot comment, and comparison table moved to `/features/`.
+- **Header nav:** Updated to `Check`, `Features`, `Benchmarks`, `Docs`, `GitHub`.
+- **Engine untouched:** `core/inspector.py`, `web/lib/inspector.ts`, `rules/`, `eval/`, and package version (`0.4.2`) were not modified. Plain-English verdict names are frontend UI labels only.
+- **Verification gate:** Added `scripts/verify_homepage.mjs` (enforces `sections <= 6`, `scrollHeight <= 4000`, no horizontal overflow, H1 + input + verdict above the fold, `>= 44px` tap targets, and zero banned words outside `.engineers` at `390×844`) and wired it into `.github/workflows/ci.yml`.

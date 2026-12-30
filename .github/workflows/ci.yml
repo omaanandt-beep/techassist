@@ -43,3 +43,36 @@ jobs:
 
       - name: Run unit & integration tests
         run: python -m pytest -q
+
+  verify-homepage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build static web site
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npm run check:assets
+
+      - name: Install Playwright Chromium
+        run: |
+          npm --prefix /tmp/pw-check install --no-save playwright
+          /tmp/pw-check/node_modules/.bin/playwright install chromium
+
+      - name: Verify homepage subtraction invariants (390x844)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory web/out &
+          SERVER_PID=$!
+          sleep 2
+          NODE_PATH=/tmp/pw-check/node_modules node scripts/verify_homepage.mjs http://127.0.0.1:8765/
+          STATUS=$?
+          kill $SERVER_PID || true
+          exit $STATUS

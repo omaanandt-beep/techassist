@@ -7,12 +7,11 @@ import { Menu, X, WifiOff, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { CommandPalette } from "@/components/command-palette";
 import { ScrollProgress } from "@/components/scroll-progress";
 
 const PRIMARY_NAV = [
-  { href: "/app/command/", label: "Command", external: false },
-  { href: "/app/scan/", label: "Scan", external: false },
+  { href: "/", label: "Check", external: false },
+  { href: "/features/", label: "Features", external: false },
   { href: "/benchmarks/", label: "Benchmarks", external: false },
   { href: "/docs/", label: "Docs", external: false },
   { href: "https://github.com/omaanandt-beep/techassist", label: "GitHub", external: true },
@@ -52,8 +51,9 @@ export function SiteHeader() {
                 );
               }
               const active =
-                pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(item.href.replace(/\/$/, "")));
+                item.href === "/"
+                  ? pathname === "/" || pathname === ""
+                  : pathname.startsWith(item.href.replace(/\/$/, ""));
               return (
                 <Link
                   key={item.href}
@@ -83,7 +83,6 @@ export function SiteHeader() {
             </span>
           )}
 
-          <CommandPalette />
           <ThemeToggle />
 
           <button
@@ -126,7 +125,9 @@ export function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className={cn(
                     "flex min-h-[44px] items-center rounded-sm border px-4 text-sm font-semibold",
-                    pathname.startsWith(item.href.replace(/\/$/, ""))
+                    (item.href === "/"
+                      ? pathname === "/" || pathname === ""
+                      : pathname.startsWith(item.href.replace(/\/$/, "")))
                       ? "border-accent-border bg-accent-soft text-ink"
                       : "border-hairline bg-canvas text-ink hover:bg-elevated"
                   )}
