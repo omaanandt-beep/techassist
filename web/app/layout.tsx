@@ -44,11 +44,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "TechAssist — Paste it here before you run it",
+    default: "TechAssist — Is that command safe to run?",
     template: "%s · TechAssist",
   },
   description:
-    "Checks shell and PowerShell commands, protects AI coding agents via MCP, decodes Windows crashes, and generates dry-run fix bundles — runs locally.",
+    "Paste anything from ChatGPT, Stack Overflow or a README. Get a plain-English verdict in a second. Nothing leaves your device.",
   icons: {
     icon: [
       { url: withBase("/favicon.svg"), type: "image/svg+xml" },
@@ -57,27 +57,27 @@ export const metadata: Metadata = {
     apple: [{ url: withBase("/apple-touch-icon.png"), sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "TechAssist — Paste it here before you run it",
+    title: "TechAssist — Is that command safe to run?",
     description:
-      "Checks shell and PowerShell commands, protects AI coding agents via MCP, decodes crashes, and runs locally with zero cloud LLM APIs.",
+      "Paste anything from ChatGPT, Stack Overflow or a README. Get a verdict in a second. Nothing leaves your device.",
     url: `${SITE_URL}${withBase("/")}`,
     siteName: "TechAssist",
     type: "website",
     images: [
       {
-        url: withBase("/og-image.png"),
+        url: withBase("/og-image-v2.png"),
         width: 1200,
         height: 630,
-        alt: "TechAssist — Paste it here before you run it",
+        alt: "TechAssist — Is that command safe to run?",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TechAssist — Paste it here before you run it",
+    title: "TechAssist — Is that command safe to run?",
     description:
-      "Checks shell and PowerShell commands, protects AI coding agents via MCP, and runs locally.",
-    images: [withBase("/og-image.png")],
+      "Paste anything from ChatGPT, Stack Overflow or a README. Get a verdict in a second. Nothing leaves your device.",
+    images: [withBase("/og-image-v2.png")],
   },
 };
 
