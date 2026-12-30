@@ -23,6 +23,8 @@ const FAQS = [
 
 export default function HomePage() {
   const ins = evalResults.inspector;
+  const v6 = ins.holdout_v6_first_run;
+  const v9 = ins.holdout_v9_first_run;
   const ho1 = ins.holdout_v1_first_run;
   const ho5 = ins.holdout_v5_first_run;
   const bfp = ins.benign_fp;
@@ -30,7 +32,7 @@ export default function HomePage() {
   const coreCaught = ins.general.caught + ins.whitebox_attacker.caught;
 
   return (
-    <div className="min-w-0">
+    <div className="hero-spotlight min-w-0">
       {/* 1. HERO */}
       <section className="mx-auto max-w-3xl px-4 pb-10 pt-8 text-center sm:px-6 sm:pb-12 sm:pt-12">
         <h1 className="text-balance font-display text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl">
@@ -67,7 +69,7 @@ export default function HomePage() {
         </h2>
         <div className="rounded-2xl border border-hairline bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
           <p className="text-base leading-relaxed text-ink">
-            Our early tests missed {ho1.false_safe_count} of {ho1.total} risky commands. After rebuilding the rules, we caught {coreCaught} of {coreTotal} in our core suite. Every miss is public.
+            On commands it had never seen, it let {v9.false_safe_count} in {v9.total} dangerous ones through. Earlier it was {v6.false_safe_count} in {v6.total}. Every miss is public.
           </p>
           <div className="mt-3">
             <Link
@@ -84,6 +86,12 @@ export default function HomePage() {
               For engineers: methodology &amp; set breakdown
             </summary>
             <div className="mt-2 space-y-1.5 font-mono leading-relaxed">
+              <p>
+                holdout_v6 first run (external blind, v0.3.4): {v6.false_safe_count}/{v6.total} false-SAFE ({v6.false_safe_rate_pct.toFixed(1)}%).
+              </p>
+              <p>
+                holdout_v9 first run (external blind, v0.4.0): {v9.false_safe_count}/{v9.total} false-SAFE ({v9.false_safe_rate_pct.toFixed(1)}%, plus {v9.admin_only_count} ADMIN).
+              </p>
               <p>
                 holdout_v1 first run (blind, pre-v0.2.1): {ho1.caught}/{ho1.total} explicit, {ho1.false_safe_count} false-SAFE.
               </p>

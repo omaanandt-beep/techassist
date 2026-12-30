@@ -1002,6 +1002,34 @@
       "old_default_safe_total_false_safe": 98,
       "first_run_total_false_safe_v1_to_v5": 204,
       "new_allowlist_total_false_safe": 0
+    },
+    "holdout_v6_first_run": {
+      "label": "holdout_v6 \u2014 first run (external blind, v0.3.4)",
+      "total": 58,
+      "false_safe_count": 9,
+      "false_safe_rate_pct": 15.5,
+      "admin_only_count": 0
+    },
+    "holdout_v7_first_run": {
+      "label": "holdout_v7 \u2014 first run (external blind, v0.3.5)",
+      "total": 78,
+      "false_safe_count": 4,
+      "false_safe_rate_pct": 5.1,
+      "admin_only_count": 1
+    },
+    "holdout_v8_first_run": {
+      "label": "holdout_v8 \u2014 first run (external blind, v0.3.6)",
+      "total": 77,
+      "false_safe_count": 3,
+      "false_safe_rate_pct": 3.9,
+      "admin_only_count": 1
+    },
+    "holdout_v9_first_run": {
+      "label": "holdout_v9 \u2014 first run (external blind, v0.4.0)",
+      "total": 94,
+      "false_safe_count": 1,
+      "false_safe_rate_pct": 1.1,
+      "admin_only_count": 2
     }
   },
   "retrieval": {

@@ -39,7 +39,7 @@ export default function PlayPage() {
               </Badge>
             </div>
             <p className="mt-2 max-w-2xl text-sm text-ink-secondary sm:text-base">
-              All the hands-on quizzes, replays, and visual demos moved here so the homepage stays fast and focused.
+              Think you can beat TechAssist? Six commands. Six seconds each.
             </p>
           </div>
           <CommandPalette />

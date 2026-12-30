@@ -118,6 +118,8 @@ export function HeroChecker() {
   const [input, setInput] = useState(DEFAULT_CMD);
   const [result, setResult] = useState<InspectorResult>(STATIC_DEFAULT);
   const [copiedSafer, setCopiedSafer] = useState(false);
+  const [stampKey, setStampKey] = useState(0);
+  const [hasChecked, setHasChecked] = useState(false);
   const inspectRef = useRef<InspectFn | null>(null);
   const loadingRef = useRef<Promise<InspectFn> | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -137,6 +139,8 @@ export function HeroChecker() {
     const fn = inspectRef.current ?? (await loadInspector());
     setResult(fn(cmd));
     setCopiedSafer(false);
+    setHasChecked(true);
+    setStampKey((k) => k + 1);
   };
 
   useEffect(() => {
@@ -200,7 +204,7 @@ export function HeroChecker() {
     >
       <label
         htmlFor="hero-command-input"
-        className="mb-1.5 block text-left text-xs font-semibold text-ink-secondary"
+        className="mb-1.5 block text-left font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary"
       >
         Paste it here before you run it.
       </label>
@@ -273,8 +277,10 @@ export function HeroChecker() {
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <span
+                key={`${result.level}-${stampKey}`}
                 className={cn(
-                  "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-bold",
+                  "inline-flex -rotate-2 items-center rounded-md border-2 px-2.5 py-0.5 text-xs font-bold shadow-[var(--shadow-stamp)]",
+                  hasChecked && "animate-stamp-slam",
                   sev.stamp
                 )}
               >

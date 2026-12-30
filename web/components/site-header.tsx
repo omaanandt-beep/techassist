@@ -11,7 +11,8 @@ import { ScrollProgress } from "@/components/scroll-progress";
 
 const PRIMARY_NAV = [
   { href: "/", label: "Check", external: false },
-  { href: "/features/", label: "Features", external: false },
+  { href: "/app/command/", label: "Studio", external: false },
+  { href: "/play/", label: "Play", external: false },
   { href: "/benchmarks/", label: "Benchmarks", external: false },
   { href: "/docs/", label: "Docs", external: false },
   { href: "https://github.com/omaanandt-beep/techassist", label: "GitHub", external: true },
