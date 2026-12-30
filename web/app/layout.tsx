@@ -23,8 +23,10 @@ const inter = Inter({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["400", "600"],
   variable: "--font-jetbrains-mono",
   display: "swap",
+  preload: false,
 });
 
 const SITE_URL = "https://omaanandt-beep.github.io";
@@ -101,6 +103,8 @@ const SOFTWARE_JSON_LD = JSON.stringify({
   },
 });
 
+const GOATCOUNTER_DEFER_SCRIPT = `(function(){function l(){var s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://techassist.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';document.head.appendChild(s);}window.addEventListener('load',function(){if('requestIdleCallback' in window){requestIdleCallback(l,{timeout:4000});}else{setTimeout(l,2000);}},{once:true});})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -118,11 +122,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: SOFTWARE_JSON_LD }}
         />
-        <script
-          data-goatcounter="https://techassist.goatcounter.com/count"
-          async
-          src="https://gc.zgo.at/count.js"
-        />
+        <script dangerouslySetInnerHTML={{ __html: GOATCOUNTER_DEFER_SCRIPT }} />
       </head>
       <body className="min-h-screen overflow-x-clip bg-canvas font-sans text-ink antialiased">
         <a
@@ -134,7 +134,7 @@ export default function RootLayout({
         <SpotlightTracker />
         <SiteHeader />
         <RouteBreadcrumb />
-        <main id="main-content" className="min-h-[calc(100vh-9rem)] min-w-0 animate-stage-in">
+        <main id="main-content" className="min-h-[calc(100vh-9rem)] min-w-0">
           {children}
         </main>
         <SiteFooter />

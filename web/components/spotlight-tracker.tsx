@@ -19,8 +19,27 @@ export function SpotlightTracker() {
       target.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
     };
 
-    document.addEventListener("pointermove", onMove, { passive: true });
-    return () => document.removeEventListener("pointermove", onMove);
+    const attach = () => {
+      document.addEventListener("pointermove", onMove, { passive: true });
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(attach, { timeout: 3000 });
+    } else {
+      timer = setTimeout(attach, 1500);
+    }
+    return () => {
+      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("pointermove", onMove);
+    };
   }, []);
 
   return null;

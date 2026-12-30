@@ -178,6 +178,13 @@ export function HeroChecker() {
     window.addEventListener("techassist:load-command", onLoadCommand);
 
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let loadHandler: (() => void) | null = null;
+
     if (reducedMotion) {
       stopDemo();
     } else {
@@ -190,12 +197,33 @@ export function HeroChecker() {
         void evaluate(cmd);
         timerRef.current = setTimeout(tick, 3200);
       };
-      // Start auto-demo after initial paint so static curl|sudo stays visible on load
-      timerRef.current = setTimeout(tick, 3000);
+      // Defer auto-demo until after window load + idle so it never affects LCP or TBT
+      const scheduleStart = () => {
+        if (stoppedRef.current) return;
+        timerRef.current = setTimeout(tick, 5000);
+      };
+      const onLoad = () => {
+        if (stoppedRef.current) return;
+        if (typeof win.requestIdleCallback === "function") {
+          idleId = win.requestIdleCallback(scheduleStart, { timeout: 3000 });
+        } else {
+          scheduleStart();
+        }
+      };
+      if (document.readyState === "complete") {
+        onLoad();
+      } else {
+        loadHandler = onLoad;
+        window.addEventListener("load", onLoad, { once: true });
+      }
     }
 
     return () => {
       window.removeEventListener("techassist:load-command", onLoadCommand);
+      if (loadHandler) window.removeEventListener("load", loadHandler);
+      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
       if (timerRef.current) clearTimeout(timerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
