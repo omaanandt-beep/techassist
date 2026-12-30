@@ -11,6 +11,7 @@ import { BentoHighlights } from "@/components/bento-highlights";
 import { AttackSplitDemo } from "@/components/attack-split-demo";
 import { TerminalReplay } from "@/components/terminal-replay";
 import { InteractiveHub } from "@/components/interactive-hub";
+import { VerdictStreak } from "@/components/verdict-streak";
 import { SectionDock } from "@/components/section-dock";
 import { DangerQuiz } from "@/components/danger-quiz";
 import { Reveal } from "@/components/reveal";
@@ -232,6 +233,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 6-SECOND DOPAMINE HOOK CHALLENGE (zero login, streak + flex score) */}
+      <VerdictStreak />
 
       {/* UNIFIED INTERACTIVE LAB (replaces 5 giant vertical sections — cuts scroll ~65%) */}
       <InteractiveHub
@@ -615,7 +619,7 @@ if ($DryRun) { Write-Host "[DRY-RUN] Clear-DnsClientCache" }
 
       {/* MINI GAME: SPOT THE VERDICT */}
       {/* INSTALL */}
-      <section className="border-t border-hairline py-14 sm:py-20">
+      <section id="install" className="scroll-mt-20 border-t border-hairline py-14 sm:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-5">
             <div className="font-mono text-xs font-semibold uppercase tracking-widest text-ink-muted">
