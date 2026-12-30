@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 const CHAPTERS = [
   { id: "hero", label: "Check" },
-  { id: "highlights", label: "Highlights" },
-  { id: "proof", label: "Proof" },
+  { id: "highlights", label: "Stats" },
+  { id: "explore", label: "Lab" },
   { id: "install", label: "Install" },
 ];
 

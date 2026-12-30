@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { Card } from "@/components/ui/card";
+
+export const metadata: Metadata = {
+  title: "Docs, CLI & MCP Setup",
+  description:
+    "Install TechAssist with pipx, configure the stdio MCP server for Claude Code/Cursor/Antigravity, set up bash/PowerShell pre-exec hooks, and run CI scans.",
+};
 import { Badge } from "@/components/ui/badge";
 
 const ENDPOINTS = [

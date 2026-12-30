@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { Card } from "@/components/ui/card";
+
+export const metadata: Metadata = {
+  title: "Benchmarks & Blind Holdouts",
+  description:
+    "Reproducible retrieval ablation, benign false-positive rates, successive fresh blind holdout results (v1–v9), and v0.4.2 known limitations.",
+};
 import { Badge } from "@/components/ui/badge";
 import { MissesList } from "@/components/misses-list";
 import benchData from "@/lib/generated/benchmark_results.json";

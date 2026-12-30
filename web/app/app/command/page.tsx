@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Command Security Studio",
+  description:
+    "Inspect shell and PowerShell commands token by token, audit multi-line scripts with Paste-Guard, and estimate read-only Blast Radius.",
+};
 import { ArrowLeft } from "lucide-react";
 import { CommandCheck } from "@/components/command-check";
 import { DeferredPasteGuard, BlastRadiusClient } from "@/components/command-extras";

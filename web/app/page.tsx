@@ -10,6 +10,7 @@ import { ComparisonCell } from "@/components/comparison-cell";
 import { BentoHighlights } from "@/components/bento-highlights";
 import { AttackSplitDemo } from "@/components/attack-split-demo";
 import { TerminalReplay } from "@/components/terminal-replay";
+import { InteractiveHub } from "@/components/interactive-hub";
 import { SectionDock } from "@/components/section-dock";
 import { DangerQuiz } from "@/components/danger-quiz";
 import { Reveal } from "@/components/reveal";
@@ -232,13 +233,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* APPLE-STYLE INTERACTIVE FEATURE TOUR */}
-      <AttackSplitDemo />
-      <TerminalReplay />
-      <AppleShowcase />
-
-      {/* SECOND HERO: PROTECT YOUR AI CODING AGENT */}
-      <AgentGuardSection />
+      {/* UNIFIED INTERACTIVE LAB (replaces 5 giant vertical sections — cuts scroll ~65%) */}
+      <InteractiveHub
+        attackSplit={<AttackSplitDemo />}
+        terminalReplay={<TerminalReplay />}
+        appleShowcase={<AppleShowcase />}
+        agentGuard={<AgentGuardSection />}
+        dangerQuiz={<DangerQuiz />}
+      />
 
       {/* WHY NOT JUST ASK AN AI? */}
       <section className="py-14 sm:py-20">
@@ -612,8 +614,6 @@ if ($DryRun) { Write-Host "[DRY-RUN] Clear-DnsClientCache" }
       </section>
 
       {/* MINI GAME: SPOT THE VERDICT */}
-      <DangerQuiz />
-
       {/* INSTALL */}
       <section className="border-t border-hairline py-14 sm:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12">

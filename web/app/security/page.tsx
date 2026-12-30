@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { Card } from "@/components/ui/card";
+
+export const metadata: Metadata = {
+  title: "Security & Read-Only Guarantee",
+  description:
+    "How TechAssist guarantees zero execution of inspected commands, read-only Windows collectors, fail-closed defaults, and automatic secret redaction.",
+};
 import { Badge } from "@/components/ui/badge";
 import { ShieldCheck, Lock, Eye, Terminal, Server, FileCheck } from "lucide-react";
 
